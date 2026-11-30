@@ -19,7 +19,7 @@ export function LanguagePicker({ value, onChange }: { value: LangId; onChange: (
               onChange={() => onChange(l.id)}
               className="sr-only"
             />
-            <span lang={l.tag} dir={l.rtl ? 'rtl' : undefined} className="display text-xl leading-tight">
+            <span lang={l.tag} dir={l.rtl ? 'rtl' : undefined} className="display lang-name text-xl leading-tight">
               {l.native}
             </span>
             {l.native !== l.english && <span className="text-[0.8125rem] leading-tight opacity-75">{l.english}</span>}
