@@ -255,7 +255,7 @@ npm test
 npm run check
 ```
 
-`npm test` runs 49 tests for the extractor (English, Hinglish and Hindi), voice corrections and API routes. AI mode is tested with a stand-in provider, so no key is needed. `npm run check` runs the TypeScript type check.
+`npm test` runs 50 tests for the extractor (English, Hinglish and Hindi), voice corrections and API routes. AI mode is tested with a stand-in provider, so no key is needed. `npm run check` runs the TypeScript type check.
 
 ```
 server/   Express app, AI calls (server only), input validation; vercel.ts is the Vercel entry
