@@ -45,7 +45,8 @@ export default function App() {
   const [screen, setScreen] = useState<ScreenId>(boot.entry.screen);
   const [dir, setDir] = useState<1 | -1>(1);
   const [provider, setProvider] = useState<string | null>(null);
-  const [aiOn, setAiOn] = useState(true);
+  // Turning AI mode off keeps the story on this device; that choice must survive a reload.
+  const [aiOn, setAiOn] = useState(() => store.get('speakfir:ai') !== 'off');
   const [urgent, setUrgent] = useState(false);
   const [saved, setSaved] = useState<Draft | null>(boot.offer);
   const [story, setStory] = useState(boot.draft?.story ?? '');
@@ -323,7 +324,10 @@ export default function App() {
                 canListen={canListen}
                 provider={provider}
                 aiOn={aiOn}
-                onAi={setAiOn}
+                onAi={(on) => {
+                  setAiOn(on);
+                  store.set('speakfir:ai', on ? 'on' : 'off');
+                }}
                 onDevice={listener.onDevice}
                 resume={resume}
                 discard={discard}
