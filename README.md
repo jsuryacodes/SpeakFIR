@@ -2,6 +2,8 @@
 
 **Speak your complaint. We’ll write it properly.**
 
+**Live: [speakfir.vercel.app](https://speakfir.vercel.app)** (basic mode; it runs over HTTPS, so voice typing works on phones too).
+
 SpeakFIR is a voice-first web app that helps people in India prepare a clear, complete police complaint (the information for an FIR) just by speaking, in their own language. It works in English, Hindi, Hinglish, Marathi, Tamil, Telugu, Bengali, Gujarati, Kannada, Malayalam, Punjabi and Urdu.
 
 > **SpeakFIR prepares the complaint. It does not file it, and it is not legal advice. The police register the FIR.**
@@ -28,6 +30,8 @@ Then open **http://localhost:3000**.
 
 No keys and no `.env` file are needed: it starts in **basic mode**. The first build downloads the Node image and packages, which takes a few minutes. To stop it, press Ctrl+C, or run `docker compose down`.
 
+Browsers allow the microphone only on `localhost` or HTTPS. To try voice typing on a phone, use the live site.
+
 ## Turn on AI mode (optional)
 
 1. Copy the example file:
@@ -53,6 +57,20 @@ The badge in the header changes to "AI mode". A few more things to know:
 - Docker Compose also passes these variables from your shell. If you already export `ANTHROPIC_API_KEY`, AI mode turns on without a `.env` file.
 - The person using the app can switch AI mode off on the start screen to keep their story on the device.
 - `PORT` in `.env.example` applies only when you run the server with Node directly. In Docker the app always listens on 3000.
+
+### AI mode on the Vercel deployment
+
+Add the key to the Vercel project, then deploy again:
+
+```bash
+vercel env add ANTHROPIC_API_KEY production
+```
+
+```bash
+vercel deploy --prod
+```
+
+A push to `main` also redeploys. The optional `ANTHROPIC_MODEL` and `OPENAI_MODEL` settings work the same way.
 
 ### Basic mode and AI mode
 
@@ -149,6 +167,7 @@ The app's own questions and prompts in the 11 non-English languages are draft tr
 - **AI:** the official Anthropic SDK (`@anthropic-ai/sdk`) with structured outputs. OpenAI is reached over plain `fetch` with a strict JSON schema.
 - **Fonts:** Anek by Ek Type (display), Noto Sans for each script, and Noto Nastaliq Urdu. All are self-hosted through Fontsource and split by script, so a phone downloads only what it shows.
 - **Docker:** a multi-stage build. The runtime image holds only the server, the shared code, the built files and the production dependencies.
+- **Vercel:** static files on the CDN, plus one bundled Node.js 24 function for the API.
 
 The brief asked for Node.js 20. Node 20 reached end of life on 30 April 2026 and no longer gets security fixes, so the image uses Node 24 LTS (supported until April 2028).
 
@@ -192,6 +211,24 @@ Sources:
 - India Code entries for the [BNSS](https://indiacode.nic.in/handle/123456789/20099) and the [BNS](https://www.indiacode.nic.in/handle/123456789/20062)
 - The [PIB release](https://pib.gov.in/PressReleasePage.aspx?PRID=2039055) on their commencement
 
+## Deploy to Vercel
+
+The live site at [speakfir.vercel.app](https://speakfir.vercel.app) is deployed from this repository. The Vercel project is connected to GitHub, so every push to `main` deploys to production. To deploy by hand from a linked checkout:
+
+```bash
+vercel deploy --prod
+```
+
+How it is built:
+- `vercel.json` runs `npm run vercel-build`, which is `scripts/vercel-build.mjs`.
+- That script writes Vercel's Build Output format directly.
+- The web app goes to Vercel's CDN.
+- The Express API (`server/vercel.ts`) is bundled with its dependencies into a single Node.js function that answers `/api/*`.
+- Every response carries the same security headers as the Docker server.
+- Every other path serves the app.
+
+The API is bundled during the build because Vercel's default TypeScript step expects a TypeScript compiler API that TypeScript 7 no longer ships. The Docker setup does not depend on any of this.
+
 ## Develop and test
 
 You need Node.js 22.18 or newer. The server runs TypeScript directly.
@@ -221,7 +258,8 @@ npm run check
 `npm test` runs 49 tests for the extractor (English, Hinglish and Hindi), voice corrections and API routes. AI mode is tested with a stand-in provider, so no key is needed. `npm run check` runs the TypeScript type check.
 
 ```
-server/   Express app, AI calls (server only), input validation
+server/   Express app, AI calls (server only), input validation; vercel.ts is the Vercel entry
+scripts/  vercel-build.mjs: builds the Vercel deployment
 shared/   extractor, curated offences, complaint schema, languages (used by browser and server)
 src/      React app: screens, the threshold line, speech, the printable letter
 test/     node:test suites
