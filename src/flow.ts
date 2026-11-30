@@ -118,3 +118,9 @@ export function parseDraft(json: string | null): Draft | null {
 
 /** The language saved on this device, if it is one SpeakFIR offers. */
 export const readLang = (v: string | null): LangId | null => LANGS.find((l) => l.id === v)?.id ?? null;
+
+/**
+ * The 112 card after "I'm safe": it comes back only when there are more danger phrases than when the person
+ * said they were safe. Deleted phrases lower that mark, so new ones written in their place still count.
+ */
+export const alertStep = (danger: number, safeAt: number) => ({ raise: danger > safeAt, safeAt: Math.min(safeAt, danger) });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
-import { parseDraft, readEntry, readLang, resolveEntry, type Entry } from '../src/flow.ts';
+import { alertStep, parseDraft, readEntry, readLang, resolveEntry, type Entry } from '../src/flow.ts';
 import { parseSaved, saveComplaint } from '../src/letter.ts';
 import { store } from '../src/store.ts';
 
@@ -133,5 +133,17 @@ describe('confirming the same complaint again', () => {
     assert.equal(b.list.length, 2);
     const c = saveComplaint([], data, a.ref);
     assert.deepEqual(c.list.map((s) => s.ref), [c.ref]);
+  });
+});
+
+describe('the 112 card after "I\u2019m safe"', () => {
+  test('new danger words bring it back even after the earlier ones were deleted (they used to be ignored)', () => {
+    let safeAt = 1; // "he is following me" was on screen when the person said they were safe
+    let step = alertStep(1, safeAt);
+    assert.equal(step.raise, false, 'the same words do not bring it back');
+    step = alertStep(0, safeAt); // the sentence is deleted
+    safeAt = step.safeAt;
+    assert.equal(safeAt, 0);
+    assert.equal(alertStep(1, safeAt).raise, true, '"help me" typed afterwards brings it back');
   });
 });

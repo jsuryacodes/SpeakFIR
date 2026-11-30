@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { applyVoiceEdit } from '../../shared/edit.ts';
-import type { Answer } from '../../shared/extract.ts';
+import { emergencyCount, type Answer } from '../../shared/extract.ts';
 import type { Complaint, Field } from '../../shared/schema.ts';
 import { GrowField } from '../components/GrowField.tsx';
 import { Icon } from '../components/Icons.tsx';
@@ -34,6 +34,7 @@ export function Review({
   listener,
   onEdit,
   onConfirm,
+  onTyping,
 }: {
   lang: LangId;
   complaint: Complaint;
@@ -44,6 +45,8 @@ export function Review({
   listener: Listener;
   onEdit: (changes: Partial<Record<Field, string>>) => void;
   onConfirm: () => void;
+  /** Danger phrases an edit being typed adds to the section, so the 112 card comes forward while typing. */
+  onTyping: (dangerPhrases: number) => void;
 }) {
   const L = langById(lang);
   const [reading, setReading] = useState<string | null>(null);
@@ -64,6 +67,13 @@ export function Review({
   useEffect(() => {
     if (!listener.listening) setVoiceFor(null);
   }, [listener.listening]);
+
+  useEffect(() => {
+    const added = (f: string, v = '') => Math.max(0, emergencyCount(v) - emergencyCount(complaint[f as Field]));
+    onTyping(editing ? Object.entries(draft).reduce((n, [f, v]) => n + added(f, v), 0) : 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft, editing, onTyping]);
+  useEffect(() => () => onTyping(0), [onTyping]);
 
   const scrollTo = (id: string) =>
     document.querySelector(`[data-section="${id}"]`)?.scrollIntoView({

@@ -12,7 +12,7 @@ import { Review } from './screens/Review.tsx';
 import { Complaints } from './screens/Complaints.tsx';
 import { Confirm } from './screens/Confirm.tsx';
 import { loadSaved, saveComplaint, storeSaved, type Saved } from './letter.ts';
-import { FLOW_SCREENS, newFlowId, parseDraft, readEntry, readLang, resolveEntry, type Draft, type Edits, type Entry, type Remote, type ScreenId } from './flow.ts';
+import { FLOW_SCREENS, alertStep, newFlowId, parseDraft, readEntry, readLang, resolveEntry, type Draft, type Edits, type Entry, type Remote, type ScreenId } from './flow.ts';
 import { store } from './store.ts';
 import { Start } from './screens/Start.tsx';
 import { Story, appendText } from './screens/Story.tsx';
@@ -87,12 +87,16 @@ export default function App() {
   // Danger words ("right now", "following me", "bachao", "abhi") bring the 112 band forward at once,
   // while the person is still speaking or typing. "I'm safe" tucks it away until new danger words appear.
   const [safeAt, setSafeAt] = useState(0);
+  // Danger phrases in an answer or an edit still being typed (the story box writes `story` directly).
+  const [typing, setTyping] = useState(0);
   const danger = useMemo(
-    () => emergencyCount([story, listener.interim, ...answers.map((a) => a.text)].join('\n')) + (remote?.analysis.emergency ? 1 : 0),
-    [story, listener.interim, answers, remote],
+    () => emergencyCount([story, listener.interim, ...answers.map((a) => a.text)].join('\n')) + typing + (remote?.analysis.emergency ? 1 : 0),
+    [story, listener.interim, answers, typing, remote],
   );
   useEffect(() => {
-    if (danger > safeAt) setUrgent(true);
+    const next = alertStep(danger, safeAt);
+    if (next.raise) setUrgent(true);
+    if (next.safeAt !== safeAt) setSafeAt(next.safeAt);
   }, [danger, safeAt]);
 
   /** Asks the server to read the story (AI mode). On any failure the app carries on in basic mode. */
@@ -132,6 +136,7 @@ export default function App() {
     if (!question) return;
     const next = [...answers, { field: question.field, text, skipped, question: questionText(lang, question) }];
     setAnswers(next);
+    setTyping(0); // the typed words are now in `answers`; counting both would raise the card again
     if (useAI && remote && !remote.final && !remote.analysis.questions.some((q) => !next.some((a) => a.field === q.field))) {
       void askAI(true, next).then(() => {
         if (now.current.screen === 'questions') go('review', { replace: true });
@@ -254,6 +259,7 @@ export default function App() {
     setAiDown(false);
     setUrgent(false);
     setSafeAt(0);
+    setTyping(0);
     flow.current = newFlowId();
     savedAs.current = null;
     // An unfinished complaint (left via My complaints, for example) stays on offer on the start screen.
@@ -357,6 +363,7 @@ export default function App() {
                 busy={busy}
                 notice={notice}
                 onAnswer={answer}
+                onTyping={setTyping}
               />
             </Screen>
           )}
@@ -372,6 +379,7 @@ export default function App() {
                 listener={listener}
                 onEdit={(changes) => setEdits((e) => ({ ...e, ...changes }))}
                 onConfirm={confirmComplaint}
+                onTyping={setTyping}
               />
             </Screen>
           )}
