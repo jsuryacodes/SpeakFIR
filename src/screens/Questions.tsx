@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Complaint, Question } from '../../shared/schema.ts';
 import { GrowField } from '../components/GrowField.tsx';
 import { Icon } from '../components/Icons.tsx';
+import { KolamRing } from '../components/Kolam.tsx';
 import { KolamProgress } from '../components/KolamProgress.tsx';
 import { MicButton } from '../components/MicButton.tsx';
 import { Sheet } from '../components/Sheet.tsx';
@@ -17,7 +18,31 @@ export function questionText(lang: LangId, q: Question, forSpeech = false) {
   return q.options ? fill(w.clarify, { a: q.options[0], b: q.options[1] }) : w.q[q.field];
 }
 
-export function Questions({
+export function Questions(props: Omit<Parameters<typeof Asking>[0], 'question'> & { question?: Question }) {
+  const { question, busy } = props;
+  if (!question || busy) return <Writing complaint={props.complaint} lang={props.lang} />;
+  return <Asking {...props} question={question} />;
+}
+
+/** The final AI pass: the line keeps moving while the complaint is written up. */
+function Writing({ complaint, lang }: { complaint: Complaint; lang: LangId }) {
+  return (
+    <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-6 pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+      <div className="flex flex-col items-center gap-6 pt-6 text-center">
+        <KolamRing size={180} listening />
+        <h1 tabIndex={-1} className="display question focus:outline-none" aria-live="polite">
+          Writing your complaint properly…
+        </h1>
+        <p className="max-w-md text-muted">This takes a few seconds. Your answers are being put together in clear English.</p>
+      </div>
+      <aside className="hidden lg:block">
+        <Sheet complaint={complaint} lang={langById(lang).tag} preview heading="Your complaint so far" />
+      </aside>
+    </div>
+  );
+}
+
+function Asking({
   lang,
   question,
   complaint,
@@ -47,7 +72,10 @@ export function Questions({
   const voice = question.text && lang === 'hinglish' ? 'en' : L.voice;
   const canSpeak = !!findVoice(voice);
 
-  useEffect(() => () => listener.stop(), [listener.stop]);
+  useEffect(() => {
+    listener.clearError();
+    return () => listener.stop();
+  }, [listener.stop, listener.clearError]);
   useEffect(() => {
     setAnswer('');
     if (sound) speak(questionText(lang, question, true), voice);

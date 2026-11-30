@@ -1,13 +1,14 @@
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { analyze, progress as measure, type Answer } from '../shared/extract.ts';
+import type { Analysis } from '../shared/schema.ts';
 import { EmergencyBand } from './components/EmergencyBand.tsx';
 import { Icon } from './components/Icons.tsx';
 import { Screen } from './components/Screen.tsx';
 import { Sheet } from './components/Sheet.tsx';
 import { guessLang, langById, words, type LangId } from './i18n.ts';
 import { canListen, useListener } from './speech.ts';
-import { Questions } from './screens/Questions.tsx';
+import { Questions, questionText } from './screens/Questions.tsx';
 import { Start } from './screens/Start.tsx';
 import { Story, appendText } from './screens/Story.tsx';
 
@@ -19,6 +20,7 @@ interface Draft {
   answers: Answer[];
 }
 const DRAFT_KEY = 'speakfir:draft';
+const AI_DOWN = 'AI mode is not available right now, so SpeakFIR is using basic mode. Your complaint is still being prepared.';
 const loadDraft = (): Draft | null => {
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null');
@@ -41,10 +43,65 @@ export default function App() {
   const L = langById(lang);
   const w = words(lang);
   const listener = useListener(L.listen);
+  // AI mode: the server's reading of the story. `final` once it has merged every answer.
+  const [remote, setRemote] = useState<{ analysis: Analysis; final: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string>();
+  const [aiDown, setAiDown] = useState(false);
+  const useAI = !!provider && aiOn && !aiDown;
 
-  const analysis = useMemo(() => analyze(story, answers), [story, answers]);
+  const local = useMemo(() => analyze(story, answers), [story, answers]);
+  const analysis = useMemo<Analysis>(() => {
+    if (!remote || !useAI) return local;
+    if (remote.final) return remote.analysis;
+    // Until the final AI pass, show each answer as given.
+    const answered = new Set(answers.map((a) => a.field));
+    const complaint = { ...remote.analysis.complaint, uncertain: remote.analysis.complaint.uncertain.filter((f) => !answered.has(f)) };
+    for (const a of answers) if (!a.skipped && a.text.trim()) complaint[a.field] = a.text.trim();
+    return { ...remote.analysis, complaint, questions: remote.analysis.questions.filter((q) => !answered.has(q.field)) };
+  }, [remote, useAI, local, answers]);
   const complaint = analysis.complaint;
   const question = analysis.questions[0];
+
+  /** Asks the server to read the story (AI mode). On any failure the app carries on in basic mode. */
+  const askAI = async (final: boolean, given: Answer[]) => {
+    setBusy(true);
+    try {
+      const res = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ story, lang, answers: given, final }),
+        signal: AbortSignal.timeout(60_000),
+      });
+      const data = (await res.json()) as Analysis & { notice?: string };
+      if (!res.ok || data.mode !== 'ai') throw new Error(data.notice ?? AI_DOWN);
+      const done = final || !data.questions.length;
+      setRemote({ analysis: data, final: done });
+      return done;
+    } catch (e) {
+      setAiDown(true);
+      setRemote(null);
+      setNotice(e instanceof Error && e.message.startsWith('AI mode') ? e.message : AI_DOWN);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const continueStory = async () => {
+    if (!useAI) return go(local.questions.length ? 'questions' : 'review');
+    const done = await askAI(false, answers);
+    go(done ? 'review' : 'questions');
+  };
+
+  const answer = (text: string, skipped?: boolean) => {
+    if (!question) return;
+    const next = [...answers, { field: question.field, text, skipped, question: questionText(lang, question) }];
+    setAnswers(next);
+    if (useAI && remote && !remote.final && !remote.analysis.questions.some((q) => !next.some((a) => a.field === q.field))) {
+      void askAI(true, next).then(() => go('review'));
+    }
+  };
   const progress = useMemo(() => {
     const p = measure(complaint, story, answers);
     return { ...p, flags: p.fields.map((f) => p.filled.has(f)), current: question ? p.fields.indexOf(question.field) : -1 };
@@ -82,9 +139,9 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (screen === 'questions' && !question) go('review');
+    if (screen === 'questions' && !question && !busy && !(useAI && remote && !remote.final)) go('review');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen, question]);
+  }, [screen, question, busy]);
 
   const resume = saved
     ? () => {
@@ -151,21 +208,22 @@ export default function App() {
                 story={story}
                 onStory={setStory}
                 listener={listener}
-                onContinue={() => go(question ? 'questions' : 'review')}
-                busy={false}
+                onContinue={() => void continueStory()}
+                busy={busy}
               />
             </Screen>
           )}
-          {screen === 'questions' && question && (
+          {screen === 'questions' && (question || busy) && (
             <Screen key="questions" dir={dir}>
               <Questions
                 lang={lang}
-                question={question}
+                question={busy ? undefined : question}
                 complaint={complaint}
                 progress={progress}
                 listener={listener}
-                busy={false}
-                onAnswer={(text, skipped) => setAnswers((a) => [...a, { field: question.field, text, skipped }])}
+                busy={busy}
+                notice={notice}
+                onAnswer={answer}
               />
             </Screen>
           )}

@@ -223,7 +223,9 @@ export function useListener(locales: string[]) {
 
   const levels = useCallback(() => meter.current?.bands() ?? null, []);
 
-  return { listening, interim, error, onDevice, start, stop, levels, clearError: () => setError(null) };
+  const clearError = useCallback(() => setError(null), []);
+
+  return { listening, interim, error, onDevice, start, stop, levels, clearError };
 }
 
 export type Listener = ReturnType<typeof useListener>;

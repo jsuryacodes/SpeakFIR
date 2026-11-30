@@ -10,6 +10,8 @@ export interface Answer {
   field: Field;
   text: string;
   skipped?: boolean;
+  /** The question as it was shown, so AI mode knows what was asked. */
+  question?: string;
 }
 
 /* ---------- helpers ---------- */
