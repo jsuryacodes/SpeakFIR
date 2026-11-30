@@ -50,6 +50,7 @@ const NUMBER_WORDS: Record<string, number> = {
   dedh: 1.5, 'डेढ़': 1.5, dhai: 2.5, 'ढाई': 2.5,
 };
 const NUM = `\\d+(?:[.,]\\d+)*|${Object.keys(NUMBER_WORDS).join('|')}`;
+const NUM_WORDS = Object.keys(NUMBER_WORDS).join('|');
 const toNumber = (s: string) => {
   const k = s.toLowerCase();
   if (k in NUMBER_WORDS) return NUMBER_WORDS[k];
@@ -224,7 +225,7 @@ const NOT_PLACE = w(
   'iu',
 );
 const EN_PLACE = w(
-  `(near|outside|opposite|behind|in front of|next to|beside|close to|inside|into|at|in|on)\\s+((?:the |a |an |our |my )?[\\p{L}\\p{M}\\d][\\p{L}\\p{M}\\d\'’ .-]{1,60}?)(?=[,.;!?।]|\\s+(?:when|while|where|and|then|but|around|at about|at around|after|before|yesterday|today|tonight|last|this|by|because|so|who|which|as|on (?:${WEEKDAY})|at night|in the (?:morning|evening|afternoon|night))(?:\\s|$)|\\s+at\\s+\\d|$)`,
+  `(near|outside|opposite|behind|in front of|next to|beside|close to|inside|into|at|in|on)\\s+((?:the |a |an |our |my )?[\\p{L}\\p{M}\\d][\\p{L}\\p{M}\\d\'’ .-]{1,60}?)(?=[,.;!?।]|\\s+(?:when|while|where|and|then|but|around|at about|at around|after|before|yesterday|today|tonight|last|this|by|because|so|who|which|as|on (?:${WEEKDAY})|at night|in the (?:morning|evening|afternoon|night))(?:\\s|$)|\\s+(?:${NUM_WORDS}|some|several|someone|somebody|he|she|they|i|we)\\s|\\s+\\d+\\s+(?:men|man|boys?|guys?|people|persons?|ladke|ladkon|log|logon)(?:\\s|$)|\\s+at\\s+\\d|$)`,
 );
 const POSTPOSITIONS: [string, string][] = [
   ['ke paas|ke pass|ke nazdeek|ke kareeb|के पास|के नज़दीक|के नजदीक|के करीब', 'Near'],

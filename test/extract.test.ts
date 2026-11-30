@@ -52,6 +52,13 @@ describe('places, people, money and items', () => {
     assert.equal(read('Kal MG Road bus stop ke paas mera phone chheen liya').complaint.place, 'Near MG Road bus stop');
   });
 
+  test('speech without punctuation still finds the place', () => {
+    assert.equal(
+      read('Yesterday around 9 pm near the bus stop on MG Road two men on a black bike snatched my phone').complaint.place,
+      'Near the bus stop on MG Road',
+    );
+  });
+
   test('time words are not places', () => {
     const a = read('It was at 9 pm in the morning rush, near Sector 18 market');
     assert.equal(a.complaint.place, 'Near Sector 18 market');
