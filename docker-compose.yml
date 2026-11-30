@@ -1,7 +1,6 @@
 services:
   speakfir:
     build: .
-    image: speakfir
     init: true
     ports:
       - "3000:3000"
