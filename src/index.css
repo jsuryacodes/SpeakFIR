@@ -1,1 +1,111 @@
 @import 'tailwindcss';
+
+/* Fonts are self-hosted and split by script (unicode-range): a phone only downloads what it shows. */
+@import '@fontsource-variable/anek-latin/wdth.css';
+@import '@fontsource-variable/anek-devanagari';
+@import '@fontsource-variable/anek-bangla';
+@import '@fontsource-variable/anek-gujarati';
+@import '@fontsource-variable/anek-gurmukhi';
+@import '@fontsource-variable/anek-kannada';
+@import '@fontsource-variable/anek-malayalam';
+@import '@fontsource-variable/anek-tamil';
+@import '@fontsource-variable/anek-telugu';
+@import '@fontsource-variable/noto-sans';
+@import '@fontsource-variable/noto-sans-devanagari';
+@import '@fontsource-variable/noto-sans-bengali';
+@import '@fontsource-variable/noto-sans-gujarati';
+@import '@fontsource-variable/noto-sans-gurmukhi';
+@import '@fontsource-variable/noto-sans-kannada';
+@import '@fontsource-variable/noto-sans-malayalam';
+@import '@fontsource-variable/noto-sans-tamil';
+@import '@fontsource-variable/noto-sans-telugu';
+@import '@fontsource-variable/noto-nastaliq-urdu';
+
+@theme {
+  --color-neel: #1d2366;
+  --color-neel-raised: #272e7d;
+  --color-neel-deep: #151a52;
+  --color-chalk: #f3f4fb;
+  --color-muted: #b9bfea;
+  --color-haldi: #f2b84b;
+  --color-paper: #fbfbfe;
+  --color-desk: #e9ebf5;
+  --color-ink: #171b45;
+  --color-ink-2: #4a4f72;
+  --color-pencil: #686d8c;
+  --color-link: #2b3390;
+  --color-sindoor: #b4232a;
+  --color-check-bg: #fff0c7;
+  --color-check-ink: #7a4d00;
+  --color-highlight: #ffe8a8;
+
+  --font-display: 'Anek Latin Variable', 'Anek Devanagari Variable', 'Anek Bangla Variable', 'Anek Gujarati Variable',
+    'Anek Gurmukhi Variable', 'Anek Kannada Variable', 'Anek Malayalam Variable', 'Anek Tamil Variable',
+    'Anek Telugu Variable', 'Noto Nastaliq Urdu Variable', system-ui, sans-serif;
+  --font-sans: 'Noto Sans Variable', 'Noto Sans Devanagari Variable', 'Noto Sans Bengali Variable',
+    'Noto Sans Gujarati Variable', 'Noto Sans Gurmukhi Variable', 'Noto Sans Kannada Variable',
+    'Noto Sans Malayalam Variable', 'Noto Sans Tamil Variable', 'Noto Sans Telugu Variable',
+    'Noto Nastaliq Urdu Variable', system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius-field: 14px;
+  --radius-sheet: 3px;
+  --shadow-sheet: 0 1px 2px rgb(23 27 69 / 0.08), 0 18px 40px -12px rgb(23 27 69 / 0.28);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-muted) transparent;
+  }
+  body {
+    background: var(--color-neel);
+    color: var(--color-chalk);
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  ::selection { background: var(--color-haldi); color: var(--color-neel); }
+  :focus-visible { outline: 3px solid var(--color-haldi); outline-offset: 3px; }
+  textarea, input { caret-color: var(--color-haldi); }
+
+  /* Indian scripts need more room for vowel signs above and below the line. */
+  :is(:lang(hi), :lang(mr), :lang(bn), :lang(gu), :lang(pa), :lang(ta), :lang(te), :lang(kn), :lang(ml)) { line-height: 1.75; }
+  /* Bengali and Punjabi share the danda with Devanagari: put their own fonts first. */
+  :lang(bn) { --font-display: 'Anek Latin Variable', 'Anek Bangla Variable', system-ui, sans-serif; --font-sans: 'Noto Sans Variable', 'Noto Sans Bengali Variable', system-ui, sans-serif; }
+  :lang(pa) { --font-display: 'Anek Latin Variable', 'Anek Gurmukhi Variable', system-ui, sans-serif; --font-sans: 'Noto Sans Variable', 'Noto Sans Gurmukhi Variable', system-ui, sans-serif; }
+  :lang(ur) { --font-display: 'Noto Nastaliq Urdu Variable', 'Noto Sans Variable', serif; --font-sans: 'Noto Nastaliq Urdu Variable', 'Noto Sans Variable', serif; line-height: 2.2; }
+}
+
+@layer components {
+  .paper {
+    color-scheme: light;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border-radius: var(--radius-sheet);
+    box-shadow: var(--shadow-sheet);
+  }
+  .paper :focus-visible { outline-color: var(--color-link); }
+  .paper ::selection { background: var(--color-highlight); color: var(--color-ink); }
+  .paper textarea, .paper input { caret-color: var(--color-link); }
+
+  .display { font-family: var(--font-display); font-stretch: 115%; font-weight: 600; }
+  .display:lang(ur) { font-weight: 500; font-size: 1.12em; }
+  .hero { font-size: clamp(2.4rem, 10vw, 4.25rem); line-height: 1.04; }
+  .hero:not(:lang(en)) { line-height: 1.24; }
+  .hero:lang(ur) { line-height: 1.9; font-size: clamp(2rem, 8.5vw, 3.6rem); }
+  .question { font-size: clamp(1.65rem, 6.2vw, 2.6rem); line-height: 1.18; }
+  .question:not(:lang(en)) { line-height: 1.38; }
+  .question:lang(ur) { line-height: 2; }
+
+  /* Native textarea that grows with its text (Chrome, Safari 26+); a script covers the rest. */
+  .grow-field { field-sizing: content; resize: none; overflow-wrap: anywhere; }
+}
+
+@utility tabular { font-variant-numeric: tabular-nums; }

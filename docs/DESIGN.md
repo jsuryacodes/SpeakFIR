@@ -49,7 +49,7 @@ Red means emergency only. Turmeric means "your detail is here" or "I'm listening
 
 ## Type
 
-- **Display: Anek** by Ek Type (Mumbai), variable weight (100–800) and width (75–125%), with a separate family for each script: Latin, Devanagari, Bangla, Gujarati, Gurmukhi, Kannada, Malayalam, Tamil and Telugu. It was designed for Indian scripts from the start, so a question in Tamil looks as deliberate as one in English. Headlines are set wide (`font-stretch: 115%`) at weight 600.
+- **Display: Anek** by Ek Type (Mumbai), variable weight (100–800) and width (75–125%), with a separate family for each script: Latin, Devanagari, Bangla, Gujarati, Gurmukhi, Kannada, Malayalam, Tamil and Telugu. It was designed for Indian scripts from the start, so a question in Tamil looks as deliberate as one in English. Latin headlines are set wide (`font-stretch: 115%`) at weight 600. Indian-script headlines use Anek's natural width: the wide cuts download about 2.7 times heavier (Devanagari is 826 KB wide against 299 KB), which is too much on patchy data.
 - **Text: Noto Sans**, with the matching Noto Sans family for each script. It stays clear at small sizes and on cheap screens.
 - **Urdu: Noto Nastaliq Urdu**. It sets right to left with a taller line-height.
 - All fonts are self-hosted through Fontsource and split by `unicode-range`. A phone downloads only the scripts it shows, and no font request goes to Google.
