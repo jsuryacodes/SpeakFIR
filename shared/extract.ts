@@ -66,10 +66,16 @@ const EMERGENCY = w(
     'chasing me|abhi(?! tak| bhi| bhee)|बचाओ|बचा लो|मदद करो|अभी(?! तक| भी)|पीछा कर रहा है',
   'iu',
 );
-export const isEmergency = (text: string) => EMERGENCY.test(text);
 const EMERGENCY_ALL = new RegExp(EMERGENCY.source, 'giu');
+/** "right now" and "abhi" only say when: in "I am safe right now" they are not danger. */
+const ONLY_TIME = /^(?:right now|abhi|अभी)$/iu;
 /** How many danger phrases a text contains; a rising count means new danger words were said. */
-export const emergencyCount = (text: string) => text.match(EMERGENCY_ALL)?.length ?? 0;
+export const emergencyCount = (text: string) =>
+  clauses(text).reduce((n, c) => {
+    const hits = c.match(EMERGENCY_ALL) ?? [];
+    return n + (SAFE_NOW.test(c) ? hits.filter((h) => !ONLY_TIME.test(h)).length : hits.length);
+  }, 0);
+export const isEmergency = (text: string) => emergencyCount(text) > 0;
 
 /* ---------- date and time ---------- */
 
@@ -383,7 +389,7 @@ const WITNESS = w(
 );
 const NEGATIVE = /^(?:no|nope|none|nothing|not really|nobody|no one|nahi|nahin|nai|na|nhi|koi nahi|kuch nahi|don'?t know|do not know|not sure|pata nahi|नहीं|नही|कोई नहीं|कुछ नहीं|पता नहीं|নাহ|না|ના|ਨਹੀਂ|نہیں|இல்லை|లేదు|ಇಲ್ಲ|ഇല്ല|नाही)(?:[\s,.!।]|$)/iu;
 const UNKNOWN_ANSWER = /don'?t know|do not know|not sure|unknown|pata nahi|nahi pata|पता नहीं|नहीं पता|anjaan|ajnabi|अनजान|अजनबी/iu;
-const SAFE_NOW = w("i'?m safe|i am safe|safe now|surakshit hoon|theek hoon|सुरक्षित हूँ|सुरक्षित हूं|ठीक हूँ|ठीक हूं", 'iu');
+const SAFE_NOW = w("i'?m safe|i am safe|safe now|safe hoon|safe hun|safe hu|surakshit hoon|surakshit hun|theek hoon|सुरक्षित हूँ|सुरक्षित हूं|ठीक हूँ|ठीक हूं", 'iu');
 const ONGOING = w('still|abhi bhi|ab bhi|following|threatening|chasing|danger|khatra|dhamka|अब भी|अभी भी|पीछा|धमका|खतरा', 'iu');
 
 const PHONE = /(?<!\d)(?:\+?91[\s-]?)?([6-9]\d{4})[\s-]?(\d{5})(?!\d)/;
