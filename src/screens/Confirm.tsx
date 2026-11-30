@@ -55,11 +55,13 @@ export function Confirm({
             <ClosingKolam seed={saved.ref} />
             <p className="relative flex flex-col items-center leading-tight" translate="no">
               <span className="text-sm text-muted">Reference</span>
-              <span className="tabular text-base text-muted">{saved.ref.slice(0, 9)}</span>
-              <span className="tabular display text-[1.9rem]" style={{ fontStretch: '100%' }}>
+              <span className="sr-only">{saved.ref}</span>
+              <span aria-hidden="true" className="tabular text-base text-muted">
+                {saved.ref.slice(0, 9)}
+              </span>
+              <span aria-hidden="true" className="tabular display text-[1.9rem]" style={{ fontStretch: '100%' }}>
                 {saved.ref.slice(10)}
               </span>
-              <span className="sr-only">Full reference: {saved.ref}</span>
             </p>
           </div>
           <h1 tabIndex={-1} className="display text-[clamp(2rem,7vw,3rem)] leading-tight focus:outline-none">

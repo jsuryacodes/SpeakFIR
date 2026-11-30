@@ -225,7 +225,10 @@ function Asking({
             className="inline-flex min-h-12 items-center gap-2 self-start rounded-full px-1 text-base text-muted hover:text-chalk"
           >
             <Icon name="speaker" size={20} />
-            {sound ? 'Questions are read aloud. Turn off' : 'Questions are silent. Read them aloud'}
+            Read questions aloud
+            <span aria-hidden="true" className={`rounded-full px-2 py-0.5 text-sm ${sound ? 'bg-chalk text-neel' : 'bg-neel-raised text-muted'}`}>
+              {sound ? 'On' : 'Off'}
+            </span>
           </button>
           {!canSpeak && (
             <p className="text-base text-muted">This device has no {L.english} voice, so questions are shown but not spoken.</p>

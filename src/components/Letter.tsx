@@ -4,6 +4,7 @@ import type { Block } from '../letter.ts';
 export function Letter({ blocks, lang, dir, refNo }: { blocks: Block[]; lang: string; dir?: 'rtl'; refNo: string }) {
   return (
     <article lang={lang} dir={dir} className="paper print-doc mx-auto w-full max-w-[46rem] px-6 py-8 sm:px-12 sm:py-12">
+      <h2 className="sr-only">{lang.startsWith('en') ? 'Complaint letter' : 'Complaint letter, translated'}</h2>
       <p className="tabular mb-6 text-right text-sm text-ink-2" translate="no">
         {refNo}
       </p>

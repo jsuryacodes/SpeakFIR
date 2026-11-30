@@ -236,18 +236,18 @@ export default function App() {
         <span translate="no" className="display mr-auto text-2xl tracking-tight">
           SpeakFIR
         </span>
-        <span className="rounded-full bg-neel-raised px-3 py-1 text-sm text-chalk">
-          {provider && aiOn ? 'AI mode' : 'Basic mode'}
+        <span className="rounded-full bg-neel-raised px-3 py-1 text-sm whitespace-nowrap text-chalk">
+          {useAI ? 'AI mode' : 'Basic mode'}
         </span>
         {screen !== 'complaints' && (
           <button
             type="button"
             onClick={() => go('complaints')}
             aria-label={`My complaints (${list.length})`}
-            className="-mr-2 inline-flex min-h-12 items-center gap-1.5 rounded-full px-3 hover:bg-neel-raised"
+            className="-mr-2 inline-flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-full px-3 hover:bg-neel-raised"
           >
             <Icon name="list" />
-            <span className="tabular text-base">{list.length}</span>
+            {list.length > 0 && <span className="tabular text-base">{list.length}</span>}
           </button>
         )}
       </header>
@@ -267,6 +267,7 @@ export default function App() {
                 provider={provider}
                 aiOn={aiOn}
                 onAi={setAiOn}
+                onDevice={listener.onDevice}
                 resume={resume}
                 discard={discard}
               />

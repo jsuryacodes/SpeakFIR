@@ -12,13 +12,14 @@ export interface StartProps {
   provider: string | null;
   aiOn: boolean;
   onAi: (on: boolean) => void;
+  onDevice?: boolean;
   resume?: () => void;
   discard?: () => void;
 }
 
 const heroSize = () => (innerWidth >= 1024 ? 340 : Math.min(300, Math.round(innerWidth * 0.72)));
 
-export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn, onAi, resume, discard }: StartProps) {
+export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn, onAi, onDevice, resume, discard }: StartProps) {
   const L = langById(lang);
   const w = words(lang);
   return (
@@ -72,7 +73,10 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
         <p className="flex gap-3">
           <Icon name="lock" size={20} className="mt-0.5 shrink-0 text-chalk" />
           <span>
-            Your story stays on this device unless you turn on AI mode. Voice typing uses your browser’s speech service.
+            {provider && aiOn
+              ? `AI mode is on: your story is sent to ${provider === 'anthropic' ? 'Anthropic' : 'OpenAI'} to read it. Turn it off to keep your story on this device.`
+              : 'Your story stays on this device unless you turn on AI mode.'}{' '}
+            {onDevice ? 'Voice typing runs on this device too.' : 'Voice typing uses your browser’s speech service.'}
           </span>
         </p>
         {provider ? (
