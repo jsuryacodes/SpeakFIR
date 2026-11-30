@@ -9,11 +9,14 @@ import { guessLang, langById, words, type LangId } from './i18n.ts';
 import { canListen, useListener } from './speech.ts';
 import { Questions, questionText } from './screens/Questions.tsx';
 import { Review } from './screens/Review.tsx';
+import { Complaints } from './screens/Complaints.tsx';
+import { Confirm } from './screens/Confirm.tsx';
+import { loadSaved, newReference, storeSaved, type Saved } from './letter.ts';
 import { Start } from './screens/Start.tsx';
 import { Story, appendText } from './screens/Story.tsx';
 
-type ScreenId = 'start' | 'story' | 'questions' | 'review';
-const ORDER: ScreenId[] = ['start', 'story', 'questions', 'review'];
+type ScreenId = 'start' | 'story' | 'questions' | 'review' | 'confirm' | 'complaints';
+const ORDER: ScreenId[] = ['start', 'story', 'questions', 'review', 'confirm', 'complaints'];
 
 type Edits = Partial<Record<Field, string>>;
 interface Draft {
@@ -44,6 +47,9 @@ export default function App() {
   const [answers, setAnswers] = useState<Answer[]>([]);
   // Changes made on the review screen, by tap or by voice. They win over what was read from the story.
   const [edits, setEdits] = useState<Edits>({});
+  const [list, setList] = useState<Saved[]>(loadSaved);
+  const [openRef, setOpenRef] = useState<string | null>(null);
+  const opened = list.find((s) => s.ref === openRef);
   const L = langById(lang);
   const w = words(lang);
   const listener = useListener(L.listen);
@@ -168,13 +174,38 @@ export default function App() {
     setSaved(null);
   };
 
+  const keep = (next: Saved[]) => {
+    setList(next);
+    storeSaved(next);
+  };
+
+  /** Gives the complaint its reference number and saves it on this device. */
+  const confirmComplaint = () => {
+    const record: Saved = { ref: newReference(), createdAt: new Date().toISOString(), lang, complaint, story };
+    keep([record, ...list]);
+    localStorage.removeItem(DRAFT_KEY);
+    setOpenRef(record.ref);
+    go('confirm');
+  };
+
+  const startNew = () => {
+    setStory('');
+    setAnswers([]);
+    setEdits({});
+    setRemote(null);
+    setNotice(undefined);
+    setAiDown(false);
+    setUrgent(false);
+    go('start');
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <a href="#main" className="sr-only z-50 bg-chalk px-4 py-3 text-neel focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to main content
       </a>
       <EmergencyBand text={w.emergency} langTag={L.tag} urgent={urgent} onSafe={() => setUrgent(false)} />
-      <header className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-5">
+      <header className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-5 print:hidden">
         {screen !== 'start' && (
           <button
             type="button"
@@ -191,6 +222,17 @@ export default function App() {
         <span className="rounded-full bg-neel-raised px-3 py-1 text-sm text-chalk">
           {provider && aiOn ? 'AI mode' : 'Basic mode'}
         </span>
+        {screen !== 'complaints' && (
+          <button
+            type="button"
+            onClick={() => go('complaints')}
+            aria-label={`My complaints (${list.length})`}
+            className="-mr-2 inline-flex min-h-12 items-center gap-1.5 rounded-full px-3 hover:bg-neel-raised"
+          >
+            <Icon name="list" />
+            <span className="tabular text-base">{list.length}</span>
+          </button>
+        )}
       </header>
       <main id="main" tabIndex={-1} className="overflow-x-clip focus:outline-none">
         <AnimatePresence mode="wait" initial={false}>
@@ -250,7 +292,30 @@ export default function App() {
                 notice={notice}
                 listener={listener}
                 onEdit={(changes) => setEdits((e) => ({ ...e, ...changes }))}
-                onConfirm={() => {}}
+                onConfirm={confirmComplaint}
+              />
+            </Screen>
+          )}
+          {screen === 'confirm' && opened && (
+            <Screen key={`confirm-${opened.ref}`} dir={dir}>
+              <Confirm
+                saved={opened}
+                useAI={!!provider && aiOn}
+                onUpdate={(next) => keep(list.map((s) => (s.ref === next.ref ? next : s)))}
+                onNew={startNew}
+              />
+            </Screen>
+          )}
+          {screen === 'complaints' && (
+            <Screen key="complaints" dir={dir}>
+              <Complaints
+                list={list}
+                onOpen={(ref) => {
+                  setOpenRef(ref);
+                  go('confirm');
+                }}
+                onDelete={(ref) => keep(list.filter((s) => s.ref !== ref))}
+                onNew={startNew}
               />
             </Screen>
           )}

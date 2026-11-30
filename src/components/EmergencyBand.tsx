@@ -14,7 +14,7 @@ export function EmergencyBand({
   onSafe: () => void;
 }) {
   return (
-    <div className="sticky top-0 z-40 bg-sindoor text-white">
+    <div className="sticky top-0 z-40 bg-sindoor text-white print:hidden">
       <a
         href="tel:112"
         className="mx-auto flex min-h-12 max-w-5xl items-center gap-3 px-4 py-2 text-base font-medium underline-offset-4 hover:underline focus-visible:outline-white"

@@ -1,0 +1,104 @@
+import { useEffect, useState } from 'react';
+import { ClosingKolam } from '../components/ClosingKolam.tsx';
+import { Icon } from '../components/Icons.tsx';
+import { Letter } from '../components/Letter.tsx';
+import { langById } from '../i18n.ts';
+import { letterBlocks, timestamp, type Saved } from '../letter.ts';
+
+export function Confirm({
+  saved,
+  useAI,
+  onUpdate,
+  onNew,
+}: {
+  saved: Saved;
+  useAI: boolean;
+  onUpdate: (next: Saved) => void;
+  onNew: () => void;
+}) {
+  const L = langById(saved.lang);
+  const blocks = letterBlocks(saved.complaint, saved);
+  const wantsTranslation = useAI && saved.lang !== 'en' && !saved.translation;
+  const [translating, setTranslating] = useState(wantsTranslation);
+  const [translateNote, setTranslateNote] = useState<string>();
+
+  // AI mode: also prepare the complaint in the person's own language.
+  useEffect(() => {
+    if (!wantsTranslation) return;
+    let alive = true;
+    fetch('/api/translate', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ lang: saved.lang, blocks }),
+      signal: AbortSignal.timeout(90_000),
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (!alive) return;
+        if (Array.isArray(data.translation)) onUpdate({ ...saved, translation: data.translation });
+        else setTranslateNote(data.notice ?? 'The translation is not available right now. Your complaint in English is ready.');
+      })
+      .catch(() => alive && setTranslateNote('The translation is not available right now. Your complaint in English is ready.'))
+      .finally(() => alive && setTranslating(false));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saved.ref]);
+
+  return (
+    <div>
+      <div className="print:hidden">
+        <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 px-5 pt-4 pb-10 text-center">
+          <div className="relative grid size-[280px] place-items-center">
+            <ClosingKolam seed={saved.ref} />
+            <p className="relative flex flex-col items-center leading-tight" translate="no">
+              <span className="text-sm text-muted">Reference</span>
+              <span className="tabular text-base text-muted">{saved.ref.slice(0, 9)}</span>
+              <span className="tabular display text-[1.9rem]" style={{ fontStretch: '100%' }}>
+                {saved.ref.slice(10)}
+              </span>
+              <span className="sr-only">Full reference: {saved.ref}</span>
+            </p>
+          </div>
+          <h1 tabIndex={-1} className="display text-[clamp(2rem,7vw,3rem)] leading-tight focus:outline-none">
+            Your complaint is ready
+          </h1>
+          <p className="max-w-lg text-muted">
+            Prepared on {timestamp(saved.createdAt)}. It is not an FIR yet: take it to any police station and ask them to register the FIR.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => print()}
+              className="inline-flex min-h-14 items-center gap-2 rounded-full bg-chalk px-6 text-lg font-semibold text-neel hover:bg-white"
+            >
+              <Icon name="download" />
+              Download PDF
+            </button>
+            <button
+              type="button"
+              onClick={onNew}
+              className="inline-flex min-h-14 items-center gap-2 rounded-full px-5 text-lg text-chalk ring-1 ring-muted/50 hover:bg-neel-raised"
+            >
+              <Icon name="plus" />
+              Start a new complaint
+            </button>
+          </div>
+          <p className="text-sm text-muted">In the print window, choose “Save as PDF” to keep a copy, or print it on paper.</p>
+        </div>
+      </div>
+
+      <div className="paper-screen flex flex-col gap-6 bg-desk px-3 py-8 print:bg-white print:p-0">
+        {translating && (
+          <p className="mx-auto max-w-[46rem] text-center text-ink-2 print:hidden" aria-live="polite">
+            Preparing your complaint in {L.english}…
+          </p>
+        )}
+        {translateNote && <p className="mx-auto max-w-[46rem] text-center text-ink-2 print:hidden">{translateNote}</p>}
+        <Letter blocks={blocks} lang="en-IN" refNo={saved.ref} />
+        {saved.translation && <Letter blocks={saved.translation} lang={L.tag} dir={L.rtl ? 'rtl' : undefined} refNo={saved.ref} />}
+      </div>
+    </div>
+  );
+}

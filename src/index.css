@@ -110,3 +110,14 @@
 }
 
 @utility tabular { font-variant-numeric: tabular-nums; }
+
+/* A4 print: only the complaint letters (and their translation) go on paper. */
+@media print {
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  html, body { background: #fff !important; color: #000; }
+  body { font-size: 11pt; line-height: 1.5; }
+  .paper-screen { background: #fff !important; }
+  .print-doc { box-shadow: none !important; border-radius: 0; max-width: none; padding: 0 !important; color: #000; }
+  .print-doc + .print-doc { break-before: page; }
+  .print-doc h3 { font-size: 10.5pt; margin-top: 2mm; }
+}

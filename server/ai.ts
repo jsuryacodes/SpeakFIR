@@ -138,7 +138,8 @@ export function toBlocks(raw: unknown, expected: Block[]): Block[] | null {
   const byId = new Map(raw.blocks.filter(isObj).map((b) => [String(b.id), b]));
   const out = expected.map((e) => {
     const b = byId.get(e.id);
-    return b ? { id: e.id, label: clip(b.label, 200), text: clip(b.text, 8000) } : null;
+    // Untitled blocks stay untitled; only text is kept on one line per paragraph.
+    return b ? { id: e.id, label: e.label ? clip(b.label, 200) : '', text: String(b.text ?? '').trim().slice(0, 8000) } : null;
   });
   return out.every((b) => b && (b.text || !expected.find((e) => e.id === b.id)?.text)) ? (out as Block[]) : null;
 }
