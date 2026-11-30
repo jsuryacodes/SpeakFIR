@@ -1,23 +1,25 @@
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { analyze, progress as measure, type Answer } from '../shared/extract.ts';
-import type { Analysis } from '../shared/schema.ts';
+import type { Analysis, Field } from '../shared/schema.ts';
 import { EmergencyBand } from './components/EmergencyBand.tsx';
 import { Icon } from './components/Icons.tsx';
 import { Screen } from './components/Screen.tsx';
-import { Sheet } from './components/Sheet.tsx';
 import { guessLang, langById, words, type LangId } from './i18n.ts';
 import { canListen, useListener } from './speech.ts';
 import { Questions, questionText } from './screens/Questions.tsx';
+import { Review } from './screens/Review.tsx';
 import { Start } from './screens/Start.tsx';
 import { Story, appendText } from './screens/Story.tsx';
 
 type ScreenId = 'start' | 'story' | 'questions' | 'review';
 const ORDER: ScreenId[] = ['start', 'story', 'questions', 'review'];
 
+type Edits = Partial<Record<Field, string>>;
 interface Draft {
   story: string;
   answers: Answer[];
+  edits?: Edits;
 }
 const DRAFT_KEY = 'speakfir:draft';
 const AI_DOWN = 'AI mode is not available right now, so SpeakFIR is using basic mode. Your complaint is still being prepared.';
@@ -40,6 +42,8 @@ export default function App() {
   const [saved, setSaved] = useState<Draft | null>(loadDraft);
   const [story, setStory] = useState('');
   const [answers, setAnswers] = useState<Answer[]>([]);
+  // Changes made on the review screen, by tap or by voice. They win over what was read from the story.
+  const [edits, setEdits] = useState<Edits>({});
   const L = langById(lang);
   const w = words(lang);
   const listener = useListener(L.listen);
@@ -60,7 +64,14 @@ export default function App() {
     for (const a of answers) if (!a.skipped && a.text.trim()) complaint[a.field] = a.text.trim();
     return { ...remote.analysis, complaint, questions: remote.analysis.questions.filter((q) => !answered.has(q.field)) };
   }, [remote, useAI, local, answers]);
-  const complaint = analysis.complaint;
+  const complaint = useMemo(
+    () => ({
+      ...analysis.complaint,
+      ...edits,
+      uncertain: analysis.complaint.uncertain.filter((f) => !(f in edits)),
+    }),
+    [analysis, edits],
+  );
   const question = analysis.questions[0];
 
   /** Asks the server to read the story (AI mode). On any failure the app carries on in basic mode. */
@@ -118,8 +129,8 @@ export default function App() {
 
   // Keep the unfinished complaint on this device, so a reload or a closed tab loses nothing.
   useEffect(() => {
-    if (story.trim()) localStorage.setItem(DRAFT_KEY, JSON.stringify({ story, answers }));
-  }, [story, answers]);
+    if (story.trim()) localStorage.setItem(DRAFT_KEY, JSON.stringify({ story, answers, edits }));
+  }, [story, answers, edits]);
 
   // The phone's back button moves back through the flow instead of leaving the app.
   useEffect(() => {
@@ -147,6 +158,7 @@ export default function App() {
     ? () => {
         setStory(saved.story);
         setAnswers(saved.answers ?? []);
+        setEdits(saved.edits ?? {});
         setSaved(null);
         go('story');
       }
@@ -228,10 +240,18 @@ export default function App() {
             </Screen>
           )}
           {screen === 'review' && (
-            <Screen key="review" dir={dir} className="bg-desk">
-              <div className="mx-auto max-w-3xl px-4 py-8">
-                <Sheet complaint={complaint} lang={L.tag} />
-              </div>
+            <Screen key="review" dir={dir} className="paper-screen min-h-[calc(100dvh-7rem)] bg-desk">
+              <Review
+                lang={lang}
+                complaint={complaint}
+                story={story}
+                answers={answers}
+                mode={useAI && remote ? 'ai' : 'basic'}
+                notice={notice}
+                listener={listener}
+                onEdit={(changes) => setEdits((e) => ({ ...e, ...changes }))}
+                onConfirm={() => {}}
+              />
             </Screen>
           )}
         </AnimatePresence>

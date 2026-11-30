@@ -51,6 +51,8 @@ export function Sheet({
   preview = false,
   active,
   tools,
+  editor,
+  editing,
   heading = 'Your complaint',
 }: {
   complaint: Complaint;
@@ -58,6 +60,9 @@ export function Sheet({
   preview?: boolean;
   active?: string | null;
   tools?: (s: Section) => ReactNode;
+  /** Extra controls under a section; while `editing` names the section, they replace its text. */
+  editor?: (s: Section) => ReactNode;
+  editing?: string | null;
   heading?: string;
 }) {
   return (
@@ -81,6 +86,7 @@ export function Sheet({
                 {tools && <span className="ml-auto flex gap-1">{tools(s)}</span>}
               </dt>
               <dd className="mt-1">
+                {editing !== s.id && (
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.p
                     key={text}
@@ -95,6 +101,8 @@ export function Sheet({
                     {text || 'Not given'}
                   </motion.p>
                 </AnimatePresence>
+                )}
+                {editor?.(s)}
               </dd>
             </motion.div>
           );

@@ -91,7 +91,8 @@
     border-radius: var(--radius-sheet);
     box-shadow: var(--shadow-sheet);
   }
-  .paper :focus-visible { outline-color: var(--color-link); }
+  .paper :focus-visible, .paper-screen :focus-visible { outline-color: var(--color-link); }
+  .paper-screen { color-scheme: light; color: var(--color-ink); }
   .paper ::selection { background: var(--color-highlight); color: var(--color-ink); }
   .paper textarea, .paper input { caret-color: var(--color-link); }
 
