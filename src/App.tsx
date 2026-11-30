@@ -4,7 +4,9 @@ import { EmergencyBand } from './components/EmergencyBand.tsx';
 import { Icon } from './components/Icons.tsx';
 import { Screen } from './components/Screen.tsx';
 import { guessLang, langById, words, type LangId } from './i18n.ts';
+import { canListen, useListener } from './speech.ts';
 import { Start } from './screens/Start.tsx';
+import { Story, appendText } from './screens/Story.tsx';
 
 type ScreenId = 'start' | 'story';
 const ORDER: ScreenId[] = ['start', 'story'];
@@ -16,8 +18,10 @@ export default function App() {
   const [provider, setProvider] = useState<string | null>(null);
   const [aiOn, setAiOn] = useState(true);
   const [urgent, setUrgent] = useState(false);
+  const [story, setStory] = useState('');
   const L = langById(lang);
   const w = words(lang);
+  const listener = useListener(L.listen);
 
   useEffect(() => {
     fetch('/api/health')
@@ -32,9 +36,8 @@ export default function App() {
   useEffect(() => {
     history.replaceState({ screen: 'start' }, '');
     const onPop = (e: PopStateEvent) => {
-      const next = (e.state?.screen as ScreenId) ?? 'start';
       setDir(-1);
-      setScreen(next);
+      setScreen((e.state?.screen as ScreenId) ?? 'start');
     };
     addEventListener('popstate', onPop);
     return () => removeEventListener('popstate', onPop);
@@ -45,8 +48,6 @@ export default function App() {
     history.pushState({ screen: next }, '');
     setScreen(next);
   };
-
-  const canListen = typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -79,7 +80,10 @@ export default function App() {
               <Start
                 lang={lang}
                 onLang={setLang}
-                onSpeak={() => go('story')}
+                onSpeak={() => {
+                  void listener.start((t) => setStory((prev) => appendText(prev, t)));
+                  go('story');
+                }}
                 onType={() => go('story')}
                 canListen={canListen}
                 provider={provider}
@@ -89,10 +93,8 @@ export default function App() {
             </Screen>
           )}
           {screen === 'story' && (
-            <Screen key="story" dir={dir} className="mx-auto max-w-2xl px-5 py-10">
-              <h1 tabIndex={-1} className="display text-3xl focus:outline-none">
-                {w.storyPrompt}
-              </h1>
+            <Screen key="story" dir={dir}>
+              <Story lang={lang} story={story} onStory={setStory} listener={listener} onContinue={() => {}} busy={false} />
             </Screen>
           )}
         </AnimatePresence>
