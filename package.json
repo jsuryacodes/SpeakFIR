@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "description": "Speak your complaint. We'll write it properly. A voice-first helper that prepares FIR complaint information in Indian languages.",
-  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22.18"

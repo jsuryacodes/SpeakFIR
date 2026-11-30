@@ -19,7 +19,7 @@ The line does four jobs:
 | Start | It loops around the microphone, which sits where the kolam's central dot would be. It draws itself once, then rests. |
 | Listening | The loops swell and settle with the level of your voice (Web Audio `AnalyserNode`). Your voice draws the line. |
 | Follow-up questions | Progress is a row of dots, one for each detail. When you give a detail, the line loops around its dot in turmeric. A skipped detail keeps a bare dot. |
-| Confirmation | The line closes into a complete figure around your reference number. The reference number seeds the figure, so every complaint gets its own drawing. |
+| Confirmation | The line closes into a complete figure around your reference number. The reference number seeds the figure (6, 8, 10 or 12 loops, their size and turn), so every complaint gets its own drawing. |
 
 With reduced motion, the line is drawn complete and still. Listening is then shown in words ("Listening") and by a steady turmeric ring.
 
@@ -121,7 +121,7 @@ Once you confirm or edit it, it turns to ink. A field you skipped says "Not give
   - If you speak or type an emergency phrase, it grows into a full card with a large call button, announced politely to screen readers.
   - You can tuck it back into the band, but it never disappears.
 - **Microphone:**
-  - A 112 px chalk disc, set where the kolam's central dot would be.
+  - A chalk disc about a third of the figure's width (about 105 px on a phone), set where the kolam's central dot would be. The whole figure is the button, so it is easy to hit.
   - The icon and its label change with state: "Tap to speak" becomes "Listening, tap to stop".
   - It is a real `<button>` with `aria-pressed`.
 - **Language picker:**
@@ -134,7 +134,14 @@ Once you confirm or edit it, it turns to ink. A field you skipped says "Not give
   - Wispr Flow and other dictation tools type straight into it.
 - **Complaint sheet:**
   - One sheet of paper with headed sections. It is not a stack of cards.
-  - Each section can be edited by tap or by voice.
+  - Each section can be edited by tap or by voice. A change shows "Changed. Undo".
+  - A section in pencil offers "This is right", so a correct guess can be confirmed without retyping.
+- **Printed letter:**
+  - The complaint is set as the application a police station expects: "To, The Officer in Charge", a subject line, the details, the request for a free copy of the FIR, and a line for a signature **or left thumb impression**, because many users cannot sign.
+  - On A4 it is Noto Sans at 11 pt with no shadows. The translation and the rights card each start on a new page.
+- **Spoken questions:**
+  - Questions are read aloud by default.
+  - One tap turns this off ("Read questions aloud: Off"), and the choice is remembered, for anyone who needs the phone to stay silent.
 - **Badges:**
   - The mode badge ("Basic mode" or "AI mode") is plain text in a pill on `neel-raised`. It is not a coloured status light.
 

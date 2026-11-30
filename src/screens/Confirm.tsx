@@ -59,7 +59,7 @@ export function Confirm({
               <span aria-hidden="true" className="tabular text-base text-muted">
                 {saved.ref.slice(0, 9)}
               </span>
-              <span aria-hidden="true" className="tabular display text-[1.9rem]" style={{ fontStretch: '100%' }}>
+              <span aria-hidden="true" className="tabular display text-[1.7rem]" style={{ fontStretch: '100%' }}>
                 {saved.ref.slice(10)}
               </span>
             </p>
