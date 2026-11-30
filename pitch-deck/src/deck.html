@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SpeakFIR pitch deck</title>
+<style>
+@font-face { font-family: 'Anek'; src: url('../../node_modules/@fontsource-variable/anek-latin/files/anek-latin-latin-standard-normal.woff2') format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; }
+@font-face { font-family: 'Noto Sans'; src: url('../../node_modules/@fontsource-variable/noto-sans/files/noto-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Anek Devanagari'; src: url('../../node_modules/@fontsource-variable/anek-devanagari/files/anek-devanagari-devanagari-wght-normal.woff2') format('woff2'); font-weight: 100 800; }
+@font-face { font-family: 'Anek Tamil'; src: url('../../node_modules/@fontsource-variable/anek-tamil/files/anek-tamil-tamil-wght-normal.woff2') format('woff2'); font-weight: 100 800; }
+@font-face { font-family: 'Anek Telugu'; src: url('../../node_modules/@fontsource-variable/anek-telugu/files/anek-telugu-telugu-wght-normal.woff2') format('woff2'); font-weight: 100 800; }
+@font-face { font-family: 'Anek Bangla'; src: url('../../node_modules/@fontsource-variable/anek-bangla/files/anek-bangla-bengali-wght-normal.woff2') format('woff2'); font-weight: 100 800; }
+@font-face { font-family: 'Anek Gujarati'; src: url('../../node_modules/@fontsource-variable/anek-gujarati/files/anek-gujarati-gujarati-wght-normal.woff2') format('woff2'); font-weight: 100 800; }
+@font-face { font-family: 'Anek Kannada'; src: url('../../node_modules/@fontsource-variable/anek-kannada/files/anek-kannada-kannada-wght-normal.woff2') format('woff2'); font-weight: 100 800; }
+@font-face { font-family: 'Anek Malayalam'; src: url('../../node_modules/@fontsource-variable/anek-malayalam/files/anek-malayalam-malayalam-wght-normal.woff2') format('woff2'); font-weight: 100 800; }
+@font-face { font-family: 'Anek Gurmukhi'; src: url('../../node_modules/@fontsource-variable/anek-gurmukhi/files/anek-gurmukhi-gurmukhi-wght-normal.woff2') format('woff2'); font-weight: 100 800; }
+@font-face { font-family: 'Noto Nastaliq Urdu'; src: url('../../node_modules/@fontsource-variable/noto-nastaliq-urdu/files/noto-nastaliq-urdu-arabic-wght-normal.woff2') format('woff2'); font-weight: 400 700; }
+
+:root {
+  --ink: #050920;
+  --bg: #070C27;
+  --panel: #0D1436;
+  --panel-2: #121B45;
+  --line: rgba(150, 172, 255, 0.16);
+  --line-2: rgba(150, 172, 255, 0.28);
+  --white: #FFFFFF;
+  --text: #E9EDFF;
+  --muted: #A5B0DA;
+  --dim: #6F7AA8;
+  --blue: #3D7BFF;
+  --blue-2: #6E9DFF;
+  --blue-soft: rgba(61, 123, 255, 0.14);
+  --haldi: #F2B84B;
+  --sindoor: #D9343D;
+  --paper: #FBFBFE;
+  --paper-ink: #171B45;
+  --paper-2: #4A4F72;
+}
+@page { size: 1920px 1080px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--ink); }
+body { font-family: 'Noto Sans', sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; font-optical-sizing: auto; }
+
+.slide { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); page-break-after: always; break-after: page; }
+.slide:last-child { page-break-after: auto; break-after: auto; }
+
+.display { font-family: 'Anek', sans-serif; font-stretch: 112%; font-weight: 620; letter-spacing: -0.012em; color: var(--white); }
+.kicker { font-family: 'Noto Sans'; font-size: 19px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--blue-2); display: flex; align-items: center; gap: 16px; }
+.kicker::before { content: ''; width: 36px; height: 2px; background: var(--blue); border-radius: 2px; }
+.h1 { font-size: 78px; line-height: 1.04; }
+.lede { font-size: 28px; line-height: 1.5; color: var(--muted); font-weight: 400; }
+.muted { color: var(--muted); }
+.dim { color: var(--dim); }
+.blue { color: var(--blue-2); }
+
+.frame { position: absolute; inset: 0; padding: 92px 120px 0; }
+.foot { position: absolute; left: 120px; right: 120px; bottom: 44px; display: flex; justify-content: space-between; align-items: center; font-size: 17px; color: var(--dim); letter-spacing: 0.02em; }
+.foot .mark { font-family: 'Anek'; font-stretch: 112%; font-weight: 600; font-size: 20px; color: var(--muted); letter-spacing: 0; }
+.foot .mark b { color: var(--blue-2); font-weight: 600; }
+.foot .pg { font-variant-numeric: tabular-nums; }
+
+.hair { height: 1px; background: var(--line); }
+
+/* phones */
+.phone { position: relative; border-radius: 34px; padding: 7px; background: #03061A; box-shadow: 0 0 0 1px rgba(170, 190, 255, 0.22), 0 30px 60px -20px rgba(0, 0, 0, 0.7), 0 10px 24px -10px rgba(0, 0, 0, 0.5); }
+.phone img { display: block; width: 100%; border-radius: 27px; }
+.browser { border-radius: 16px; overflow: hidden; background: #0A0F2E; box-shadow: 0 0 0 1px rgba(170, 190, 255, 0.2), 0 40px 80px -30px rgba(0,0,0,.8); }
+.browser .bar { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #0F1640; border-bottom: 1px solid var(--line); }
+.browser .bar i { width: 11px; height: 11px; border-radius: 50%; background: rgba(170, 190, 255, 0.25); display: block; }
+.browser .bar span { margin-left: 18px; font-size: 15px; color: var(--dim); background: rgba(255,255,255,.04); padding: 4px 14px; border-radius: 8px; }
+.browser img { display: block; width: 100%; }
+
+.tag { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 19px; color: var(--text); white-space: nowrap; }
+
+/* ---------- 1 cover ---------- */
+#s1 { background: radial-gradient(900px 900px at 1430px 540px, rgba(61,123,255,0.20), rgba(61,123,255,0.04) 55%, transparent 72%), var(--bg); }
+#s1 .copy { position: absolute; left: 120px; top: 0; bottom: 0; width: 900px; display: flex; flex-direction: column; justify-content: center; }
+#s1 .word { font-size: 168px; line-height: 0.92; font-weight: 640; font-stretch: 115%; letter-spacing: -0.02em; }
+#s1 .word b { font-weight: 640; color: var(--blue-2); }
+#s1 .promise { margin-top: 54px; font-size: 52px; line-height: 1.14; font-weight: 560; }
+#s1 .desc { margin-top: 30px; font-size: 28px; line-height: 1.5; color: var(--muted); max-width: 680px; }
+#s1 .meta { position: absolute; left: 120px; right: 120px; bottom: 56px; display: flex; justify-content: space-between; font-size: 18px; color: var(--dim); letter-spacing: 0.04em; }
+#s1 .meta .url { color: var(--muted); }
+#s1 .top { position: absolute; left: 120px; top: 64px; }
+#s1 svg.kolam { position: absolute; left: 930px; top: 40px; width: 1000px; height: 1000px; }
+
+/* ---------- 2 problem ---------- */
+#s2 .h1 { margin-top: 30px; width: 1400px; font-size: 84px; }
+#s2 .lede { margin-top: 28px; width: 1060px; }
+#s2 .grid { position: absolute; left: 120px; right: 120px; top: 506px; display: grid; grid-template-columns: 1fr 560px; gap: 72px; }
+#s2 .barriers { border-top: 1px solid var(--line-2); }
+#s2 .barrier { display: grid; grid-template-columns: 340px 1fr; align-items: baseline; padding: 21px 0; border-bottom: 1px solid var(--line); }
+#s2 .barrier h3 { font-family: 'Anek'; font-stretch: 110%; font-weight: 600; font-size: 27px; color: var(--white); }
+#s2 .barrier p { font-size: 22px; color: var(--muted); line-height: 1.4; }
+#s2 .label { font-size: 19px; font-weight: 600; color: var(--blue-2); letter-spacing: 0.04em; margin-bottom: 14px; }
+#s2 .people { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 34px 38px; }
+#s2 .people ul { list-style: none; }
+#s2 .people li { position: relative; padding: 13px 0 13px 34px; font-size: 23px; line-height: 1.35; color: var(--text); border-bottom: 1px solid var(--line); }
+#s2 .people li:last-child { border-bottom: 0; padding-bottom: 0; }
+#s2 .people li::before { content: ''; position: absolute; left: 4px; top: 25px; width: 9px; height: 9px; border-radius: 50%; background: var(--haldi); box-shadow: 0 0 0 5px rgba(242,184,75,.14); }
+#s2 svg.dots { position: absolute; right: 70px; top: 70px; opacity: .55; }
+
+/* ---------- 3 solution ---------- */
+#s3 .h1 { margin-top: 28px; font-size: 96px; }
+#s3 .lede { margin-top: 18px; width: 980px; font-size: 26px; }
+#s3 .own { position: absolute; right: 120px; top: 150px; width: 600px; padding: 26px 32px; border-radius: 20px; background: linear-gradient(180deg, rgba(61,123,255,.16), rgba(61,123,255,.06)); border: 1px solid rgba(110,157,255,.35); }
+#s3 .own h4 { font-family: 'Anek'; font-stretch: 110%; font-weight: 600; font-size: 28px; color: var(--white); margin-bottom: 8px; }
+#s3 .own p { font-size: 21px; line-height: 1.45; color: var(--muted); }
+#s3 .phones { position: absolute; left: 120px; right: 120px; top: 372px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 46px; }
+#s3 .step { display: flex; flex-direction: column; align-items: center; }
+#s3 .step .phone { width: 222px; }
+#s3 .cap { margin-top: 18px; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+#s3 .cap .n { display: inline-flex; flex: none; width: 30px; height: 30px; border-radius: 50%; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: var(--bg); background: var(--blue-2); }
+#s3 .cap div { font-size: 21px; line-height: 1.3; color: var(--text); font-weight: 500; }
+#s3 .langs { position: absolute; left: 120px; right: 120px; bottom: 38px; height: 94px; display: flex; align-items: center; gap: 36px; border-top: 1px solid var(--line); padding-top: 12px; }
+#s3 .langs .lab { font-size: 19px; color: var(--blue-2); font-weight: 600; width: 120px; line-height: 1.25; flex: none; }
+#s3 .langs ul { list-style: none; display: flex; flex: 1; justify-content: space-between; align-items: flex-start; }
+#s3 .langs li { text-align: center; }
+#s3 .langs .nat { font-size: 27px; font-weight: 560; color: var(--white); line-height: 1; height: 46px; display: flex; align-items: center; justify-content: center; }
+#s3 .langs .en { font-size: 15px; color: var(--dim); margin-top: 4px; letter-spacing: .02em; }
+
+/* ---------- 4 how ---------- */
+#s4 .h1 { margin-top: 26px; font-size: 68px; width: 1500px; }
+#s4 .cols { position: absolute; left: 120px; right: 120px; top: 300px; height: 560px; display: grid; grid-template-columns: 500px 420px 1fr; gap: 64px; }
+#s4 .colhead { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+#s4 .colhead .n { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--blue-2); color: var(--blue-2); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 19px; }
+#s4 .colhead .t { font-family: 'Anek'; font-stretch: 112%; font-weight: 640; font-size: 30px; letter-spacing: .06em; color: var(--white); }
+#s4 .colhead .s { font-size: 19px; color: var(--dim); margin-left: 4px; }
+#s4 .story { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 30px 32px; font-size: 25px; line-height: 1.75; color: var(--text); }
+#s4 .story .q { font-size: 17px; color: var(--dim); margin-bottom: 10px; letter-spacing: .03em; }
+#s4 mark { background: none; color: var(--white); border-bottom: 3px solid; padding-bottom: 1px; }
+#s4 mark.a { border-color: #6E9DFF; } #s4 mark.b { border-color: #F2B84B; } #s4 mark.c { border-color: #7FD1C2; } #s4 mark.d { border-color: #E58FB5; } #s4 mark.e { border-color: #B9A4FF; }
+#s4 .qa { display: flex; flex-direction: column; gap: 14px; }
+#s4 .qa .item { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; }
+#s4 .qa .item .qq { font-size: 19px; color: var(--muted); line-height: 1.35; }
+#s4 .qa .item .aa { font-size: 21px; color: var(--white); margin-top: 6px; font-weight: 500; line-height: 1.35; }
+#s4 .qa .note { font-size: 18px; color: var(--dim); line-height: 1.45; margin-top: 4px; }
+#s4 .sheet { background: var(--paper); border-radius: 6px; padding: 26px 30px 18px; color: var(--paper-ink); box-shadow: 0 30px 60px -24px rgba(0,0,0,.75); }
+#s4 .sheet h5 { font-family: 'Anek'; font-stretch: 110%; font-weight: 640; font-size: 25px; margin-bottom: 8px; color: var(--paper-ink); }
+#s4 .row { display: grid; grid-template-columns: 190px 1fr 14px; align-items: center; gap: 14px; padding: 9px 0; border-top: 1px solid #E3E5F0; }
+#s4 .row .k { font-size: 16px; font-weight: 700; color: var(--paper-ink); }
+#s4 .row .v { font-size: 18px; color: var(--paper-2); line-height: 1.35; }
+#s4 .row i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+#s4 .row i.f, #s4 .qa .item i.f { background: transparent; border: 2px solid #8E95BC; }
+#s4 .qa .item { position: relative; }
+#s4 .qa .item i.f { position: absolute; right: 18px; top: 20px; width: 12px; height: 12px; border-radius: 50%; border-color: var(--muted); }
+#s4 .legend { display: flex; align-items: center; gap: 8px; font-family: 'Noto Sans'; font-size: 15px; font-weight: 400; color: var(--paper-2); letter-spacing: 0; }
+#s4 .legend i { width: 12px; height: 12px; border-radius: 50%; display: block; margin-left: 10px; }
+#s4 .legend i.f { background: transparent; border: 2px solid #8E95BC; }
+#s4 .chev { position: absolute; top: 12px; width: 26px; height: 20px; }
+#s4 .row .suggest { color: var(--paper-2); }
+#s4 .arrow { position: absolute; top: 330px; width: 40px; height: 2px; background: var(--line-2); }
+#s4 .arrow::after { content: ''; position: absolute; right: -2px; top: -6px; border: 7px solid transparent; border-left: 10px solid var(--line-2); border-right: 0; }
+#s4 .out { position: absolute; left: 120px; right: 120px; bottom: 82px; display: grid; grid-template-columns: 300px 1fr; align-items: center; gap: 24px; border-top: 1px solid var(--line); padding-top: 22px; }
+#s4 .out .colhead { margin: 0; }
+#s4 .out ul { list-style: none; display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; gap: 18px; }
+#s4 .out li { font-size: 20px; color: var(--text); line-height: 1.3; }
+#s4 .out li small { display: block; font-size: 16px; color: var(--dim); margin-top: 3px; }
+#s4 .out li.red { color: #FF8A8F; }
+
+/* ---------- 5 tech ---------- */
+#s5 .left { position: absolute; left: 120px; top: 92px; width: 660px; }
+#s5 .h1 { margin-top: 26px; font-size: 66px; }
+#s5 .basic { margin-top: 40px; padding: 30px 34px; border-radius: 22px; background: linear-gradient(180deg, rgba(61,123,255,.18), rgba(61,123,255,.05)); border: 1px solid rgba(110,157,255,.38); }
+#s5 .basic h3 { font-family: 'Anek'; font-stretch: 112%; font-weight: 640; font-size: 36px; color: var(--white); }
+#s5 .basic p { margin-top: 10px; font-size: 22px; line-height: 1.45; color: var(--muted); }
+#s5 .facts { margin-top: 26px; list-style: none; }
+#s5 .facts li { position: relative; padding: 9px 0 9px 30px; font-size: 21px; line-height: 1.4; color: var(--text); }
+#s5 .facts li::before { content: ''; position: absolute; left: 2px; top: 20px; width: 14px; height: 2px; background: var(--blue-2); }
+#s5 .facts li span { color: var(--muted); }
+#s5 .arch { position: absolute; left: 870px; right: 120px; top: 100px; height: 720px; }
+#s5 .node { position: absolute; border-radius: 20px; border: 1px solid var(--line-2); background: var(--panel); padding: 22px 26px; }
+#s5 .node .nt { font-size: 16px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--blue-2); }
+#s5 .node .nh { font-family: 'Anek'; font-stretch: 110%; font-weight: 620; font-size: 28px; color: var(--white); margin-top: 6px; }
+#s5 .node .ns { font-size: 18px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+#s5 .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+#s5 .chip { font-size: 17px; padding: 8px 14px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); color: var(--text); }
+#s5 .chip.hl { border-color: rgba(110,157,255,.5); background: rgba(61,123,255,.16); }
+#s5 .node.dashed { border-style: dashed; background: transparent; }
+#s5 svg.wires { position: absolute; inset: 0; overflow: visible; }
+#s5 .wl { position: absolute; font-size: 16px; color: var(--muted); background: var(--bg); padding: 2px 10px; white-space: nowrap; }
+#s5 .stackrow { position: absolute; left: 120px; right: 120px; bottom: 92px; display: grid; grid-template-columns: 1fr 1fr auto; gap: 56px; align-items: start; border-top: 1px solid var(--line); padding-top: 24px; }
+#s5 .stackrow .stack { font-size: 19px; color: var(--muted); line-height: 1.5; }
+#s5 .stackrow .stack b { display: block; color: var(--white); font-weight: 600; font-size: 17px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px; }
+#s5 .stackrow code { font-family: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); padding: 1px 8px; border-radius: 6px; }
+#s5 .tests { display: flex; align-items: baseline; gap: 14px; }
+#s5 .tests .num { font-family: 'Anek'; font-stretch: 112%; font-weight: 640; font-size: 64px; color: var(--white); line-height: 1; }
+#s5 .tests .lab { font-size: 18px; color: var(--muted); line-height: 1.4; width: 300px; }
+
+/* ---------- 6 trust ---------- */
+#s6 .h1 { margin-top: 26px; font-size: 80px; }
+#s6 .lede { margin-top: 18px; width: 900px; font-size: 26px; }
+#s6 .flows { position: absolute; left: 120px; top: 380px; width: 960px; }
+#s6 .flows .label { font-size: 19px; font-weight: 600; color: var(--blue-2); letter-spacing: .04em; margin-bottom: 8px; }
+#s6 .flow { display: grid; grid-template-columns: 230px 1fr; gap: 28px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--line); }
+#s6 .flow:first-of-type { border-top: 1px solid var(--line-2); }
+#s6 .flow .mode { font-family: 'Anek'; font-stretch: 110%; font-weight: 620; font-size: 27px; color: var(--white); }
+#s6 .flow .mode small { display: block; font-family: 'Noto Sans'; font-size: 17px; font-weight: 400; color: var(--dim); margin-top: 4px; letter-spacing: 0; }
+#s6 .path { display: flex; align-items: center; gap: 0; }
+#s6 .pill { padding: 10px 18px; border-radius: 12px; font-size: 19px; background: var(--panel-2); border: 1px solid var(--line-2); color: var(--white); white-space: nowrap; }
+#s6 .pill.dev { background: rgba(61,123,255,.18); border-color: rgba(110,157,255,.5); }
+#s6 .pill.ext { background: transparent; border-style: dashed; color: var(--muted); }
+#s6 .link { width: 46px; height: 2px; background: var(--line-2); position: relative; flex: none; }
+#s6 .link::after { content: ''; position: absolute; right: -1px; top: -5px; border: 6px solid transparent; border-left: 8px solid var(--line-2); border-right: 0; }
+#s6 .store { margin-top: 28px; display: flex; align-items: center; gap: 14px; font-family: 'Anek'; font-stretch: 108%; font-weight: 560; font-size: 26px; color: var(--white); }
+#s6 .store::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--haldi); box-shadow: 0 0 0 6px rgba(242,184,75,.15); }
+#s6 .path .note { margin-left: 18px; font-size: 18px; color: var(--muted); line-height: 1.35; }
+#s6 .bounds { position: absolute; right: 120px; top: 300px; width: 620px; border-radius: 26px; background: var(--paper); color: var(--paper-ink); padding: 40px 46px 38px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); }
+#s6 .bounds .lt { font-size: 17px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #2B3390; }
+#s6 .bounds h3 { font-family: 'Anek'; font-stretch: 110%; font-weight: 640; font-size: 34px; line-height: 1.15; margin-top: 12px; color: var(--paper-ink); }
+#s6 .bounds .not { margin-top: 22px; list-style: none; border-top: 1px solid #E3E5F0; }
+#s6 .bounds .not li { display: flex; align-items: center; gap: 18px; padding: 12px 0; border-bottom: 1px solid #E3E5F0; font-size: 25px; color: var(--paper-ink); }
+#s6 .bounds .not li svg { flex: none; }
+#s6 .bounds .police { margin-top: 24px; font-family: 'Anek'; font-stretch: 110%; font-weight: 640; font-size: 34px; color: #2B3390; }
+#s6 .bounds .open { margin-top: 22px; padding-top: 20px; border-top: 1px dashed #C9CCE0; font-size: 19px; line-height: 1.5; color: var(--paper-2); }
+#s6 .bounds .open b { color: var(--paper-ink); font-weight: 600; }
+
+/* ---------- 7 launch ---------- */
+#s7 .h1 { margin-top: 22px; font-size: 58px; width: 1500px; }
+#s7 .phases { position: absolute; left: 120px; right: 120px; top: 284px; display: grid; grid-template-columns: 1.04fr 1.38fr 0.92fr; gap: 52px; }
+#s7 .rail { position: absolute; left: 120px; right: 120px; top: 303px; height: 2px; background: linear-gradient(90deg, var(--blue) 0%, rgba(61,123,255,.45) 60%, rgba(61,123,255,.15) 100%); }
+#s7 .ph { position: relative; padding-top: 44px; }
+#s7 .ph .node { position: absolute; top: 9px; left: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); border: 2px solid var(--blue-2); }
+#s7 .ph .node::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--blue-2); }
+#s7 .ph .pn { font-size: 17px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--blue-2); }
+#s7 .ph h3 { font-family: 'Anek'; font-stretch: 110%; font-weight: 640; font-size: 34px; color: var(--white); margin-top: 6px; }
+#s7 .ph .sub { font-size: 20px; color: var(--muted); margin-top: 8px; line-height: 1.42; }
+#s7 .ph .k { font-size: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin-top: 18px; margin-bottom: 8px; }
+#s7 .ph ul { list-style: none; }
+#s7 .ph li { font-size: 19px; line-height: 1.38; color: var(--text); padding: 4px 0 4px 20px; position: relative; }
+#s7 .ph li::before { content: ''; position: absolute; left: 2px; top: 16px; width: 6px; height: 6px; border-radius: 50%; background: var(--blue-2); }
+#s7 .tags { display: flex; flex-wrap: wrap; gap: 9px; }
+#s7 .tags span { font-size: 17px; padding: 7px 14px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); color: var(--text); white-space: nowrap; }
+#s7 .principle { margin-top: 14px; font-size: 18px; color: var(--haldi); line-height: 1.4; }
+#s7 .bottom { position: absolute; left: 120px; right: 120px; top: 766px; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 64px; border-top: 1px solid var(--line-2); padding-top: 22px; }
+#s7 .bottom .bt { font-family: 'Anek'; font-stretch: 110%; font-weight: 620; font-size: 25px; color: var(--white); }
+#s7 .bottom .bs { font-size: 17px; color: var(--dim); margin-top: 3px; }
+#s7 .metrics { margin-top: 12px; list-style: none; display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+#s7 .metrics li { font-size: 18px; line-height: 1.3; color: var(--text); padding: 5px 0 5px 26px; position: relative; }
+#s7 .metrics li svg { position: absolute; left: 0; top: 8px; }
+#s7 .bars { margin-top: 12px; display: grid; grid-template-columns: 96px 1fr; row-gap: 6px; column-gap: 14px; align-items: center; }
+#s7 .bars .l { font-size: 18px; color: var(--text); }
+#s7 .bars .b { position: relative; height: 20px; }
+#s7 .bars .b i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: linear-gradient(90deg, rgba(61,123,255,.55), var(--blue-2)); }
+#s7 .bars .b span { position: absolute; top: 0; font-size: 17px; line-height: 20px; color: var(--muted); font-variant-numeric: tabular-nums; }
+#s7 .src { margin-top: 12px; font-size: 14.5px; color: var(--dim); line-height: 1.4; }
+
+/* ---------- 8 close ---------- */
+#s8 { background: radial-gradient(820px 820px at 520px 540px, rgba(61,123,255,0.18), rgba(61,123,255,0.03) 58%, transparent 74%), var(--bg); }
+#s8 svg.kolam { position: absolute; left: 70px; top: 90px; width: 900px; height: 900px; }
+#s8 .center { position: absolute; left: 70px; top: 90px; width: 900px; height: 900px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#s8 .center .w { font-family: 'Anek'; font-stretch: 115%; font-weight: 640; font-size: 66px; color: var(--white); letter-spacing: -0.015em; }
+#s8 .center .w b { color: var(--blue-2); font-weight: 640; }
+#s8 .center .r { font-size: 19px; color: var(--muted); letter-spacing: .06em; margin-bottom: 6px; }
+#s8 .copy { position: absolute; left: 1040px; right: 120px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+#s8 .quote { font-size: 76px; line-height: 1.06; }
+#s8 .vision { margin-top: 36px; font-size: 27px; line-height: 1.55; color: var(--muted); }
+#s8 .links { margin-top: 52px; display: grid; gap: 14px; }
+#s8 .links a { display: flex; align-items: baseline; gap: 22px; text-decoration: none; }
+#s8 .links .k { width: 110px; font-size: 17px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--blue-2); }
+#s8 .links .v { font-size: 30px; color: var(--white); font-weight: 500; }
+#s8 .disc { margin-top: 50px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 19px; line-height: 1.5; color: var(--dim); }
+#s8 .disc b { display: block; margin-top: 4px; color: #FF8A8F; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- 1 COVER -->
+<section class="slide" id="s1">
+  <svg class="kolam" id="k1" viewBox="0 0 1000 1000"></svg>
+  <div class="top kicker">Public infrastructure &amp; civic services</div>
+  <div class="copy">
+    <div class="display word">Speak<b>FIR</b></div>
+    <div class="display promise">Speak your complaint.<br>We’ll write it properly.</div>
+    <p class="desc">A voice-first way to prepare a clear police complaint in your own language.</p>
+  </div>
+  <div class="meta"><span>Initial focus: Telangana, India</span><span class="url">speakfir.vercel.app</span></div>
+</section>
+
+<!-- 2 PROBLEM -->
+<section class="slide" id="s2">
+  <svg class="dots" id="dots2" width="330" height="330" viewBox="0 0 330 330"></svg>
+  <div class="frame">
+    <div class="kicker">The problem</div>
+    <h1 class="display h1">Being heard shouldn’t depend<br>on how well you write.</h1>
+    <p class="lede">A person can know exactly what happened and still struggle to turn it into the clear, written account a complaint needs.</p>
+  </div>
+  <div class="grid">
+    <div>
+      <div class="label">What stands in the way</div>
+      <div class="barriers">
+        <div class="barrier"><h3>Formal writing</h3><p>Complaints are expected in a structured, formal format.</p></div>
+        <div class="barrier"><h3>Language</h3><p>The words that come naturally may not be the language of the form.</p></div>
+        <div class="barrier"><h3>Literacy and confidence</h3><p>Low literacy or little experience with forms and digital tools.</p></div>
+        <div class="barrier"><h3>Fear and uncertainty</h3><p>Distress makes it hard to know which details are needed.</p></div>
+        <div class="barrier"><h3>Putting it in order</h3><p>Events are remembered in pieces, not as a clear timeline.</p></div>
+      </div>
+    </div>
+    <div class="people">
+      <div class="label">Who could benefit</div>
+      <ul>
+        <li>Women reporting harassment, stalking, assault or domestic violence</li>
+        <li>Migrant workers</li>
+        <li>Older adults</li>
+        <li>People with limited confidence in formal writing</li>
+        <li>People more comfortable speaking than typing</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span class="mark">Speak<b>FIR</b></span><span class="pg">02 / 08</span></div>
+</section>
+
+<!-- 3 SOLUTION -->
+<section class="slide" id="s3">
+  <div class="frame">
+    <div class="kicker">The solution</div>
+    <h1 class="display h1">Meet SpeakFIR.</h1>
+    <p class="lede">Tell it the way you would tell a friend. SpeakFIR asks only for what is missing, then hands back a structured complaint draft you can check.</p>
+  </div>
+  <div class="own">
+    <h4>Your own words stay visible</h4>
+    <p>The original account is kept alongside the draft, so the person can verify and correct every section before downloading.</p>
+  </div>
+  <div class="phones">
+    <div class="step"><div class="phone"><img src="assets/m-01-start.jpg"></div><div class="cap"><span class="n">1</span><div>Choose a language</div></div></div>
+    <div class="step"><div class="phone"><img src="assets/m-02-story.jpg"></div><div class="cap"><span class="n">2</span><div>Speak or type</div></div></div>
+    <div class="step"><div class="phone"><img src="assets/m-03-question.jpg"></div><div class="cap"><span class="n">3</span><div>Answer follow-ups</div></div></div>
+    <div class="step"><div class="phone"><img src="assets/m-04b-sheet.jpg"></div><div class="cap"><span class="n">4</span><div>Review and correct</div></div></div>
+    <div class="step"><div class="phone"><img src="assets/m-05-confirm.jpg"></div><div class="cap"><span class="n">5</span><div>Download the draft</div></div></div>
+  </div>
+  <div class="langs">
+    <div class="lab">12 language options</div>
+    <ul>
+      <li><div class="nat" style="font-family:Anek;font-stretch:105%">English</div><div class="en">English</div></li>
+      <li><div class="nat" style="font-family:'Anek Devanagari'">हिन्दी</div><div class="en">Hindi</div></li>
+      <li><div class="nat" style="font-family:Anek;font-stretch:105%">Hinglish</div><div class="en">Hinglish</div></li>
+      <li><div class="nat" style="font-family:'Anek Devanagari'">मराठी</div><div class="en">Marathi</div></li>
+      <li><div class="nat" style="font-family:'Anek Tamil'">தமிழ்</div><div class="en">Tamil</div></li>
+      <li><div class="nat" style="font-family:'Anek Telugu'">తెలుగు</div><div class="en">Telugu</div></li>
+      <li><div class="nat" style="font-family:'Anek Bangla'">বাংলা</div><div class="en">Bengali</div></li>
+      <li><div class="nat" style="font-family:'Anek Gujarati'">ગુજરાતી</div><div class="en">Gujarati</div></li>
+      <li><div class="nat" style="font-family:'Anek Kannada'">ಕನ್ನಡ</div><div class="en">Kannada</div></li>
+      <li><div class="nat" style="font-family:'Anek Malayalam'">മലയാളം</div><div class="en">Malayalam</div></li>
+      <li><div class="nat" style="font-family:'Anek Gurmukhi'">ਪੰਜਾਬੀ</div><div class="en">Punjabi</div></li>
+      <li><div class="nat" style="font-family:'Noto Nastaliq Urdu';font-size:28px;padding-bottom:6px" dir="rtl" lang="ur">اردو</div><div class="en">Urdu</div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 4 HOW IT WORKS -->
+<section class="slide" id="s4">
+  <div class="frame">
+    <div class="kicker">How it works</div>
+    <h1 class="display h1">From a spoken account to an organised complaint draft.</h1>
+  </div>
+  <div class="cols">
+    <svg class="chev" style="left:518px" viewBox="0 0 26 20"><path d="M0 10h22M15 3l7 7-7 7" fill="none" stroke="#6E9DFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="chev" style="left:1002px" viewBox="0 0 26 20"><path d="M0 10h22M15 3l7 7-7 7" fill="none" stroke="#6E9DFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>
+      <div class="colhead"><span class="n">1</span><span class="t">SPEAK</span></div>
+      <div class="story">
+        <div class="q">Fictional example, spoken in Hinglish</div>
+        “<mark class="a">Kal raat 9 baje</mark> main <mark class="b">Ameerpet metro station ke paas</mark> bus ka wait kar rahi thi. <mark class="c">Do aadmi kaali bike par aaye</mark> aur <mark class="d">mera phone aur purse cheen ke bhaag gaye</mark>. <mark class="e">Purse mein 3000 rupees the.</mark> Ek chai wale bhaiya ne sab dekha.”
+      </div>
+    </div>
+    <div>
+      <div class="colhead"><span class="n">2</span><span class="t">CLARIFY</span></div>
+      <div class="qa">
+        <div class="item"><i class="f"></i><div class="qq">Aapka naam kya hai?</div><div class="aa">Priya Sharma</div></div>
+        <div class="item"><i class="f"></i><div class="qq">Kya kisi ne yeh hote dekha?</div><div class="aa">Chai wale bhaiya… naam Ramesh hai.</div></div>
+        <div class="item"><i class="f"></i><div class="qq">Kya kisi ko chot lagi?</div><div class="aa">Nahi, chot nahi aayi</div></div>
+        <div class="item"><i class="f"></i><div class="qq">Kya aapke paas koi saboot hai?</div><div class="aa">Station ke gate par CCTV camera hai</div></div>
+        <div class="note">One at a time, only for missing details. Any question can be skipped.</div>
+      </div>
+    </div>
+    <div>
+      <div class="colhead"><span class="n">3</span><span class="t">REVIEW</span><span class="s">actual basic-mode output</span></div>
+      <div class="sheet">
+        <h5 style="display:flex;justify-content:space-between;align-items:center">Your complaint<span class="legend"><i style="background:linear-gradient(90deg,#6E9DFF 0 33%,#F2B84B 33% 66%,#E58FB5 66%)"></i>from the story<i class="f"></i>from follow-ups</span></h5>
+        <div class="row"><span class="k">Complainant</span><span class="v">Priya Sharma</span><i class="f"></i></div>
+        <div class="row"><span class="k">Date and time</span><span class="v">Sunday, 29 November 2026, around 9:00 PM</span><i style="background:#6E9DFF"></i></div>
+        <div class="row"><span class="k">Place</span><span class="v">Near Ameerpet metro station</span><i style="background:#F2B84B"></i></div>
+        <div class="row"><span class="k">What happened</span><span class="v">Kept in the person’s own words</span><i style="background:#E58FB5"></i></div>
+        <div class="row"><span class="k">Accused</span><span class="v">Two men. Description: kaali bike par.</span><i style="background:#7FD1C2"></i></div>
+        <div class="row"><span class="k">Witnesses</span><span class="v">Chai wale bhaiya… naam Ramesh hai.</span><i class="f"></i></div>
+        <div class="row"><span class="k">Loss and injuries</span><span class="v">Mobile phone, purse or wallet, about ₹3,000. No injuries reported.</span><i style="background:#B9A4FF"></i></div>
+        <div class="row"><span class="k">Evidence</span><span class="v">CCTV camera nearby.</span><i class="f"></i></div>
+        <div class="row"><span class="k">Suggested section</span><span class="v suggest">Snatching (BNS 304), for the police to confirm</span><i></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="out">
+    <div class="colhead"><span class="n">4</span><span class="t">DOWNLOAD</span></div>
+    <ul>
+      <li>Printable complaint PDF<small>Signature or thumb line</small></li>
+      <li>Rights information<small>Plain-language BNSS notes</small></li>
+      <li>Next-step checklist<small>What to do at the station</small></li>
+      <li>Uncertain details<small>Flagged “Please check”</small></li>
+      <li>Suggested sections<small>Subject to police confirmation</small></li>
+      <li class="red">Emergency guidance<small>Points to 112</small></li>
+    </ul>
+  </div>
+  <div class="foot"><span class="mark">Speak<b>FIR</b></span><span class="pg">04 / 08</span></div>
+</section>
+
+<!-- 5 TECHNOLOGY -->
+<section class="slide" id="s5">
+  <div class="left">
+    <div class="kicker">Technology and engineering</div>
+    <h1 class="display h1">Built to remain useful even when AI isn’t available.</h1>
+    <div class="basic">
+      <h3>Basic mode needs no API key.</h3>
+      <p>No paid AI access, no account, no .env file. A rule-based extractor runs in the browser.</p>
+    </div>
+    <ul class="facts">
+      <li>Strongest extraction: <span>English, Hinglish and some Hindi</span></li>
+      <li>Other languages: <span>the person’s words are preserved; structured extraction is more limited</span></li>
+      <li>Optional AI: <span>improves structured extraction</span></li>
+      <li>Fails safe: <span>AI errors and timeouts fall back to basic mode</span></li>
+      <li>In control: <span>keys stay server-side, and users can turn AI mode off</span></li>
+    </ul>
+  </div>
+
+  <div class="arch">
+    <svg class="wires" viewBox="0 0 930 720">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6E9DFF"/></marker>
+        <marker id="ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6F7AA8"/></marker>
+        <marker id="ahy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#F2B84B"/></marker>
+      </defs>
+      <path d="M300 236 L300 318" stroke="#6E9DFF" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+      <path d="M300 474 L300 556" stroke="#6F7AA8" stroke-width="2" stroke-dasharray="7 7" fill="none" marker-end="url(#ahd)"/>
+      <path d="M622 625 L870 625 Q 890 625 890 605 L890 246" stroke="#F2B84B" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" fill="none" marker-end="url(#ahy)"/>
+    </svg>
+    <div class="node" style="left:0;right:0;top:0;height:236px">
+      <div class="nt">Browser</div>
+      <div class="nh">React 19 web app</div>
+      <div class="ns">Vite 8, TypeScript, Tailwind CSS 4 and Motion</div>
+      <div class="chips">
+        <span class="chip">Voice: Web Speech API</span>
+        <span class="chip hl">Rule-based extractor (basic mode)</span>
+        <span class="chip">Drafts in browser storage</span>
+        <span class="chip">Printable letter via print-to-PDF</span>
+      </div>
+    </div>
+    <div class="wl" style="left:318px;top:264px">AI mode only: /api/analyze, /api/translate</div>
+    <div class="node" style="left:0;right:110px;top:326px;height:148px">
+      <div class="nt">Server</div>
+      <div class="nh">Express 5 on Node.js 24</div>
+      <div class="chips">
+        <span class="chip">Keys held server-side</span>
+        <span class="chip">Strict JSON schema</span>
+        <span class="chip">Validated on the server</span>
+      </div>
+    </div>
+    <div class="node dashed" style="left:0;width:622px;top:564px;height:122px">
+      <div class="nt" style="color:var(--muted)">Optional AI provider</div>
+      <div class="nh">Anthropic Claude or OpenAI</div>
+    </div>
+    <div class="wl" style="left:648px;top:640px;color:var(--haldi);background:transparent;white-space:normal;width:220px;line-height:1.35">Error or timeout: back to basic mode</div>
+  </div>
+
+  <div class="stackrow">
+    <div class="stack"><b>Deployment</b>Vercel: static files on the CDN, plus one Node.js function for the API</div>
+    <div class="stack"><b>Local setup</b>Reproducible with <code>docker compose up</code>, with no keys required</div>
+    <div class="tests"><span class="num">50</span><span class="lab">automated tests: extractor, voice corrections and API routes</span></div>
+  </div>
+  <div class="foot"><span class="mark">Speak<b>FIR</b></span><span class="pg">05 / 08</span></div>
+</section>
+
+<!-- 6 TRUST -->
+<section class="slide" id="s6">
+  <div class="frame">
+    <div class="kicker">Privacy, trust and responsible design</div>
+    <h1 class="display h1">Trust is not an afterthought.</h1>
+    <p class="lede">People should know exactly where their story goes, and exactly what SpeakFIR can and cannot do.</p>
+  </div>
+  <div class="flows">
+    <div class="label">Where the story goes</div>
+    <div class="flow">
+      <div class="mode">Basic mode<small>the default</small></div>
+      <div class="path"><span class="pill dev">Your browser</span><span class="note">The story is processed on the device.</span></div>
+    </div>
+    <div class="flow">
+      <div class="mode">Voice typing<small>when used</small></div>
+      <div class="path"><span class="pill dev">Your browser</span><span class="link"></span><span class="pill ext">Browser’s speech service</span><span class="note">Depends on the device and browser.</span></div>
+    </div>
+    <div class="flow">
+      <div class="mode">AI mode<small>optional, can be turned off</small></div>
+      <div class="path"><span class="pill dev">Your browser</span><span class="link"></span><span class="pill">SpeakFIR server</span><span class="link"></span><span class="pill ext">Configured AI provider</span></div>
+    </div>
+    <div class="flow">
+      <div class="mode">Drafts<small>saved complaints</small></div>
+      <div class="path"><span class="pill dev">Browser storage</span><span class="note">Kept on this device and can be deleted from “My complaints”.</span></div>
+    </div>
+    <p class="store">SpeakFIR does not store complaint story text on its server.</p>
+  </div>
+  <div class="bounds">
+    <div class="lt">Clear boundaries</div>
+    <h3>SpeakFIR prepares information for a complaint. It does not:</h3>
+    <ul class="not">
+      <li><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#FDECEC"/><path d="M9 9l8 8M17 9l-8 8" stroke="#B4232A" stroke-width="2" stroke-linecap="round"/></svg>File a complaint</li>
+      <li><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#FDECEC"/><path d="M9 9l8 8M17 9l-8 8" stroke="#B4232A" stroke-width="2" stroke-linecap="round"/></svg>Register an FIR</li>
+      <li><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#FDECEC"/><path d="M9 9l8 8M17 9l-8 8" stroke="#B4232A" stroke-width="2" stroke-linecap="round"/></svg>Replace the police</li>
+      <li><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#FDECEC"/><path d="M9 9l8 8M17 9l-8 8" stroke="#B4232A" stroke-width="2" stroke-linecap="round"/></svg>Provide legal advice</li>
+    </ul>
+    <div class="police">The police register the FIR.</div>
+    <div class="open"><b>Still needed before real use:</b> native-speaker review of the language prompts and translations, and verification of the police website links.</div>
+  </div>
+  <div class="foot"><span class="mark">Speak<b>FIR</b></span><span class="pg">06 / 08</span></div>
+</section>
+
+<!-- 7 LAUNCH -->
+<section class="slide" id="s7">
+  <div class="frame">
+    <div class="kicker">Launch strategy and potential impact</div>
+    <h1 class="display h1">From one person’s voice to a<br>nationwide awareness movement.</h1>
+  </div>
+  <div class="rail"></div>
+  <div class="phases">
+    <div class="ph">
+      <span class="node"></span>
+      <div class="pn">Phase 1</div>
+      <h3>Telangana pilot</h3>
+      <p class="sub">A focused, supervised pilot using fictional sample scenarios first, with consent.</p>
+      <div class="k">With</div>
+      <ul>
+        <li>Community organisations, civic groups</li>
+        <li>Women’s support groups</li>
+        <li>Legal-aid and student volunteers</li>
+      </ul>
+      <div class="k">We learn</div>
+      <ul>
+        <li>Do people understand the disclaimer?</li>
+        <li>Can they fix errors and leave with a useful draft?</li>
+      </ul>
+    </div>
+    <div class="ph">
+      <span class="node"></span>
+      <div class="pn">Phase 2</div>
+      <h3>Awareness and education</h3>
+      <p class="sub">Teach people how to articulate and document an incident.</p>
+      <div class="k">Channels</div>
+      <div class="tags">
+        <span>School and college workshops</span><span>Student volunteers and campus demos</span>
+        <span>NGOs, women’s organisations, legal-aid clinics, community centres</span>
+        <span>YouTube explainers</span><span>Short-form demo videos</span><span>Regional-language explainers</span>
+        <span>Shareable infographics</span><span>Trusted WhatsApp and community networks</span><span>Social media campaigns</span>
+      </div>
+      <p class="principle">Genuinely useful, shareable education. Never fear-based marketing.</p>
+    </div>
+    <div class="ph">
+      <span class="node"></span>
+      <div class="pn">Phase 3</div>
+      <h3>Expansion</h3>
+      <p class="sub">Only after quality and safety are validated.</p>
+      <div class="k">Next</div>
+      <ul>
+        <li>More Telangana districts</li>
+        <li>Native-speaker review for language accuracy</li>
+        <li>Legal practitioners and civic stakeholders</li>
+        <li>Better access on low-end Android phones</li>
+        <li>More regions and language communities</li>
+        <li>A repeatable community distribution model</li>
+      </ul>
+    </div>
+  </div>
+  <div class="bottom">
+    <div>
+      <div class="bt">What we will measure</div>
+      <div class="bs">Usefulness and understanding, not downloads alone</div>
+      <ul class="metrics" id="metrics">
+        <li>Complaint drafts completed</li>
+        <li>Task completion rate</li>
+        <li>Know a draft isn’t a registered FIR</li>
+        <li>Corrections made before export</li>
+        <li>Completion by language and device</li>
+        <li>Accessibility problems found</li>
+        <li>Referrals from trusted partners</li>
+      </ul>
+    </div>
+    <div>
+      <div class="bt">Potential language reach</div>
+      <div class="bs">Census 2011 mother-tongue speakers. Historical figures, not SpeakFIR users or demand.</div>
+      <div class="bars" id="bars"></div>
+      <div class="src">Source: Ministry of Home Affairs (Census 2011), mha.gov.in/MHA1/Par2017/pdfs/par2021-pdfs/LS23032021/4371.pdf</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 CLOSE -->
+<section class="slide" id="s8">
+  <svg class="kolam" id="k8" viewBox="0 0 900 900"></svg>
+  <div class="center"><div class="r">Your complaint, in your words</div><div class="w">Speak<b>FIR</b></div></div>
+  <div class="copy">
+    <h1 class="display quote">Justice should never depend on how well someone writes.</h1>
+    <p class="vision">A person should be able to explain what happened in their own words, understand the draft, correct it, and leave with a clearer document.</p>
+    <div class="links">
+      <a><span class="k">Live</span><span class="v">speakfir.vercel.app</span></a>
+      <a><span class="k">Code</span><span class="v">github.com/jsuryacodes/SpeakFIR</span></a>
+    </div>
+    <p class="disc">SpeakFIR prepares the complaint. The police register the FIR. <b>In an emergency, call 112.</b></p>
+  </div>
+</section>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+// Same epitrochoid as the app's threshold line (src/components/Kolam.tsx, ClosingKolam.tsx).
+function kolam(svg, { c, R, r, loops, turn = 0, stroke = '#fff', width = 2, opacity = 1, inner = '#F2B84B', outer = null, dotR = 5, steps = 2400 }) {
+  const pts = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = (i / steps) * Math.PI * 2;
+    pts.push(`${(c + R * Math.cos(t + turn) + r * Math.cos((loops + 1) * t + turn)).toFixed(2)} ${(c + R * Math.sin(t + turn) + r * Math.sin((loops + 1) * t + turn)).toFixed(2)}`);
+  }
+  el('path', { d: `M${pts.join('L')}Z`, fill: 'none', stroke, 'stroke-width': width, 'stroke-opacity': opacity, 'stroke-linejoin': 'round' }, svg);
+  for (let j = 0; j < loops; j++) {
+    const a = ((2 * j + 1) * Math.PI) / loops + turn;
+    if (inner) el('circle', { cx: c + (R - r * 0.55) * Math.cos(a), cy: c + (R - r * 0.55) * Math.sin(a), r: dotR, fill: inner }, svg);
+    const b = (2 * j * Math.PI) / loops + turn;
+    if (outer) el('circle', { cx: c + (R + r * 0.15) * Math.cos(b), cy: c + (R + r * 0.15) * Math.sin(b), r: dotR * 0.85, fill: outer }, svg);
+  }
+}
+
+// Cover: the start-screen ring around the microphone, at poster scale.
+const k1 = document.getElementById('k1');
+kolam(k1, { c: 500, R: 500 * 0.86, r: 500 * 0.86 * 0.18, loops: 16, stroke: '#6E9DFF', width: 1.2, opacity: 0.14, inner: null });
+kolam(k1, { c: 500, R: 325, r: 112.5, loops: 8, stroke: '#FFFFFF', width: 2.4, opacity: 0.95, inner: '#F2B84B', outer: '#8E9BD0', dotR: 6.5 });
+el('circle', { cx: 500, cy: 500, r: 128, fill: '#F3F4FB' }, k1);
+const mic = el('g', { transform: 'translate(452 452) scale(4)', fill: 'none', stroke: '#1D2366', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, k1);
+el('path', { d: 'M9 6.5a3 3 0 0 1 6 0V11a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7' }, mic);
+
+// Closing: the figure the app draws when a complaint is ready.
+const k8 = document.getElementById('k8');
+kolam(k8, { c: 450, R: 450 * 0.9, r: 450 * 0.9 * 0.16, loops: 18, stroke: '#6E9DFF', width: 1.2, opacity: 0.11, inner: null });
+kolam(k8, { c: 450, R: 450 * 0.6, r: 450 * 0.6 * 0.37, loops: 12, turn: 0.12, stroke: '#FFFFFF', width: 2.4, opacity: 0.95, inner: '#F2B84B', dotR: 6 });
+
+// Problem slide: quiet dot grid, the kolam's starting point.
+const d2 = document.getElementById('dots2');
+for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) el('circle', { cx: 25 + x * 56, cy: 25 + y * 56, r: (x + y) % 2 ? 2.4 : 3.4, fill: (x + y) % 2 ? '#3D4A86' : '#6E9DFF', 'fill-opacity': ((x + y) % 2 ? 0.7 : 0.55) * (0.35 + (x + (5 - y)) / 14) }, d2);
+
+// Launch slide: metric ticks and census bars.
+for (const li of document.querySelectorAll('#metrics li')) li.insertAdjacentHTML('afterbegin', '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.2" fill="none" stroke="#6E9DFF" stroke-width="1.4"/><path d="M4.8 8.2l2.1 2.1 4.3-4.6" fill="none" stroke="#6E9DFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+const census = [['Hindi', 528.3], ['Bengali', 97.2], ['Marathi', 83.0], ['Telugu', 81.1], ['Tamil', 69.0]];
+const bars = document.getElementById('bars');
+const maxW = 0.8;
+for (const [l, v] of census) {
+  const pct = (v / 528.3) * maxW * 100;
+  bars.insertAdjacentHTML('beforeend', `<div class="l">${l}</div><div class="b"><i style="width:${pct}%"></i><span style="left:calc(${pct}% + 12px)">${v.toFixed(1)} million</span></div>`);
+}
+</script>
+</body>
+</html>
