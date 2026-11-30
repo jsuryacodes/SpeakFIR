@@ -73,6 +73,23 @@ export function newReference(now = new Date()) {
   return `SFIR-${now.getFullYear()}-${digits}`;
 }
 
+/**
+ * Saves a confirmed complaint. Confirming the same complaint again, after going back to fix something,
+ * updates the saved one instead of adding a copy with a second reference number.
+ */
+export function saveComplaint(list: Saved[], data: Pick<Saved, 'lang' | 'complaint' | 'story'>, savedAs: string | null, now = new Date()) {
+  const old = savedAs ? list.find((s) => s.ref === savedAs) : undefined;
+  if (!old) {
+    const record: Saved = { ref: newReference(now), createdAt: now.toISOString(), ...data };
+    return { list: [record, ...list], ref: record.ref };
+  }
+  const same = old.lang === data.lang && JSON.stringify(old.complaint) === JSON.stringify(data.complaint);
+  // A changed complaint needs a fresh translation, and its next steps may differ.
+  const { translation: _t, done: _d, ...kept } = old;
+  const record: Saved = same ? { ...old, story: data.story } : { ...kept, ...data };
+  return { list: list.map((s) => (s.ref === old.ref ? record : s)), ref: old.ref };
+}
+
 export const timestamp = (iso: string) =>
   `${new Intl.DateTimeFormat('en-IN', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(iso))} IST`;
 

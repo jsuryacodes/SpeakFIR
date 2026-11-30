@@ -11,7 +11,7 @@ import { Questions, questionText } from './screens/Questions.tsx';
 import { Review } from './screens/Review.tsx';
 import { Complaints } from './screens/Complaints.tsx';
 import { Confirm } from './screens/Confirm.tsx';
-import { loadSaved, newReference, storeSaved, type Saved } from './letter.ts';
+import { loadSaved, saveComplaint, storeSaved, type Saved } from './letter.ts';
 import { FLOW_SCREENS, newFlowId, parseDraft, readEntry, readLang, resolveEntry, type Draft, type Edits, type Entry, type Remote, type ScreenId } from './flow.ts';
 import { store } from './store.ts';
 import { Start } from './screens/Start.tsx';
@@ -237,10 +237,11 @@ export default function App() {
   /** Gives the complaint its reference number and saves it on this device. */
   const confirmComplaint = () => {
     if (!story.trim()) return;
-    const record: Saved = { ref: newReference(), createdAt: new Date().toISOString(), lang, complaint, story };
-    if (!keep([record, ...list])) setUnsavedRef(record.ref);
+    const { list: next, ref } = saveComplaint(list, { lang, complaint, story }, savedAs.current);
+    savedAs.current = ref;
+    if (!keep(next)) setUnsavedRef(ref);
     store.remove(DRAFT_KEY);
-    go('confirm', { ref: record.ref });
+    go('confirm', { ref });
   };
 
   const startNew = () => {
