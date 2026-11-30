@@ -1,6 +1,6 @@
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
-import { analyze, progress as measure, type Answer } from '../shared/extract.ts';
+import { analyze, emergencyCount, progress as measure, type Answer } from '../shared/extract.ts';
 import type { Analysis, Field } from '../shared/schema.ts';
 import { EmergencyBand } from './components/EmergencyBand.tsx';
 import { Icon } from './components/Icons.tsx';
@@ -79,6 +79,17 @@ export default function App() {
     [analysis, edits],
   );
   const question = analysis.questions[0];
+
+  // Danger words ("right now", "following me", "bachao", "abhi") bring the 112 band forward at once,
+  // while the person is still speaking or typing. "I'm safe" tucks it away until new danger words appear.
+  const [safeAt, setSafeAt] = useState(0);
+  const danger = useMemo(
+    () => emergencyCount([story, listener.interim, ...answers.map((a) => a.text)].join('\n')) + (remote?.analysis.emergency ? 1 : 0),
+    [story, listener.interim, answers, remote],
+  );
+  useEffect(() => {
+    if (danger > safeAt) setUrgent(true);
+  }, [danger, safeAt]);
 
   /** Asks the server to read the story (AI mode). On any failure the app carries on in basic mode. */
   const askAI = async (final: boolean, given: Answer[]) => {
@@ -196,6 +207,7 @@ export default function App() {
     setNotice(undefined);
     setAiDown(false);
     setUrgent(false);
+    setSafeAt(0);
     go('start');
   };
 
@@ -204,7 +216,12 @@ export default function App() {
       <a href="#main" className="sr-only z-50 bg-chalk px-4 py-3 text-neel focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to main content
       </a>
-      <EmergencyBand text={w.emergency} langTag={L.tag} urgent={urgent} onSafe={() => setUrgent(false)} />
+      <EmergencyBand text={w.emergency} langTag={L.tag} urgent={urgent}
+        onSafe={() => {
+          setUrgent(false);
+          setSafeAt(danger);
+        }}
+      />
       <header className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-5 print:hidden">
         {screen !== 'start' && (
           <button
@@ -301,7 +318,13 @@ export default function App() {
               <Confirm
                 saved={opened}
                 useAI={!!provider && aiOn}
-                onUpdate={(next) => keep(list.map((s) => (s.ref === next.ref ? next : s)))}
+                onUpdate={(patch) =>
+                  setList((prev) => {
+                    const next = prev.map((s) => (s.ref === opened.ref ? { ...s, ...patch } : s));
+                    storeSaved(next);
+                    return next;
+                  })
+                }
                 onNew={startNew}
               />
             </Screen>

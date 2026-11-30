@@ -35,7 +35,7 @@ export function EmergencyBand({
           >
             <div className="mx-auto max-w-5xl px-4 pb-5">
               <p className="mb-4 max-w-xl text-lg">
-                It sounds like you may be in danger right now. Your safety comes first. Call 112 and the police will come to you.
+                It sounds like you may be in danger right now. Your safety comes first. Call 112 for police, fire or an ambulance. Your complaint will wait.
               </p>
               <div className="flex flex-wrap gap-3">
                 <a

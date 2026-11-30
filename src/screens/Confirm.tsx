@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ClosingKolam } from '../components/ClosingKolam.tsx';
 import { Icon } from '../components/Icons.tsx';
 import { Letter } from '../components/Letter.tsx';
+import { Helplines, NextSteps, RightsCard, StatePortal, nextSteps } from '../components/Rights.tsx';
 import { langById } from '../i18n.ts';
 import { letterBlocks, timestamp, type Saved } from '../letter.ts';
 
@@ -13,7 +14,7 @@ export function Confirm({
 }: {
   saved: Saved;
   useAI: boolean;
-  onUpdate: (next: Saved) => void;
+  onUpdate: (patch: Partial<Saved>) => void;
   onNew: () => void;
 }) {
   const L = langById(saved.lang);
@@ -35,7 +36,7 @@ export function Confirm({
       .then((r) => r.json())
       .then((data) => {
         if (!alive) return;
-        if (Array.isArray(data.translation)) onUpdate({ ...saved, translation: data.translation });
+        if (Array.isArray(data.translation)) onUpdate({ translation: data.translation });
         else setTranslateNote(data.notice ?? 'The translation is not available right now. Your complaint in English is ready.');
       })
       .catch(() => alive && setTranslateNote('The translation is not available right now. Your complaint in English is ready.'))
@@ -98,6 +99,17 @@ export function Confirm({
         {translateNote && <p className="mx-auto max-w-[46rem] text-center text-ink-2 print:hidden">{translateNote}</p>}
         <Letter blocks={blocks} lang="en-IN" refNo={saved.ref} />
         {saved.translation && <Letter blocks={saved.translation} lang={L.tag} dir={L.rtl ? 'rtl' : undefined} refNo={saved.ref} />}
+        <RightsCard />
+        <NextSteps
+          steps={nextSteps(saved.complaint)}
+          done={saved.done ?? []}
+          onToggle={(id) => {
+            const done = saved.done ?? [];
+            onUpdate({ done: done.includes(id) ? done.filter((d) => d !== id) : [...done, id] });
+          }}
+        />
+        <StatePortal state={saved.state} onState={(state) => onUpdate({ state })} />
+        <Helplines cyber={saved.complaint.offences.some((o) => o.id === 'cheating')} />
       </div>
     </div>
   );

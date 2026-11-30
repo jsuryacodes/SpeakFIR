@@ -1,0 +1,188 @@
+import type { Complaint } from '../../shared/schema.ts';
+import { CYBER_PORTAL, NATIONAL_PORTAL, PORTALS } from '../portals.ts';
+import { Icon } from './Icons.tsx';
+
+/** Checked against the Bharatiya Nagarik Suraksha Sanhita, 2023 as published in the Gazette (Act 46 of 2023). */
+export const RIGHTS = [
+  {
+    title: 'Any police station must take it',
+    text: 'You can give the information at any police station, whatever area it happened in. This is often called a Zero FIR.',
+    law: 'BNSS section 173(1)',
+  },
+  {
+    title: 'Sign within 3 days if you report online',
+    text: 'Information sent by email or another electronic way is taken on record once you sign it within 3 days.',
+    law: 'BNSS section 173(1)(ii)',
+  },
+  {
+    title: 'A free copy, straight away',
+    text: 'You, or the victim, must be given a copy of the recorded information at once, free of cost.',
+    law: 'BNSS section 173(2)',
+  },
+  {
+    title: 'A woman officer for women',
+    text: 'When a woman reports rape or another sexual offence, sexual harassment, stalking, voyeurism, an assault on her modesty or an acid attack, a woman police officer or woman officer records it.',
+    law: 'BNSS section 173(1), first proviso',
+  },
+  {
+    title: 'If the police refuse',
+    text: 'Send the substance of your complaint in writing, by post, to the Superintendent of Police. If that does not help, you can apply to the Magistrate, with an affidavit.',
+    law: 'BNSS sections 173(4) and 175(3)',
+  },
+];
+
+export function RightsCard() {
+  return (
+    <section aria-labelledby="rights" className="paper print-doc mx-auto w-full max-w-[46rem] px-6 py-7 sm:px-10">
+      <h2 id="rights" className="display flex items-center gap-2 text-2xl">
+        <Icon name="shield" className="text-link" />
+        Your rights
+      </h2>
+      <ul className="mt-4 flex flex-col gap-4">
+        {RIGHTS.map((r) => (
+          <li key={r.title} className="break-inside-avoid">
+            <p className="font-semibold">{r.title}</p>
+            <p className="text-ink-2">{r.text}</p>
+            <p className="tabular text-sm text-link">{r.law}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-5 border-t border-desk pt-4 text-sm text-ink-2">
+        This is general information about the law, not legal advice for your case.
+      </p>
+    </section>
+  );
+}
+
+/** What to do next, adjusted to this complaint. */
+export function nextSteps(c: Complaint) {
+  const ids = new Set(c.offences.map((o) => o.id));
+  const hurt = c.injuries.trim() && !/^no injuries/i.test(c.injuries.trim());
+  const steps = [
+    'Go to the nearest police station, or any police station. Take this complaint, printed or on your phone, and an ID if you have one.',
+    'Ask them to register an FIR. Read the FIR, or have it read to you, before you sign it or give your thumb impression.',
+    'Collect your free copy of the FIR and write down the FIR number.',
+  ];
+  if (hurt) steps.push('See a doctor for your injuries and keep the medical papers. Ask the police about a medical examination.');
+  if (ids.has('cheating')) steps.push('For online fraud, call 1930 or report at cybercrime.gov.in as soon as you can. A quick report can help stop the money.');
+  steps.push(
+    'Keep your evidence safe: do not delete messages, photos or call records. Ask nearby shops to keep any CCTV recording, because it is often kept only for a short time.',
+    'If you report online or by email, go and sign it at the police station within 3 days.',
+    'If the police refuse to register it, write to the Superintendent of Police and keep a copy of your letter.',
+  );
+  return steps;
+}
+
+export function NextSteps({ steps, done, onToggle }: { steps: string[]; done: string[]; onToggle: (id: string) => void }) {
+  return (
+    <section aria-labelledby="next" className="paper mx-auto w-full max-w-[46rem] px-6 py-7 sm:px-10 print:hidden">
+      <h2 id="next" className="display text-2xl">
+        Next steps
+      </h2>
+      <p className="mt-1 text-base text-ink-2">Tick each one off as you go. This list stays on this device.</p>
+      <ul className="mt-4 flex flex-col gap-1">
+        {steps.map((s, i) => {
+          const id = String(i);
+          return (
+            <li key={id}>
+              <label className="-mx-2 flex cursor-pointer gap-3 rounded-lg p-2 hover:bg-desk/60">
+                <input
+                  type="checkbox"
+                  checked={done.includes(id)}
+                  onChange={() => onToggle(id)}
+                  className="mt-1 size-5 shrink-0 accent-[var(--color-link)]"
+                />
+                <span className={done.includes(id) ? 'text-ink-2 line-through decoration-ink-2/50' : ''}>{s}</span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+export function Helplines({ cyber }: { cyber: boolean }) {
+  const lines = [
+    { n: '112', what: 'Emergency: police, fire, ambulance' },
+    { n: '181', what: 'Women Helpline, in most states' },
+    { n: '1930', what: 'Cyber fraud helpline' },
+  ];
+  return (
+    <section aria-labelledby="help" className="paper mx-auto w-full max-w-[46rem] px-6 py-7 sm:px-10 print:hidden">
+      <h2 id="help" className="display text-2xl">
+        Helplines
+      </h2>
+      <ul className="mt-4 grid gap-2 sm:grid-cols-3">
+        {lines.map((l) => (
+          <li key={l.n}>
+            <a
+              href={`tel:${l.n}`}
+              className={`flex min-h-16 flex-col justify-center rounded-[var(--radius-field)] px-4 py-2 ring-1 hover:bg-desk ${l.n === '112' ? 'ring-sindoor/50' : 'ring-desk'} ${l.n === '1930' && cyber ? 'bg-highlight/50' : ''}`}
+            >
+              <span className={`tabular display text-xl ${l.n === '112' ? 'text-sindoor' : 'text-link'}`} style={{ fontStretch: '100%' }}>
+                {l.n}
+              </span>
+              <span className="text-sm text-ink-2">{l.what}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {cyber && (
+        <p className="mt-3 text-base">
+          Report online fraud at{' '}
+          <a href={CYBER_PORTAL} target="_blank" rel="noopener noreferrer" className="font-medium text-link underline underline-offset-4">
+            cybercrime.gov.in
+          </a>
+          .
+        </p>
+      )}
+    </section>
+  );
+}
+
+export function StatePortal({ state, onState }: { state?: string; onState: (s: string) => void }) {
+  const url = PORTALS.find(([s]) => s === state)?.[1];
+  return (
+    <section aria-labelledby="portal" className="paper mx-auto w-full max-w-[46rem] px-6 py-7 sm:px-10 print:hidden">
+      <h2 id="portal" className="display text-2xl">
+        Your state’s police website
+      </h2>
+      <p className="mt-1 text-base text-ink-2">
+        Many states let you report some offences online and download your FIR copy. Addresses change: verify before use.
+      </p>
+      <label className="mt-4 flex flex-col gap-1 text-base text-ink-2">
+        State or union territory
+        <select
+          name="state"
+          value={state ?? ''}
+          onChange={(e) => onState(e.target.value)}
+          className="min-h-12 rounded-[var(--radius-field)] bg-desk px-3 text-lg text-ink"
+        >
+          <option value="">Choose…</option>
+          {PORTALS.map(([s]) => (
+            <option key={s}>{s}</option>
+          ))}
+        </select>
+      </label>
+      {url && (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full px-1 font-semibold text-link underline underline-offset-4"
+        >
+          Open {state} police website
+          <Icon name="external" size={18} />
+        </a>
+      )}
+      <p className="mt-3 text-sm text-ink-2">
+        Not sure? Try the national{' '}
+        <a href={NATIONAL_PORTAL} target="_blank" rel="noopener noreferrer" className="text-link underline underline-offset-4">
+          Digital Police portal
+        </a>
+        .
+      </p>
+    </section>
+  );
+}

@@ -66,6 +66,9 @@ const EMERGENCY = w(
   'iu',
 );
 export const isEmergency = (text: string) => EMERGENCY.test(text);
+const EMERGENCY_ALL = new RegExp(EMERGENCY.source, 'giu');
+/** How many danger phrases a text contains; a rising count means new danger words were said. */
+export const emergencyCount = (text: string) => text.match(EMERGENCY_ALL)?.length ?? 0;
 
 /* ---------- date and time ---------- */
 
