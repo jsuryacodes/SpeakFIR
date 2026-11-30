@@ -1,0 +1,15 @@
+services:
+  speakfir:
+    build: .
+    image: speakfir
+    init: true
+    ports:
+      - "3000:3000"
+    # Optional. Put keys in a .env file next to this one to turn on AI mode.
+    # With no keys the app runs in basic mode.
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+    restart: unless-stopped
