@@ -12,31 +12,21 @@ import { Review } from './screens/Review.tsx';
 import { Complaints } from './screens/Complaints.tsx';
 import { Confirm } from './screens/Confirm.tsx';
 import { loadSaved, newReference, storeSaved, type Saved } from './letter.ts';
+import { parseDraft, readLang, type Draft, type Edits } from './flow.ts';
+import { store } from './store.ts';
 import { Start } from './screens/Start.tsx';
 import { Story, appendText } from './screens/Story.tsx';
 
 type ScreenId = 'start' | 'story' | 'questions' | 'review' | 'confirm' | 'complaints';
 const ORDER: ScreenId[] = ['start', 'story', 'questions', 'review', 'confirm', 'complaints'];
 
-type Edits = Partial<Record<Field, string>>;
-interface Draft {
-  story: string;
-  answers: Answer[];
-  edits?: Edits;
-}
 const DRAFT_KEY = 'speakfir:draft';
 const AI_DOWN = 'AI mode is not available right now, so SpeakFIR is using basic mode. Your complaint is still being prepared.';
-const loadDraft = (): Draft | null => {
-  try {
-    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null');
-    return d?.story ? d : null;
-  } catch {
-    return null;
-  }
-};
+const NOT_STORED = 'This browser would not let SpeakFIR save the complaint on this device, so it is not in My complaints. Download the PDF to keep a copy.';
+const loadDraft = () => parseDraft(store.get(DRAFT_KEY));
 
 export default function App() {
-  const [lang, setLang] = useState<LangId>(() => (localStorage.getItem('speakfir:lang') as LangId) || guessLang());
+  const [lang, setLang] = useState<LangId>(() => readLang(store.get('speakfir:lang')) ?? guessLang());
   const [screen, setScreen] = useState<ScreenId>('start');
   const [dir, setDir] = useState<1 | -1>(1);
   const [provider, setProvider] = useState<string | null>(null);
@@ -142,11 +132,11 @@ export default function App() {
       .catch(() => setProvider(null));
   }, []);
 
-  useEffect(() => localStorage.setItem('speakfir:lang', lang), [lang]);
+  useEffect(() => void store.set('speakfir:lang', lang), [lang]);
 
   // Keep the unfinished complaint on this device, so a reload or a closed tab loses nothing.
   useEffect(() => {
-    if (story.trim()) localStorage.setItem(DRAFT_KEY, JSON.stringify({ story, answers, edits }));
+    if (story.trim()) store.set(DRAFT_KEY, JSON.stringify({ story, answers, edits } satisfies Draft));
   }, [story, answers, edits]);
 
   // The phone's back button moves back through the flow instead of leaving the app.
@@ -174,27 +164,29 @@ export default function App() {
   const resume = saved
     ? () => {
         setStory(saved.story);
-        setAnswers(saved.answers ?? []);
-        setEdits(saved.edits ?? {});
+        setAnswers(saved.answers);
+        setEdits(saved.edits);
         setSaved(null);
         go('story');
       }
     : undefined;
   const discard = () => {
-    localStorage.removeItem(DRAFT_KEY);
+    store.remove(DRAFT_KEY);
     setSaved(null);
   };
 
+  // A complaint the browser would not keep (storage full or blocked): the person must know it is not saved.
+  const [unsavedRef, setUnsavedRef] = useState<string | null>(null);
   const keep = (next: Saved[]) => {
     setList(next);
-    storeSaved(next);
+    return storeSaved(next);
   };
 
   /** Gives the complaint its reference number and saves it on this device. */
   const confirmComplaint = () => {
     const record: Saved = { ref: newReference(), createdAt: new Date().toISOString(), lang, complaint, story };
-    keep([record, ...list]);
-    localStorage.removeItem(DRAFT_KEY);
+    if (!keep([record, ...list])) setUnsavedRef(record.ref);
+    store.remove(DRAFT_KEY);
     setOpenRef(record.ref);
     go('confirm');
   };
@@ -318,6 +310,7 @@ export default function App() {
             <Screen key={`confirm-${opened.ref}`} dir={dir}>
               <Confirm
                 saved={opened}
+                notice={opened.ref === unsavedRef ? NOT_STORED : undefined}
                 useAI={!!provider && aiOn}
                 onUpdate={(patch) =>
                   setList((prev) => {

@@ -10,6 +10,7 @@ import { Sheet } from '../components/Sheet.tsx';
 import { VoiceStatus } from '../components/VoiceStatus.tsx';
 import { fill, langById, spoken, words, type LangId } from '../i18n.ts';
 import { canListen, findVoice, speak, stopSpeaking, type Listener } from '../speech.ts';
+import { store } from '../store.ts';
 import { appendText } from './Story.tsx';
 
 export function questionText(lang: LangId, q: Question, forSpeech = false) {
@@ -64,7 +65,7 @@ function Asking({
   const L = langById(lang);
   const w = words(lang);
   const [answer, setAnswer] = useState('');
-  const [sound, setSound] = useState(() => localStorage.getItem('speakfir:sound') !== 'off');
+  const [sound, setSound] = useState(() => store.get('speakfir:sound') !== 'off');
   const [open, setOpen] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
   const text = questionText(lang, question);
@@ -88,7 +89,7 @@ function Asking({
   const toggleSound = () => {
     const next = !sound;
     setSound(next);
-    localStorage.setItem('speakfir:sound', next ? 'on' : 'off');
+    store.set('speakfir:sound', next ? 'on' : 'off');
     if (!next) stopSpeaking();
   };
   const toggleMic = () =>

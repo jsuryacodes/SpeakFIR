@@ -8,11 +8,13 @@ import { letterBlocks, timestamp, type Saved } from '../letter.ts';
 
 export function Confirm({
   saved,
+  notice,
   useAI,
   onUpdate,
   onNew,
 }: {
   saved: Saved;
+  notice?: string;
   useAI: boolean;
   onUpdate: (patch: Partial<Saved>) => void;
   onNew: () => void;
@@ -70,6 +72,7 @@ export function Confirm({
           <p className="max-w-lg text-muted">
             Prepared on {timestamp(saved.createdAt)}. It is not an FIR yet: take it to any police station and ask them to register the FIR.
           </p>
+          {notice && <p className="max-w-lg rounded-[var(--radius-field)] bg-neel-raised p-4 text-left">{notice}</p>}
           <div className="flex flex-wrap justify-center gap-3">
             <button
               type="button"
