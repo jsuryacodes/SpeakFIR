@@ -108,7 +108,7 @@ export function Story({
             >
               Add more
             </button>
-            <button type="button" onClick={onContinue} className="min-h-12 rounded-full px-4 underline underline-offset-4 hover:text-white">
+            <button type="button" onClick={onContinue} disabled={busy} className="min-h-12 rounded-full px-4 underline underline-offset-4 hover:text-white disabled:cursor-not-allowed disabled:text-muted">
               Continue anyway
             </button>
           </div>

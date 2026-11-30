@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
-import { parseDraft, readLang } from '../src/flow.ts';
+import { parseDraft, readEntry, readLang, resolveEntry, type Entry } from '../src/flow.ts';
 import { parseSaved } from '../src/letter.ts';
 import { store } from '../src/store.ts';
 
@@ -35,7 +35,7 @@ describe('storage can be damaged, blocked or full without breaking the app', () 
     assert.equal(parseDraft(JSON.stringify({ story: '   ' })), null);
     assert.equal(parseDraft('{broken'), null);
     const d = parseDraft(JSON.stringify({ story: 'My phone was taken', answers: [{ field: 'name', text: 'Sunita' }, { field: 'bogus', text: 'x' }, null], edits: { place: 'Near the gate', nope: 'x', when: 5 } }));
-    assert.deepEqual(d, { story: 'My phone was taken', answers: [{ field: 'name', text: 'Sunita', skipped: false }], edits: { place: 'Near the gate' } });
+    assert.deepEqual(d, { story: 'My phone was taken', answers: [{ field: 'name', text: 'Sunita', skipped: false }], edits: { place: 'Near the gate' }, flow: '' });
   });
 
   test('blocked storage reads as empty and full storage reports failure, never throws', () => {
@@ -57,5 +57,53 @@ describe('storage can be damaged, blocked or full without breaking the app', () 
       },
     };
     assert.equal(store.set('speakfir:draft', 'x'), false);
+  });
+});
+
+describe('Back, Forward and reload always land on a screen that works', () => {
+  const now = (o: Partial<{ flow: string; hasStory: boolean; refs: string[] }> = {}) => ({
+    flow: o.flow ?? 'f2',
+    hasStory: o.hasStory ?? true,
+    hasRef: (ref: string) => (o.refs ?? ['SFIR-2026-111111']).includes(ref),
+  });
+
+  test('the #main skip link entry is not ours and is ignored (it used to send people to Start)', () => {
+    assert.equal(readEntry(null), null);
+    assert.equal(readEntry({ screen: 'nope' }), null);
+    assert.deepEqual(readEntry({ screen: 'confirm', ref: 'SFIR-2026-111111', extra: 1 }), { screen: 'confirm', ref: 'SFIR-2026-111111' });
+  });
+
+  test('steps of an earlier complaint go to Start, not to an empty review that could be saved', () => {
+    for (const screen of ['story', 'questions', 'review'] as const) {
+      assert.deepEqual(resolveEntry({ screen, flow: 'f1' }, now()), { screen: 'start' });
+    }
+  });
+
+  test('questions or review with no story go back to the story, never to questions for an empty story', () => {
+    assert.deepEqual(resolveEntry({ screen: 'questions', flow: 'f2' }, now({ hasStory: false })), { screen: 'story', flow: 'f2' });
+    assert.deepEqual(resolveEntry({ screen: 'review', flow: 'f2' }, now({ hasStory: false })), { screen: 'story', flow: 'f2' });
+    const ok: Entry = { screen: 'review', flow: 'f2' };
+    assert.equal(resolveEntry(ok, now()), ok);
+  });
+
+  test('a deleted complaint opens My complaints instead of a blank page', () => {
+    assert.deepEqual(resolveEntry({ screen: 'confirm', ref: 'SFIR-2026-999999' }, now()), { screen: 'complaints' });
+    assert.deepEqual(resolveEntry({ screen: 'confirm' }, now()), { screen: 'complaints' });
+    const open: Entry = { screen: 'confirm', ref: 'SFIR-2026-111111' };
+    assert.equal(resolveEntry(open, now()), open);
+  });
+
+  test('a reload keeps the draft of the same complaint, with its AI reading and saved reference', () => {
+    const remote = { analysis: { mode: 'ai', complaint: { place: 'Near the gate', uncertain: ['place', 'bogus'] }, questions: [{ field: 'name', text: 'Your name?' }, { field: 'x' }], emergency: true }, final: false };
+    const d = parseDraft(JSON.stringify({ story: 'My phone was taken', answers: [], edits: {}, flow: 'f2', remote, savedAs: 'SFIR-2026-111111' }));
+    assert.equal(d?.flow, 'f2');
+    assert.equal(d?.savedAs, 'SFIR-2026-111111');
+    assert.deepEqual(d?.remote?.analysis.questions, [{ field: 'name', text: 'Your name?' }]);
+    assert.deepEqual(d?.remote?.analysis.complaint.uncertain, ['place']);
+    assert.equal(d?.remote?.analysis.emergency, true);
+    assert.equal(parseDraft(JSON.stringify({ story: 's', remote: { analysis: 'x', final: true } }))?.remote, undefined);
+    // The reloaded entry belongs to the draft's complaint, so it stays where it was.
+    const entry: Entry = { screen: 'questions', flow: 'f2' };
+    assert.equal(resolveEntry(entry, now({ flow: d!.flow })), entry);
   });
 });

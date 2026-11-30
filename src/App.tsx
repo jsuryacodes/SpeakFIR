@@ -1,7 +1,7 @@
 import { AnimatePresence, MotionConfig } from 'motion/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { analyze, emergencyCount, progress as measure, type Answer } from '../shared/extract.ts';
-import type { Analysis, Field } from '../shared/schema.ts';
+import type { Analysis } from '../shared/schema.ts';
 import { EmergencyBand } from './components/EmergencyBand.tsx';
 import { Icon } from './components/Icons.tsx';
 import { Screen } from './components/Screen.tsx';
@@ -12,12 +12,11 @@ import { Review } from './screens/Review.tsx';
 import { Complaints } from './screens/Complaints.tsx';
 import { Confirm } from './screens/Confirm.tsx';
 import { loadSaved, newReference, storeSaved, type Saved } from './letter.ts';
-import { parseDraft, readLang, type Draft, type Edits } from './flow.ts';
+import { FLOW_SCREENS, newFlowId, parseDraft, readEntry, readLang, resolveEntry, type Draft, type Edits, type Entry, type Remote, type ScreenId } from './flow.ts';
 import { store } from './store.ts';
 import { Start } from './screens/Start.tsx';
 import { Story, appendText } from './screens/Story.tsx';
 
-type ScreenId = 'start' | 'story' | 'questions' | 'review' | 'confirm' | 'complaints';
 const ORDER: ScreenId[] = ['start', 'story', 'questions', 'review', 'confirm', 'complaints'];
 
 const DRAFT_KEY = 'speakfir:draft';
@@ -27,24 +26,38 @@ const loadDraft = () => parseDraft(store.get(DRAFT_KEY));
 
 export default function App() {
   const [lang, setLang] = useState<LangId>(() => readLang(store.get('speakfir:lang')) ?? guessLang());
-  const [screen, setScreen] = useState<ScreenId>('start');
+  const [list, setList] = useState<Saved[]>(loadSaved);
+  // A reload lands where the person was: the unfinished complaint comes back when this history entry belongs to it.
+  const [boot] = useState(() => {
+    const draft = loadDraft();
+    const entry = resolveEntry(readEntry(history.state) ?? { screen: 'start' }, {
+      flow: draft?.flow ?? '',
+      hasStory: !!draft,
+      hasRef: (ref) => list.some((s) => s.ref === ref),
+    });
+    const restore = !!draft && FLOW_SCREENS.includes(entry.screen);
+    return { entry, draft: restore ? draft : null, offer: restore ? null : draft };
+  });
+  // Which complaint the story, questions and review entries in history belong to (see Entry in flow.ts).
+  const flow = useRef(boot.draft?.flow || newFlowId());
+  // Set once this complaint is saved: confirming it again updates it instead of saving a second copy.
+  const savedAs = useRef<string | null>(boot.draft?.savedAs ?? null);
+  const [screen, setScreen] = useState<ScreenId>(boot.entry.screen);
   const [dir, setDir] = useState<1 | -1>(1);
   const [provider, setProvider] = useState<string | null>(null);
   const [aiOn, setAiOn] = useState(true);
   const [urgent, setUrgent] = useState(false);
-  const [saved, setSaved] = useState<Draft | null>(loadDraft);
-  const [story, setStory] = useState('');
-  const [answers, setAnswers] = useState<Answer[]>([]);
+  const [saved, setSaved] = useState<Draft | null>(boot.offer);
+  const [story, setStory] = useState(boot.draft?.story ?? '');
+  const [answers, setAnswers] = useState<Answer[]>(boot.draft?.answers ?? []);
   // Changes made on the review screen, by tap or by voice. They win over what was read from the story.
-  const [edits, setEdits] = useState<Edits>({});
-  const [list, setList] = useState<Saved[]>(loadSaved);
-  const [openRef, setOpenRef] = useState<string | null>(null);
+  const [edits, setEdits] = useState<Edits>(boot.draft?.edits ?? {});
+  const [openRef, setOpenRef] = useState<string | null>(boot.entry.ref ?? null);
   const opened = list.find((s) => s.ref === openRef);
   const L = langById(lang);
   const w = words(lang);
   const listener = useListener(L.listen);
-  // AI mode: the server's reading of the story. `final` once it has merged every answer.
-  const [remote, setRemote] = useState<{ analysis: Analysis; final: boolean } | null>(null);
+  const [remote, setRemote] = useState<Remote | null>(boot.draft?.remote ?? null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string>();
   const [aiDown, setAiDown] = useState(false);
@@ -82,13 +95,13 @@ export default function App() {
   }, [danger, safeAt]);
 
   /** Asks the server to read the story (AI mode). On any failure the app carries on in basic mode. */
-  const askAI = async (final: boolean, given: Answer[]) => {
+  const askAI = async (final: boolean, given: Answer[], text = story) => {
     setBusy(true);
     try {
       const res = await fetch('/api/analyze', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ story, lang, answers: given, final }),
+        body: JSON.stringify({ story: text, lang, answers: given, final }),
         signal: AbortSignal.timeout(60_000),
       });
       const data = (await res.json()) as Analysis & { notice?: string };
@@ -107,9 +120,11 @@ export default function App() {
   };
 
   const continueStory = async () => {
+    if (busy) return; // a second tap while the AI reads would send the story twice
     if (!useAI) return go(local.questions.length ? 'questions' : 'review');
     const done = await askAI(false, answers);
-    go(done ? 'review' : 'questions');
+    // Only move on if the person is still waiting here, not if they went back meanwhile.
+    if (now.current.screen === 'story') go(done ? 'review' : 'questions');
   };
 
   const answer = (text: string, skipped?: boolean) => {
@@ -117,7 +132,9 @@ export default function App() {
     const next = [...answers, { field: question.field, text, skipped, question: questionText(lang, question) }];
     setAnswers(next);
     if (useAI && remote && !remote.final && !remote.analysis.questions.some((q) => !next.some((a) => a.field === q.field))) {
-      void askAI(true, next).then(() => go('review'));
+      void askAI(true, next).then(() => {
+        if (now.current.screen === 'questions') go('review', { replace: true });
+      });
     }
   };
   const progress = useMemo(() => {
@@ -136,38 +153,73 @@ export default function App() {
 
   // Keep the unfinished complaint on this device, so a reload or a closed tab loses nothing.
   useEffect(() => {
-    if (story.trim()) store.set(DRAFT_KEY, JSON.stringify({ story, answers, edits } satisfies Draft));
-  }, [story, answers, edits]);
+    if (!story.trim()) return;
+    const draft: Draft = { story, answers, edits, flow: flow.current, ...(remote ? { remote } : {}), ...(savedAs.current ? { savedAs: savedAs.current } : {}) };
+    store.set(DRAFT_KEY, JSON.stringify(draft));
+    // The story on screen is now the unfinished complaint; an older one on offer would bring back replaced text.
+    setSaved(null);
+  }, [story, answers, edits, remote]);
 
-  // The phone's back button moves back through the flow instead of leaving the app.
+  /** Brings an unfinished complaint back into memory. */
+  const restore = (d: Draft) => {
+    flow.current = d.flow || newFlowId();
+    savedAs.current = d.savedAs ?? null;
+    setStory(d.story);
+    setAnswers(d.answers);
+    setEdits(d.edits);
+    setRemote(d.remote ?? null);
+    setSaved(null);
+  };
+
+  // Back and Forward (browser, phone, or the header button) move through the flow instead of leaving the app.
+  const now = useRef({ screen, story, list, saved });
+  now.current = { screen, story, list, saved };
   useEffect(() => {
-    history.replaceState({ screen: 'start' }, '');
+    history.replaceState({ ...boot.entry, flow: flow.current }, '');
     const onPop = (e: PopStateEvent) => {
-      setDir(-1);
-      setScreen((e.state?.screen as ScreenId) ?? 'start');
+      const entry = readEntry(e.state);
+      if (!entry) return; // not one of ours, for example the entry a #main link adds
+      const { screen: from, story: text, list: kept, saved: offer } = now.current;
+      // Back into the unfinished complaint that the start screen offers: continue it.
+      const back = !!offer && entry.flow === offer.flow && FLOW_SCREENS.includes(entry.screen) && entry.flow !== flow.current;
+      if (back) restore(offer);
+      const next = resolveEntry(entry, { flow: flow.current, hasStory: back || !!text.trim(), hasRef: (ref) => kept.some((s) => s.ref === ref) });
+      if (next !== entry) history.replaceState({ ...next, flow: flow.current }, '');
+      setDir(ORDER.indexOf(next.screen) >= ORDER.indexOf(from) ? 1 : -1);
+      if (next.ref) setOpenRef(next.ref);
+      setScreen(next.screen);
     };
     addEventListener('popstate', onPop);
     return () => removeEventListener('popstate', onPop);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const go = (next: ScreenId) => {
-    setDir(ORDER.indexOf(next) >= ORDER.indexOf(screen) ? 1 : -1);
-    history.pushState({ screen: next }, '');
+  /** Moves to a screen. Automatic moves `replace` the entry, so Back never lands on a step that moves on again. */
+  const go = (next: ScreenId, opts: { replace?: boolean; ref?: string } = {}) => {
+    const entry: Entry = { screen: next, flow: flow.current, ...(opts.ref ? { ref: opts.ref } : {}) };
+    setDir(ORDER.indexOf(next) >= ORDER.indexOf(now.current.screen) ? 1 : -1);
+    if (opts.replace) history.replaceState(entry, '');
+    else history.pushState(entry, '');
+    if (opts.ref) setOpenRef(opts.ref);
     setScreen(next);
   };
 
   useEffect(() => {
-    if (screen === 'questions' && !question && !busy && !(useAI && remote && !remote.final)) go('review');
+    if (screen === 'questions' && !question && !busy && !(useAI && remote && !remote.final)) go('review', { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen, question, busy]);
 
   const resume = saved
     ? () => {
-        setStory(saved.story);
-        setAnswers(saved.answers);
-        setEdits(saved.edits);
-        setSaved(null);
+        restore(saved);
         go('story');
+        // Pick up where the person left off: the next question, or the review once nothing is left to ask.
+        if (!saved.answers.length && !Object.keys(saved.edits).length) return;
+        if (useAI && !saved.remote) {
+          void askAI(false, saved.answers, saved.story).then((done) => {
+            if (now.current.screen === 'story') go(done ? 'review' : 'questions');
+          });
+        } else go('questions');
       }
     : undefined;
   const discard = () => {
@@ -184,11 +236,11 @@ export default function App() {
 
   /** Gives the complaint its reference number and saves it on this device. */
   const confirmComplaint = () => {
+    if (!story.trim()) return;
     const record: Saved = { ref: newReference(), createdAt: new Date().toISOString(), lang, complaint, story };
     if (!keep([record, ...list])) setUnsavedRef(record.ref);
     store.remove(DRAFT_KEY);
-    setOpenRef(record.ref);
-    go('confirm');
+    go('confirm', { ref: record.ref });
   };
 
   const startNew = () => {
@@ -200,12 +252,24 @@ export default function App() {
     setAiDown(false);
     setUrgent(false);
     setSafeAt(0);
+    flow.current = newFlowId();
+    savedAs.current = null;
+    // An unfinished complaint (left via My complaints, for example) stays on offer on the start screen.
+    setSaved(loadDraft());
     go('start');
   };
 
   return (
     <MotionConfig reducedMotion="user">
-      <a href="#main" className="sr-only z-50 bg-chalk px-4 py-3 text-neel focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+      <a
+        href="#main"
+        onClick={(e) => {
+          // Move focus without a #main history entry, which Back would otherwise have to step through.
+          e.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
+        className="sr-only z-50 bg-chalk px-4 py-3 text-neel focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
         Skip to main content
       </a>
       <EmergencyBand text={w.emergency} langTag={L.tag} urgent={urgent}
@@ -327,10 +391,7 @@ export default function App() {
             <Screen key="complaints" dir={dir}>
               <Complaints
                 list={list}
-                onOpen={(ref) => {
-                  setOpenRef(ref);
-                  go('confirm');
-                }}
+                onOpen={(ref) => go('confirm', { ref })}
                 onDelete={(ref) => keep(list.filter((s) => s.ref !== ref))}
                 onNew={startNew}
               />
