@@ -18,6 +18,32 @@ export function questionText(lang: LangId, q: Question, forSpeech = false) {
   return q.options ? fill(w.clarify, { a: q.options[0], b: q.options[1] }) : w.q[q.field];
 }
 
+/**
+ * The question, word by word. `spokenTo` (0 to 1) follows the voice reading it; null means no voice is leading, so
+ * the words arrive 40 ms apart. With reduced motion they are all there at once. The heading's text stays whole for
+ * screen readers either way.
+ */
+function SpokenWords({ text, spokenTo }: { text: string; spokenTo: number | null }) {
+  const parts = text.split(/(\s+)/);
+  const words = parts.filter((p) => !/^\s+$/.test(p));
+  let n = -1;
+  return parts.map((p, k) => {
+    if (/^\s+$/.test(p)) return p;
+    n++;
+    const lead = spokenTo != null;
+    const shown = !lead || n / words.length < spokenTo + 0.001 || n === 0;
+    return (
+      <span
+        key={k}
+        className={lead ? `transition-opacity duration-200 ${shown ? 'opacity-100' : 'opacity-20'}` : 'word-in'}
+        style={lead ? undefined : { animationDelay: `${n * 40}ms` }}
+      >
+        {p}
+      </span>
+    );
+  });
+}
+
 export function Questions(props: Omit<Parameters<typeof Asking>[0], 'question'> & { question?: Question }) {
   const { question, busy } = props;
   if (!question || busy) return <Writing complaint={props.complaint} lang={props.lang} />;
@@ -93,10 +119,27 @@ function Asking({
     if (top < 128 || top > innerHeight - 120)
       scrollTo({ top: scrollY + top - 80, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, [text]);
+  // The question arrives as if spoken: word by word. When it is read aloud, the words follow the voice (on voices
+  // that report word boundaries); otherwise, or if the voice is silent for 700 ms, they arrive 40 ms apart.
+  const [spokenTo, setSpokenTo] = useState<number | null>(null);
   useEffect(() => {
     setAnswer('');
-    if (sound) speak(questionText(lang, question, true), voice);
+    setSpokenTo(null);
+    if (!sound) return;
+    let heard = false;
+    const guard = setTimeout(() => !heard && setSpokenTo(null), 700);
+    const started = speak(
+      questionText(lang, question, true),
+      voice,
+      () => setSpokenTo(null),
+      (f) => {
+        heard = true;
+        setSpokenTo(f);
+      },
+    );
+    if (started) setSpokenTo(0);
     return () => {
+      clearTimeout(guard);
       stopSpeaking();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -159,7 +202,7 @@ function Asking({
                 transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                 className="display question self-start focus:outline-none [grid-area:1/1]"
               >
-                {text}
+                <SpokenWords text={text} spokenTo={spokenTo} />
               </motion.h1>
             </AnimatePresence>
           </div>

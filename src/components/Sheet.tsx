@@ -1,5 +1,5 @@
-import { AnimatePresence, motion } from 'motion/react';
-import type { ReactNode } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { Complaint, Field } from '../../shared/schema.ts';
 import { KolamMark } from './Icons.tsx';
 
@@ -22,6 +22,9 @@ export const SECTIONS: Section[] = [
   { id: 'evidence', label: 'Evidence', fields: ['evidence'] },
 ];
 export const OFFENCES_LABEL = 'Suggested sections – for the police to confirm';
+
+/** Urdu text is inked in from the right, where it starts. */
+const RTL = /^[^A-Za-z\u0900-\u0DFF]*[\u0600-\u06FF]/;
 
 const FIELD_PREFIX: Partial<Record<Field, string>> = { contact: 'Phone: ', urgency: 'Safety now: ' };
 
@@ -75,6 +78,13 @@ export function Sheet({
   // Wide sheets hang their labels in a column on the left; narrow ones (phones, the preview beside the questions)
   // keep them above. Measured on the sheet itself, so zoom and the narrow preview both fall back to stacked labels.
   const hang = preview ? '' : '@xl:grid @xl:grid-cols-[11rem_minmax(0,1fr)] @xl:gap-x-6';
+  // Details present when the sheet first appears are simply there; anything that arrives or changes after that
+  // writes itself in.
+  const ready = useRef(false);
+  useEffect(() => {
+    ready.current = true;
+  }, []);
+  const reduce = useReducedMotion();
   return (
     <article className="paper @container px-5 py-6 sm:px-8 sm:py-8" aria-label={heading}>
       {letterhead ? (
@@ -102,8 +112,17 @@ export function Sheet({
                 animate={{ height: 'auto', opacity: 1, paddingTop: 14, paddingBottom: 14 }}
                 transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                 data-section={s.id}
-                className={`-mx-3 border-t border-ink/15 px-3 transition-colors duration-300 first:border-t-0 ${hang} ${preview ? 'overflow-hidden' : ''} ${active === s.id ? 'bg-highlight' : ''}`}
+                className={`relative isolate -mx-3 border-t border-ink/15 px-3 transition-colors duration-300 first:border-t-0 ${hang} ${preview ? 'overflow-hidden' : ''} ${active === s.id ? 'bg-highlight' : ''}`}
               >
+                {/* The section a detail lands in glows with the highlighter, then fades over 1.2 s. */}
+                <motion.span
+                  key={text}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 -z-10 bg-highlight"
+                  initial={{ opacity: ready.current ? 0.85 : 0 }}
+                  animate={{ opacity: 0 }}
+                  transition={{ duration: 1.2, ease: 'easeOut' }}
+                />
                 <dt id={`sec-${s.id}`} className="display flex flex-wrap items-center gap-x-2 gap-y-1 self-start text-[1.0625rem] text-ink @xl:pt-0.5" style={{ fontStretch: '105%' }}>
                   <span className="text-balance">{s.label}</span>
                   {unsure && <CheckTag />}
@@ -112,18 +131,32 @@ export function Sheet({
                   {/* Change controls sit at the start of the details, outside the term, so the label reads alone. */}
                   {tools && editing !== s.id && <span className="float-right -mt-1 ml-3 rtl:float-left">{tools(s)}</span>}
                   {editing !== s.id && (
-                    <AnimatePresence mode="wait" initial={false}>
+                    <AnimatePresence mode="wait" initial={ready.current}>
+                      {/* A detail writes itself in: pencil grey, then ink drawn across it from where reading starts,
+                          as it settles 4px. The ink layer is a copy for the eye only; the pencil text is what is read. */}
                       <motion.p
                         key={text}
-                        initial={{ opacity: 0, y: 4, color: 'var(--color-pencil)' }}
-                        animate={{ opacity: 1, y: 0, color: unsure ? 'var(--color-pencil)' : text ? 'var(--color-ink)' : 'var(--color-ink-2)' }}
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, transition: { duration: 0.12 } }}
                         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                         lang={s.id === 'events' ? lang : undefined}
                         dir="auto"
-                        className={`whitespace-pre-line ${unsure ? 'underline decoration-pencil/60 decoration-dotted underline-offset-4' : ''}`}
+                        className={`relative whitespace-pre-line text-pencil ${unsure ? 'underline decoration-pencil/60 decoration-dotted underline-offset-4' : ''}`}
                       >
                         {text || 'Not given'}
+                        {!unsure && (
+                          <motion.span
+                            aria-hidden="true"
+                            dir="auto"
+                            className={`absolute inset-0 whitespace-pre-line ${text ? 'text-ink' : 'text-ink-2'}`}
+                            initial={reduce ? false : { clipPath: RTL.test(text) ? 'inset(0 0% 0 100%)' : 'inset(0 100% 0 0%)' }}
+                            animate={{ clipPath: 'inset(0 0% 0 0%)' }}
+                            transition={{ duration: 0.75, delay: 0.08, ease: [0.4, 0, 0.2, 1] }}
+                          >
+                            {text || 'Not given'}
+                          </motion.span>
+                        )}
                       </motion.p>
                     </AnimatePresence>
                   )}

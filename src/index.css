@@ -94,6 +94,9 @@
     /* The promise rises in line by line: 16px, 80ms apart, exponential ease-out. --line is set after layout. */
     .rise-line { animation: rise 700ms var(--ease-out-expo) both; animation-delay: calc(var(--line, 0) * 80ms + 60ms); }
     @keyframes rise { from { opacity: 0; translate: 0 16px; } }
+    /* A question arrives word by word, 40ms apart, as if spoken. */
+    .word-in { animation: word-in 360ms var(--ease-out-expo) both; }
+    @keyframes word-in { from { opacity: 0; } }
 
     /* The chosen language's turmeric loop draws itself once (400ms). With reduced motion it is simply there. */
     .chip-loop { stroke-dasharray: 1; animation: chip-loop 400ms var(--ease-out-expo) both; }

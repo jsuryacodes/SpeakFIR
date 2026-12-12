@@ -100,7 +100,9 @@ Red means emergency only. Turmeric means "your detail is here" or "I'm listening
 Motion explains what changed. It never decorates. Everything runs through Motion's `MotionConfig reducedMotion="user"`.
 
 - **Screen change:** 280 ms, `cubic-bezier(0.16, 1, 0.3, 1)` (exponential ease-out). Content moves 24 px in the direction of travel and fades in. With reduced motion it only fades.
-- **A detail arriving on the sheet** starts in pencil grey and settles to ink as it rises 4 px (400 ms). Sections reflow with `layout` animation, so you can see the complaint assembling.
+- **A detail arriving on the sheet** writes itself in: pencil grey, then ink drawn across it from where reading starts (a `clip-path` sweep, 750 ms; never gradient text) as it settles 4 px. The section it lands in glows with `highlight` and fades over 1.2 s. New sections grow open, so you can see the complaint assembling.
+- **A question arrives word by word,** 40 ms apart, as if spoken. With read-aloud on, the words follow the voice's word boundaries; if the voice reports none within 700 ms, they arrive 40 ms apart. With reduced motion they are all there at once.
+- **Progress is one thread** strung through every dot, sagging slightly between them. When every detail is in, it closes with a flourish: a last loop around a turmeric dot.
 - **Collected-detail loop:** the path draws in, 600 ms, ease-out.
 - **The orchestrated moment** is the closing figure on confirmation: 1.6 s, drawn once.
 - **Presses:** buttons, chips and pills scale to 0.97 on press (150 ms). There are no hover-only effects and nothing moves on hover, because touch comes first.
