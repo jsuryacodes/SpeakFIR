@@ -251,7 +251,13 @@ export default function App() {
           </button>
         )}
       </header>
-      <main id="main" tabIndex={-1} className="overflow-x-clip focus:outline-none">
+      {/* The surface lives on <main>, not on each screen, so moving between indigo and paper cross-fades its colour after the outgoing screen has gone,
+          instead of fading the paper through an empty indigo frame. */}
+      <main
+        id="main"
+        tabIndex={-1}
+        className={`min-h-[calc(100dvh-7rem)] overflow-x-clip transition-colors delay-[280ms] duration-300 ease-out-expo focus:outline-none motion-reduce:transition-none print:bg-white ${screen === 'review' ? 'bg-desk' : 'bg-neel'}`}
+      >
         <AnimatePresence mode="wait" initial={false}>
           {screen === 'start' && (
             <Screen key="start" dir={dir}>
@@ -300,7 +306,7 @@ export default function App() {
             </Screen>
           )}
           {screen === 'review' && (
-            <Screen key="review" dir={dir} className="paper-screen min-h-[calc(100dvh-7rem)] bg-desk">
+            <Screen key="review" dir={dir} className="paper-screen">
               <Review
                 lang={lang}
                 complaint={complaint}
