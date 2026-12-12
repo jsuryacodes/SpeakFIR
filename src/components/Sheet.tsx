@@ -69,67 +69,79 @@ export function Sheet({
     <article className="paper px-5 py-6 sm:px-8 sm:py-8" aria-label={heading}>
       <h2 className="display mb-5 text-2xl text-ink">{heading}</h2>
       <dl className="flex flex-col">
-        {SECTIONS.map((s) => {
-          const text = sectionText(complaint, s);
-          const unsure = s.fields.some((f) => complaint.uncertain.includes(f) && complaint[f].trim());
-          if (preview && !text) return null;
-          return (
+        {/* A section that arrives grows open, pushing the ones below down with it, so text never lands on the next label. */}
+        <AnimatePresence initial={false}>
+          {SECTIONS.map((s) => {
+            const text = sectionText(complaint, s);
+            const unsure = s.fields.some((f) => complaint.uncertain.includes(f) && complaint[f].trim());
+            if (preview && !text) return null;
+            return (
+              <motion.div
+                key={s.id}
+                initial={preview ? { height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0 } : false}
+                animate={{ height: 'auto', opacity: 1, paddingTop: 14, paddingBottom: 14 }}
+                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                data-section={s.id}
+                className={`-mx-3 rounded-md border-t border-desk px-3 transition-colors duration-300 first:border-t-0 ${preview ? 'overflow-hidden' : ''} ${active === s.id ? 'bg-highlight' : ''}`}
+              >
+                <dt className="display flex flex-wrap items-center gap-y-1 text-[1.0625rem] text-ink" style={{ fontStretch: '105%' }}>
+                  {s.label}
+                  {unsure && <CheckTag />}
+                  {tools && <span className="ml-auto flex gap-1">{tools(s)}</span>}
+                </dt>
+                <dd className="mt-1">
+                  {editing !== s.id && (
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.p
+                        key={text}
+                        initial={{ opacity: 0, y: 4, color: 'var(--color-pencil)' }}
+                        animate={{ opacity: 1, y: 0, color: unsure ? 'var(--color-pencil)' : text ? 'var(--color-ink)' : 'var(--color-ink-2)' }}
+                        exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                        lang={s.id === 'events' ? lang : undefined}
+                        dir="auto"
+                        className={`whitespace-pre-line ${unsure ? 'underline decoration-pencil/60 decoration-dotted underline-offset-4' : ''}`}
+                      >
+                        {text || 'Not given'}
+                      </motion.p>
+                    </AnimatePresence>
+                  )}
+                  {editor?.(s)}
+                </dd>
+              </motion.div>
+            );
+          })}
+          {(!preview || complaint.offences.length > 0) && (
             <motion.div
-              layout={preview ? 'position' : false}
-              key={s.id}
-              data-section={s.id}
-              className={`-mx-3 rounded-md border-t border-desk px-3 py-3.5 transition-colors duration-300 first:border-t-0 ${active === s.id ? 'bg-highlight' : ''}`}
+              key="offences"
+              initial={preview ? { height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0 } : false}
+              animate={{ height: 'auto', opacity: 1, paddingTop: 14, paddingBottom: 14 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              className={`-mx-3 border-t border-desk px-3 ${preview ? 'overflow-hidden' : ''}`}
+              data-section="offences"
             >
-              <dt className="display flex flex-wrap items-center gap-y-1 text-[1.0625rem] text-ink" style={{ fontStretch: '105%' }}>
-                {s.label}
-                {unsure && <CheckTag />}
-                {tools && <span className="ml-auto flex gap-1">{tools(s)}</span>}
+              <dt className="display text-[1.0625rem] text-ink" style={{ fontStretch: '105%' }}>
+                {OFFENCES_LABEL}
               </dt>
               <dd className="mt-1">
-                {editing !== s.id && (
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.p
-                    key={text}
-                    initial={{ opacity: 0, y: 4, color: 'var(--color-pencil)' }}
-                    animate={{ opacity: 1, y: 0, color: unsure ? 'var(--color-pencil)' : text ? 'var(--color-ink)' : 'var(--color-ink-2)' }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                    lang={s.id === 'events' ? lang : undefined}
-                    dir="auto"
-                    className={`whitespace-pre-line ${unsure ? 'underline decoration-pencil/60 decoration-dotted underline-offset-4' : ''}`}
-                  >
-                    {text || 'Not given'}
-                  </motion.p>
-                </AnimatePresence>
+                {complaint.offences.length ? (
+                  <ul className="flex flex-col gap-2.5">
+                    {complaint.offences.map((o) => (
+                      <li key={o.id}>
+                        <span className="font-semibold">{o.title}</span>{' '}
+                        <span className="tabular whitespace-nowrap text-ink-2">({o.section})</span>
+                        <br />
+                        <span className="text-ink-2">{o.reason}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-ink-2">None suggested. The police will decide which sections apply.</p>
                 )}
-                {editor?.(s)}
               </dd>
             </motion.div>
-          );
-        })}
-        {(!preview || complaint.offences.length > 0) && (
-          <div className="-mx-3 border-t border-desk px-3 py-3.5" data-section="offences">
-            <dt className="display text-[1.0625rem] text-ink" style={{ fontStretch: '105%' }}>
-              {OFFENCES_LABEL}
-            </dt>
-            <dd className="mt-1">
-              {complaint.offences.length ? (
-                <ul className="flex flex-col gap-2.5">
-                  {complaint.offences.map((o) => (
-                    <li key={o.id}>
-                      <span className="font-semibold">{o.title}</span>{' '}
-                      <span className="tabular whitespace-nowrap text-ink-2">({o.section})</span>
-                      <br />
-                      <span className="text-ink-2">{o.reason}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-ink-2">None suggested. The police will decide which sections apply.</p>
-              )}
-            </dd>
-          </div>
-        )}
+          )}
+        </AnimatePresence>
       </dl>
     </article>
   );
