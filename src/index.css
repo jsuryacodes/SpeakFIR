@@ -75,6 +75,21 @@
   :focus-visible { outline: 3px solid var(--color-haldi); outline-offset: 3px; }
   textarea, input { caret-color: var(--color-haldi); }
 
+  /* Press feedback for chips, pills and icon buttons: a 0.97 press, never a hover move. The microphone figure
+     presses its own disc instead (.no-press). */
+  @media (prefers-reduced-motion: no-preference) {
+    :is(button, summary, label:has(> input[type='radio'])):not(.no-press) {
+      transition-property: color, background-color, box-shadow, scale;
+      transition-duration: 150ms;
+      transition-timing-function: var(--ease-out-expo);
+    }
+    :is(button, summary, label:has(> input[type='radio'])):not(.no-press, :disabled):active { scale: 0.97; }
+
+    /* The chosen language's turmeric loop draws itself once (400ms). With reduced motion it is simply there. */
+    .chip-loop { stroke-dasharray: 1; animation: chip-loop 400ms var(--ease-out-expo) both; }
+    @keyframes chip-loop { from { stroke-dashoffset: 1; } }
+  }
+
   /* Rice-flour ground: the kolam's dot grid, fixed to the viewport behind every indigo screen. Paper screens cover it. */
   body::before {
     content: '';

@@ -14,9 +14,12 @@ export function KolamRing({
   listening,
   levels,
   drawIn = false,
+  thinking = false,
 }: {
   size: number;
   listening: boolean;
+  /** While the complaint is being written: the line draws itself loop by loop, rests, and starts again. */
+  thinking?: boolean;
   /** Per-loop voice levels between 0 and 1, read every frame. */
   levels?: () => Float32Array | null;
   drawIn?: boolean;
@@ -43,10 +46,22 @@ export function KolamRing({
     const drawMs = drawIn && !reduce ? 1100 : 0;
     let raf = 0;
 
+    const LOOP_MS = 420;
     const frame = (now: number) => {
       const { listening, levels } = live.current;
       const p = drawMs ? Math.min(1, (now - started) / drawMs) : 1;
-      const eased = 1 - (1 - p) ** 4;
+      let eased = 1 - (1 - p) ** 4;
+      let fade = 1;
+      if (thinking && !reduce) {
+        // One loop at a time, each easing out, then a short rest with the figure complete.
+        const k = ((now - started) / LOOP_MS) % (LOOPS + 3);
+        const whole = Math.min(LOOPS, Math.floor(k));
+        const part = whole < LOOPS ? 1 - (1 - (k - whole)) ** 3 : 0;
+        eased = (whole + part) / LOOPS;
+        // In the last rest slot the finished figure fades away, so the next drawing starts from an empty ground
+        // instead of the line vanishing in one frame.
+        if (k >= LOOPS + 2) fade = 1 - (k - LOOPS - 2);
+      }
       const moving = listening && !reduce;
       const bands = moving ? levels?.() : null;
       let settling = false;
@@ -61,7 +76,7 @@ export function KolamRing({
       for (let j = 0; j < LOOPS; j++) {
         const inner = ((2 * j + 1) * Math.PI) / LOOPS;
         const outer = (2 * j * Math.PI) / LOOPS;
-        ctx.globalAlpha = eased;
+        ctx.globalAlpha = thinking ? 1 : eased;
         ctx.fillStyle = listening ? CHALK : HALDI;
         dot(ctx, c + (R - r0 * 0.55) * Math.cos(inner), c + (R - r0 * 0.55) * Math.sin(inner), size * 0.0095);
         ctx.fillStyle = MUTED;
@@ -85,20 +100,22 @@ export function KolamRing({
         if (i) ctx.lineTo(x, y);
         else ctx.moveTo(x, y);
       }
+      ctx.globalAlpha = fade;
       ctx.strokeStyle = listening ? HALDI : CHALK;
       ctx.lineWidth = size >= 260 ? 2 : 1.6;
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
       ctx.stroke();
+      ctx.globalAlpha = 1;
 
-      raf = p < 1 || moving || settling ? requestAnimationFrame(frame) : 0;
+      raf = p < 1 || moving || settling || (thinking && !reduce) ? requestAnimationFrame(frame) : 0;
     };
     raf = requestAnimationFrame(frame);
     kick.current = () => {
       if (!raf) raf = requestAnimationFrame(frame);
     };
     return () => cancelAnimationFrame(raf);
-  }, [size, drawIn]);
+  }, [size, drawIn, thinking]);
 
   useEffect(() => kick.current?.(), [listening]);
 

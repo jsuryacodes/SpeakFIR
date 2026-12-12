@@ -29,7 +29,7 @@ function Writing({ complaint, lang }: { complaint: Complaint; lang: LangId }) {
   return (
     <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-6 pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
       <div className="flex flex-col items-center gap-6 pt-6 text-center">
-        <KolamRing size={180} listening />
+        <KolamRing size={180} listening={false} thinking />
         <h1 tabIndex={-1} className="display question focus:outline-none" aria-live="polite">
           Writing your complaint properly…
         </h1>

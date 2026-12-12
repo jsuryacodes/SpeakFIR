@@ -25,7 +25,7 @@ export function MicButton({
       type="button"
       onClick={onPress}
       aria-pressed={listening}
-      className="group mx-auto flex flex-col items-center gap-1 rounded-3xl focus-visible:outline-none"
+      className="group no-press mx-auto flex flex-col items-center gap-1 rounded-3xl focus-visible:outline-none"
     >
       <span className="relative grid place-items-center" style={{ width: size, height: size }}>
         <span aria-hidden="true" className="ground-glow pointer-events-none absolute -inset-1/4 print:hidden" />
