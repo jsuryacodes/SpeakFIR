@@ -17,7 +17,7 @@ export function EmergencyBand({
     <div className="sticky top-0 z-40 bg-sindoor text-white print:hidden">
       <a
         href="tel:112"
-        className="mx-auto flex min-h-12 max-w-5xl items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4 text-base font-medium underline-offset-4 hover:underline focus-visible:outline-white"
+        className="mx-auto flex min-h-12 max-w-6xl items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5 text-base font-medium underline-offset-4 hover:underline focus-visible:outline-white"
       >
         <Icon name="phone" size={20} />
         {/* A fixed line height and a slightly smaller size on phones keep the band one line in every script,
@@ -37,7 +37,7 @@ export function EmergencyBand({
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
             className="overflow-hidden"
           >
-            <div className="mx-auto max-w-5xl px-4 pb-5">
+            <div className="mx-auto max-w-6xl px-5 pb-5">
               <p className="mb-4 max-w-xl text-lg">
                 It sounds like you may be in danger right now. Your safety comes first. Call 112 for police, fire or an ambulance. Your complaint will wait.
               </p>

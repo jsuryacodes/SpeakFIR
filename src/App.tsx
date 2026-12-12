@@ -225,33 +225,34 @@ export default function App() {
           setSafeAt(danger);
         }}
       />
-      <header className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-5 print:hidden">
+      <header className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-5 print:hidden sm:gap-3">
         {screen !== 'start' && (
           <button
             type="button"
             onClick={() => history.back()}
             aria-label={u.back}
-            className="-ml-2 grid size-12 place-items-center rounded-full hover:bg-neel-raised"
+            className="-ml-3 grid size-12 shrink-0 place-items-center rounded-full hover:bg-neel-raised"
           >
             <Icon name="back" />
           </button>
         )}
-        <span translate="no" className="display mr-auto inline-flex items-center gap-2 text-2xl tracking-tight">
+        <span translate="no" className="display mr-auto inline-flex shrink-0 items-center gap-2 text-xl tracking-tight sm:text-2xl">
           <KolamMark />
           SpeakFIR
         </span>
-        <span lang={L.tag} className="rounded-full bg-neel-raised px-3 py-1 text-sm whitespace-nowrap text-chalk">
+        {/* The mode is a quiet note, so the wordmark leads. */}
+        <span lang={L.tag} className="hidden rounded-full px-2.5 py-0.5 text-sm whitespace-nowrap text-muted ring-1 ring-muted/30 min-[420px]:inline">
           {useAI ? u.aiMode : u.basicMode}
         </span>
         {screen !== 'complaints' && (
           <button
             type="button"
             onClick={() => go('complaints')}
-            aria-label={`${u.myComplaints} (${list.length})`}
-            className="-mr-2 inline-flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-full px-3 hover:bg-neel-raised"
+            lang={L.tag}
+            className="relative -mr-1 inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-sm whitespace-nowrap text-chalk ring-1 ring-muted/50 before:absolute before:inset-x-0 before:-inset-y-1.5 hover:bg-neel-raised"
           >
-            <Icon name="list" />
-            {list.length > 0 && <span className="tabular text-base">{list.length}</span>}
+            {u.myComplaints}
+            {list.length > 0 && <span className="tabular ms-1">({list.length})</span>}
           </button>
         )}
       </header>
