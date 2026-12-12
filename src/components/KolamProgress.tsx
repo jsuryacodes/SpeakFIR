@@ -1,10 +1,11 @@
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 
 /**
  * Progress as a threshold line: one dot per detail. When a detail is collected,
  * the line ties a turmeric loop around its dot.
  */
 export function KolamProgress({ total, done, current }: { total: number; done: boolean[]; current: number }) {
+  const reduce = useReducedMotion();
   const gap = 34;
   const r = 9;
   const width = gap * total;
@@ -33,7 +34,7 @@ export function KolamProgress({ total, done, current }: { total: number; done: b
                 stroke="var(--color-haldi)"
                 strokeWidth="1.75"
                 strokeLinecap="round"
-                initial={{ pathLength: 0 }}
+                initial={{ pathLength: reduce ? 1 : 0 }}
                 animate={{ pathLength: 1 }}
                 transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
               />

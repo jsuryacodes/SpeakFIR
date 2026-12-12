@@ -154,7 +154,7 @@ export function Review({
 
   // Edit and speak sit together in one quiet pill: ink-2 at rest, link colour on hover or focus. The pill is small,
   // but each button's hit area is 48px tall and wide.
-  const toolButton = 'relative grid h-9 w-12 place-items-center rounded-full transition-[color,background-color,scale] duration-150 before:absolute before:inset-x-0 before:-inset-y-1.5 hover:text-link focus-visible:text-link active:scale-[0.97]';
+  const toolButton = 'relative grid h-9 w-12 place-items-center rounded-full transition-[color,background-color] duration-150 before:absolute before:inset-x-0 before:-inset-y-1.5 hover:text-link focus-visible:text-link';
   const tools = (s: Section) => (
     <span className="inline-flex items-center rounded-full bg-paper ring-1 ring-ink/15">
       <button type="button" data-edit onClick={() => openEditor(s)} aria-label={`Edit ${s.label}`} className={`${toolButton} text-ink-2`}>
@@ -217,7 +217,7 @@ export function Review({
                 type="button"
                 lang={L.tag}
                 onClick={() => change(s.id, Object.fromEntries(s.fields.filter((f) => complaint.uncertain.includes(f)).map((f) => [f, complaint[f]])), true)}
-                className="inline-flex min-h-12 items-center gap-1.5 rounded-full px-3 text-base font-medium text-link ring-1 ring-link/40 hover:bg-desk active:scale-[0.97]"
+                className="inline-flex min-h-12 items-center gap-1.5 rounded-full px-3 text-base font-medium text-link ring-1 ring-link/40 hover:bg-desk"
               >
                 <Icon name="check" size={18} />
                 {u.isRight}
@@ -280,7 +280,7 @@ export function Review({
           <button
             type="submit"
             lang={L.tag}
-            className="relative inline-flex h-10 items-center rounded-full bg-link px-5 text-base font-semibold text-paper before:absolute before:inset-x-0 before:-inset-y-1 hover:bg-ink active:scale-[0.97]"
+            className="relative inline-flex h-10 items-center rounded-full bg-link px-5 text-base font-semibold text-paper before:absolute before:inset-x-0 before:-inset-y-1 hover:bg-ink"
           >
             {u.save}
           </button>
@@ -365,7 +365,7 @@ export function Review({
       </details>
 
       {/* Full width, so the bar has no edge floating in the middle of the desk. */}
-      <div className="sticky bottom-0 ml-[calc(50%-50vw)] w-screen border-t border-ink/10 bg-desk pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="bottom-bar sticky bottom-0 ml-[calc(50%-50vw)] w-screen border-t border-ink/10 bg-desk pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <button
             type="button"
@@ -376,7 +376,7 @@ export function Review({
             }}
             lang={L.tag}
             dir={L.rtl ? 'rtl' : undefined}
-            className="min-h-14 w-full rounded-full bg-neel px-6 text-lg font-semibold text-chalk transition-[background-color,scale] duration-150 hover:bg-neel-deep active:scale-[0.97]"
+            className="min-h-14 w-full rounded-full bg-neel px-6 text-lg font-semibold text-chalk transition-[background-color] duration-150 hover:bg-neel-deep"
           >
             {u.getComplaint}
           </button>

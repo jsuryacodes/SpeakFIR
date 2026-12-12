@@ -25,6 +25,7 @@
   --color-neel: #1d2366;
   --color-neel-raised: #272e7d;
   --color-neel-deep: #151a52;
+  --color-neel-hover: #30388f;
   --color-chalk: #f3f4fb;
   --color-muted: #b9bfea;
   --color-haldi: #f2b84b;
@@ -75,6 +76,9 @@
   :focus-visible { outline: 3px solid var(--color-haldi); outline-offset: 3px; }
   textarea, input { caret-color: var(--color-haldi); }
 
+  /* A bar pinned to the bottom of the screen must never hide the control that has keyboard focus. */
+  html:has(.bottom-bar) { scroll-padding-bottom: 7rem; }
+
   /* Press feedback for chips, pills and icon buttons: a 0.97 press, never a hover move. The microphone figure
      presses its own disc instead (.no-press). */
   @media (prefers-reduced-motion: no-preference) {
@@ -104,9 +108,10 @@
   /* Indian scripts need more room for vowel signs above and below the line. */
   :is(:lang(hi), :lang(mr), :lang(bn), :lang(gu), :lang(pa), :lang(ta), :lang(te), :lang(kn), :lang(ml)) { line-height: 1.75; }
   /* Bengali and Punjabi share the danda with Devanagari: put their own fonts first. */
-  :lang(bn) { --font-display: 'Anek Latin Variable', 'Anek Bangla Variable', system-ui, sans-serif; --font-sans: 'Noto Sans Variable', 'Noto Sans Bengali Variable', system-ui, sans-serif; }
-  :lang(pa) { --font-display: 'Anek Latin Variable', 'Anek Gurmukhi Variable', system-ui, sans-serif; --font-sans: 'Noto Sans Variable', 'Noto Sans Gurmukhi Variable', system-ui, sans-serif; }
-  :lang(ur) { --font-display: 'Noto Nastaliq Urdu Variable', 'Noto Sans Variable', serif; --font-sans: 'Noto Nastaliq Urdu Variable', 'Noto Sans Variable', serif; line-height: 2.2; }
+  /* font-family is re-declared because an inherited font stack does not re-read the variable. */
+  :lang(bn) { --font-display: 'Anek Latin Variable', 'Anek Bangla Variable', system-ui, sans-serif; --font-sans: 'Noto Sans Variable', 'Noto Sans Bengali Variable', system-ui, sans-serif; font-family: var(--font-sans); }
+  :lang(pa) { --font-display: 'Anek Latin Variable', 'Anek Gurmukhi Variable', system-ui, sans-serif; --font-sans: 'Noto Sans Variable', 'Noto Sans Gurmukhi Variable', system-ui, sans-serif; font-family: var(--font-sans); }
+  :lang(ur) { --font-display: 'Noto Nastaliq Urdu Variable', 'Noto Sans Variable', serif; --font-sans: 'Noto Nastaliq Urdu Variable', 'Noto Sans Variable', serif; font-family: var(--font-sans); line-height: 2.2; }
 }
 
 @layer components {

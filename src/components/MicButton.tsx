@@ -31,7 +31,7 @@ export function MicButton({
         <span aria-hidden="true" className="ground-glow pointer-events-none absolute -inset-1/4 print:hidden" />
         <KolamRing size={size} listening={listening} levels={levels} drawIn={drawIn} />
         <span
-          className="absolute grid place-items-center rounded-full bg-chalk text-neel transition-transform duration-150 ease-out group-hover:scale-[1.03] group-active:scale-[0.97] group-focus-visible:outline-3 group-focus-visible:outline-offset-4 group-focus-visible:outline-haldi"
+          className="absolute grid place-items-center rounded-full bg-chalk text-neel transition-transform duration-150 ease-out motion-safe:group-hover:scale-[1.03] motion-safe:group-active:scale-[0.97] group-focus-visible:outline-3 group-focus-visible:outline-offset-4 group-focus-visible:outline-haldi"
           style={{ width: disc, height: disc }}
         >
           <Icon name={listening ? 'stop' : 'mic'} size={Math.round(disc * 0.36)} strokeWidth={2} />

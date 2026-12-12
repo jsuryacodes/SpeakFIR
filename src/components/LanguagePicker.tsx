@@ -19,7 +19,7 @@ export function LanguagePicker({ value, onChange }: { value: LangId; onChange: (
         {LANGS.map((l) => (
           <label
             key={l.id}
-            className="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-[var(--radius-field)] bg-neel-raised px-2 py-2 text-center hover:bg-[#30388f] has-checked:bg-chalk has-checked:text-neel has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-haldi"
+            className="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-[var(--radius-field)] bg-neel-raised px-2 py-2 text-center hover:bg-neel-hover has-checked:bg-chalk has-checked:text-neel has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-haldi"
           >
             <input
               type="radio"

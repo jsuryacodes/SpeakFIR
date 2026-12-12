@@ -5,11 +5,13 @@ import { Icon } from './Icons.tsx';
 export function EmergencyBand({
   text,
   langTag,
+  rtl,
   urgent,
   onSafe,
 }: {
   text: string;
   langTag: string;
+  rtl?: boolean;
   urgent: boolean;
   onSafe: () => void;
 }) {
@@ -17,6 +19,7 @@ export function EmergencyBand({
     <div className="sticky top-0 z-40 bg-sindoor text-white print:hidden">
       <a
         href="tel:112"
+        dir={rtl ? 'rtl' : undefined}
         className="mx-auto flex min-h-12 max-w-6xl items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5 text-base font-medium underline-offset-4 hover:underline focus-visible:outline-white"
       >
         <Icon name="phone" size={20} />

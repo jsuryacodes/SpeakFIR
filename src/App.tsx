@@ -219,7 +219,7 @@ export default function App() {
       <a href="#main" className="sr-only z-50 bg-chalk px-4 py-3 text-neel focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to main content
       </a>
-      <EmergencyBand text={w.emergency} langTag={L.tag} urgent={urgent}
+      <EmergencyBand text={w.emergency} langTag={L.tag} rtl={L.rtl} urgent={urgent}
         onSafe={() => {
           setUrgent(false);
           setSafeAt(danger);

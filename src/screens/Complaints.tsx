@@ -32,7 +32,7 @@ export function Complaints({
         <ul className="flex flex-col gap-3">
           {list.map((s) => (
             <li key={s.ref} className="flex items-stretch gap-2 rounded-[var(--radius-field)] bg-neel-raised">
-              <button type="button" onClick={() => onOpen(s.ref)} className="flex min-h-16 flex-1 flex-col items-start gap-0.5 px-4 py-3 text-left hover:bg-[#30388f]">
+              <button type="button" onClick={() => onOpen(s.ref)} className="flex min-h-16 flex-1 flex-col items-start gap-0.5 px-4 py-3 text-left hover:bg-neel-hover">
                 <span className="tabular display text-lg" style={{ fontStretch: '100%' }} translate="no">
                   {s.ref}
                 </span>

@@ -122,7 +122,7 @@ export function Story({
           </div>
         )}
 
-        <div className="sticky bottom-0 -mx-5 bg-neel px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:static lg:mx-0 lg:bg-transparent lg:p-0">
+        <div className="bottom-bar sticky bottom-0 -mx-5 bg-neel px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:static lg:mx-0 lg:bg-transparent lg:p-0">
           <button
             type="button"
             onClick={submit}

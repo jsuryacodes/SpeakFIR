@@ -168,7 +168,7 @@ function Asking({
               type="button"
               onClick={() => speak(questionText(lang, question, true), voice)}
               aria-label="Hear the question again"
-              className="mt-1 grid size-12 shrink-0 place-items-center rounded-full bg-neel-raised hover:bg-[#30388f]"
+              className="mt-1 grid size-12 shrink-0 place-items-center rounded-full bg-neel-raised hover:bg-neel-hover"
             >
               <Icon name="speaker" />
             </button>
@@ -281,7 +281,7 @@ function Asking({
           <Sheet complaint={complaint} lang={L.tag} preview heading="Your complaint so far" />
         </div>
       </aside>
-      <div className="fixed inset-x-0 bottom-0 z-30 lg:hidden">
+      <div className="bottom-bar fixed inset-x-0 bottom-0 z-30 lg:hidden">
         <AnimatePresence initial={false}>
           {open && (
             <motion.div

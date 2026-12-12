@@ -180,7 +180,7 @@ export function StatePortal({ state, onState }: { state?: string; onState: (s: s
       )}
       <p className="mt-3 text-sm text-ink-2">
         Not sure? Try the national{' '}
-        <a href={NATIONAL_PORTAL} target="_blank" rel="noopener noreferrer" className="text-link underline underline-offset-4">
+        <a href={NATIONAL_PORTAL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center text-link underline underline-offset-4">
           Digital Police portal
         </a>
         .
