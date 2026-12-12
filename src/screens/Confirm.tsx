@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ClosingKolam } from '../components/ClosingKolam.tsx';
 import { Icon } from '../components/Icons.tsx';
 import { Letter } from '../components/Letter.tsx';
@@ -21,6 +21,17 @@ export function Confirm({
   const L = langById(saved.lang);
   const reduce = useReducedMotion();
   const figure = innerWidth >= 1024 ? 312 : 240;
+  // The rail sticks under the header when it fits on screen; when it is taller, it scrolls with the page until its
+  // bottom edge arrives, then sticks there, so helplines are never out of reach.
+  const rail = useRef<HTMLElement>(null);
+  const [railHeight, setRailHeight] = useState(0);
+  useEffect(() => {
+    const el = rail.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setRailHeight(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const u = ui(saved.lang);
   const blocks = letterBlocks(saved.complaint, saved);
   const wantsTranslation = useAI && saved.lang !== 'en' && !saved.translation;
@@ -100,27 +111,50 @@ export function Confirm({
         initial={reduce ? false : { opacity: 0, y: 48 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.9, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="paper-screen flex flex-col gap-6 bg-desk px-3 py-8 print:bg-white print:p-0"
+        className="paper-screen bg-desk px-3 py-8 sm:px-5 print:bg-white print:p-0"
       >
-        {translating && (
-          <p className="mx-auto max-w-[46rem] text-center text-ink-2 print:hidden" aria-live="polite">
-            Preparing your complaint in {L.english}…
-          </p>
-        )}
-        {translateNote && <p className="mx-auto max-w-[46rem] text-center text-ink-2 print:hidden">{translateNote}</p>}
-        <Letter blocks={blocks} lang="en-IN" refNo={saved.ref} />
-        {saved.translation && <Letter blocks={saved.translation} lang={L.tag} dir={L.rtl ? 'rtl' : undefined} refNo={saved.ref} />}
-        <RightsCard />
-        <NextSteps
-          steps={nextSteps(saved.complaint)}
-          done={saved.done ?? []}
-          onToggle={(id) => {
-            const done = saved.done ?? [];
-            onUpdate({ done: done.includes(id) ? done.filter((d) => d !== id) : [...done, id] });
-          }}
-        />
-        <StatePortal state={saved.state} onState={(state) => onUpdate({ state })} />
-        <Helplines cyber={saved.complaint.offences.some((o) => o.id === 'cheating')} />
+        {/* Phones: next steps first, then the letter, then helplines and the state website.
+            Desktop: the letter on the left, and a sticky rail with what to do now on the right.
+            The rail comes first in the document, so on phones its parts are placed around the sheet with `order`;
+            the sheet holds nothing to tab to, so keyboard order still matches what you see. */}
+        <div className="mx-auto flex max-w-[46rem] flex-col gap-8 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,46rem)_minmax(0,1fr)] lg:items-start lg:gap-10">
+          <aside
+            ref={rail}
+            aria-label="What to do now"
+            style={{ top: `min(6rem, calc(100dvh - ${railHeight}px - 1.5rem))` }}
+            className="contents lg:sticky lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-10 print:hidden">
+            <div className="order-1">
+              <NextSteps
+                steps={nextSteps(saved.complaint)}
+                done={saved.done ?? []}
+                onToggle={(id) => {
+                  const done = saved.done ?? [];
+                  onUpdate({ done: done.includes(id) ? done.filter((d) => d !== id) : [...done, id] });
+                }}
+              />
+            </div>
+            <div className="order-3 px-2 lg:px-0">
+              <Helplines cyber={saved.complaint.offences.some((o) => o.id === 'cheating')} />
+            </div>
+            <div className="order-4 px-2 lg:px-0">
+              <StatePortal state={saved.state} onState={(state) => onUpdate({ state })} />
+            </div>
+          </aside>
+          <div className="order-2 flex flex-col gap-4 lg:col-start-1 lg:row-start-1">
+            {translating && (
+              <p className="text-center text-ink-2 print:hidden" aria-live="polite">
+                Preparing your complaint in {L.english}…
+              </p>
+            )}
+            {translateNote && <p className="text-center text-ink-2 print:hidden">{translateNote}</p>}
+            {/* One sheet: the letter, its translation and your rights, each starting a new page when printed. */}
+            <div className="paper w-full print:rounded-none print:shadow-none">
+              <Letter blocks={blocks} lang="en-IN" refNo={saved.ref} />
+              {saved.translation && <Letter blocks={saved.translation} lang={L.tag} dir={L.rtl ? 'rtl' : undefined} refNo={saved.ref} />}
+              <RightsCard />
+            </div>
+          </div>
+        </div>
       </motion.div>
     </div>
   );

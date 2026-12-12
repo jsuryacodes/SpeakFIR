@@ -33,7 +33,7 @@ export const RIGHTS = [
 
 export function RightsCard() {
   return (
-    <section aria-labelledby="rights" className="paper print-doc mx-auto w-full max-w-[46rem] px-6 py-7 sm:px-10">
+    <section aria-labelledby="rights" className="print-doc border-t border-ink/10 px-6 py-8 sm:px-12 sm:py-10 print:border-0">
       <h2 id="rights" className="display flex items-center gap-2 text-2xl">
         <Icon name="shield" className="text-link" />
         Your rights
@@ -75,17 +75,17 @@ export function nextSteps(c: Complaint) {
 
 export function NextSteps({ steps, done, onToggle }: { steps: string[]; done: string[]; onToggle: (id: string) => void }) {
   return (
-    <section aria-labelledby="next" className="paper mx-auto w-full max-w-[46rem] px-6 py-7 sm:px-10 print:hidden">
-      <h2 id="next" className="display text-2xl">
+    <section aria-labelledby="next" className="paper px-5 py-6 print:hidden">
+      <h2 id="next" className="display text-xl">
         Next steps
       </h2>
       <p className="mt-1 text-base text-ink-2">Tick each one off as you go. This list stays on this device.</p>
-      <ul className="mt-4 flex flex-col gap-1">
+      <ul className="mt-3 flex flex-col">
         {steps.map((s, i) => {
           const id = String(i);
           return (
             <li key={id}>
-              <label className="-mx-2 flex cursor-pointer gap-3 rounded-lg p-2 hover:bg-desk/60">
+              <label className="-mx-2 flex min-h-12 cursor-pointer gap-3 rounded-lg px-2 py-2.5 text-base hover:bg-desk/60">
                 <input
                   type="checkbox"
                   checked={done.includes(id)}
@@ -109,21 +109,23 @@ export function Helplines({ cyber }: { cyber: boolean }) {
     { n: '1930', what: 'Cyber fraud helpline' },
   ];
   return (
-    <section aria-labelledby="help" className="paper mx-auto w-full max-w-[46rem] px-6 py-7 sm:px-10 print:hidden">
-      <h2 id="help" className="display text-2xl">
+    <section aria-labelledby="help" className="print:hidden">
+      <h2 id="help" className="display text-xl">
         Helplines
       </h2>
-      <ul className="mt-4 grid gap-2 sm:grid-cols-3">
+      {/* One tap calls. The number leads, set large; 112 keeps its emergency red. */}
+      <ul className="mt-2 flex flex-col">
         {lines.map((l) => (
-          <li key={l.n}>
+          <li key={l.n} className="border-t border-ink/10 first:border-t-0">
             <a
               href={`tel:${l.n}`}
-              className={`flex min-h-16 flex-col justify-center rounded-[var(--radius-field)] px-4 py-2 ring-1 hover:bg-desk ${l.n === '112' ? 'ring-sindoor/50' : 'ring-desk'} ${l.n === '1930' && cyber ? 'bg-highlight/50' : ''}`}
+              className={`-mx-2 flex min-h-14 items-center gap-4 rounded-lg px-2 py-2 hover:bg-paper/70 ${l.n === '1930' && cyber ? 'bg-highlight/50' : ''}`}
             >
-              <span className={`tabular display text-xl ${l.n === '112' ? 'text-sindoor' : 'text-link'}`} style={{ fontStretch: '100%' }}>
+              <span className={`tabular display w-16 shrink-0 text-2xl ${l.n === '112' ? 'text-sindoor' : 'text-link'}`} style={{ fontStretch: '100%' }}>
                 {l.n}
               </span>
-              <span className="text-sm text-ink-2">{l.what}</span>
+              <span className="text-base text-ink-2">{l.what}</span>
+              <Icon name="phone" size={20} className={`ml-auto shrink-0 ${l.n === '112' ? 'text-sindoor' : 'text-link'}`} />
             </a>
           </li>
         ))}
@@ -144,8 +146,8 @@ export function Helplines({ cyber }: { cyber: boolean }) {
 export function StatePortal({ state, onState }: { state?: string; onState: (s: string) => void }) {
   const url = PORTALS.find(([s]) => s === state)?.[1];
   return (
-    <section aria-labelledby="portal" className="paper mx-auto w-full max-w-[46rem] px-6 py-7 sm:px-10 print:hidden">
-      <h2 id="portal" className="display text-2xl">
+    <section aria-labelledby="portal" className="print:hidden">
+      <h2 id="portal" className="display text-xl">
         Your state’s police website
       </h2>
       <p className="mt-1 text-base text-ink-2">
@@ -157,7 +159,7 @@ export function StatePortal({ state, onState }: { state?: string; onState: (s: s
           name="state"
           value={state ?? ''}
           onChange={(e) => onState(e.target.value)}
-          className="min-h-12 rounded-[var(--radius-field)] bg-desk px-3 text-lg text-ink"
+          className="min-h-12 rounded-[var(--radius-field)] bg-paper px-3 text-lg text-ink ring-1 ring-ink/15"
         >
           <option value="">Choose…</option>
           {PORTALS.map(([s]) => (

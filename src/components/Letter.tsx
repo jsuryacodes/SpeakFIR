@@ -4,7 +4,7 @@ import { KolamSeal } from './ClosingKolam.tsx';
 /** The complaint as a formal letter on a sheet of paper. This is what prints on A4. */
 export function Letter({ blocks, lang, dir, refNo }: { blocks: Block[]; lang: string; dir?: 'rtl'; refNo: string }) {
   return (
-    <article lang={lang} dir={dir} className="paper print-doc mx-auto w-full max-w-[46rem] px-6 py-8 sm:px-12 sm:py-12">
+    <article lang={lang} dir={dir} className="print-doc px-6 py-8 sm:px-12 sm:py-12 [&+&]:border-t [&+&]:border-ink/10 print:border-0">
       <h2 className="sr-only">{lang.startsWith('en') ? 'Complaint letter' : 'Complaint letter, translated'}</h2>
       <div className="mb-6 flex items-center justify-end gap-3">
         <p className="tabular text-sm text-ink-2" translate="no">
