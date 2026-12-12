@@ -1,4 +1,4 @@
-import { motion, useAnimate, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { ClosingKolam } from '../components/ClosingKolam.tsx';
 import { Icon } from '../components/Icons.tsx';
@@ -36,7 +36,8 @@ export function Confirm({
   const [still, setStill] = useState(!ceremony || !!reduce);
   const [ready, setReady] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  const [paper, animatePaper] = useAnimate();
+  // The paper takes the stamp with a single 2px settle.
+  const [stamped, setStamped] = useState(false);
   const desk = innerWidth >= 1024;
   const figure = desk ? 232 : 240;
 
@@ -215,9 +216,10 @@ export function Confirm({
             {/* One sheet: the letter, its translation and your rights, each starting a new page when printed.
                 It shares its view-transition name with the review sheet, so on desktop the same paper turns into the letter. */}
             <motion.div
-              ref={paper}
               className="paper paper-on-indigo w-full [view-transition-name:complaint-paper] print:rounded-none print:shadow-none"
-              {...(still || desk ? { initial: false } : { initial: { opacity: 0, y: 32 }, animate: { opacity: 1, y: 0 }, transition: { delay: T.ground + 0.2, duration: 0.7, ease: EXPO } })}
+              initial={still || desk ? false : { opacity: 0, y: 32 }}
+              animate={{ opacity: 1, y: stamped ? [0, 2, 0] : 0 }}
+              transition={stamped ? { duration: 0.26, ease: 'easeOut' } : { delay: T.ground + 0.2, duration: 0.7, ease: EXPO }}
             >
               <Letter
                 blocks={blocks}
@@ -228,8 +230,7 @@ export function Confirm({
                     ? undefined
                     : {
                         delay: desk ? T.seal : 0.3,
-                        // The paper takes the stamp: a single 2px settle.
-                        onPressed: () => void animatePaper(paper.current, { y: [0, 2, 0] }, { duration: 0.26, ease: 'easeOut' }),
+                        onPressed: () => setStamped(true),
                       }
                 }
               />
