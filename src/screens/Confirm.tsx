@@ -3,7 +3,7 @@ import { ClosingKolam } from '../components/ClosingKolam.tsx';
 import { Icon } from '../components/Icons.tsx';
 import { Letter } from '../components/Letter.tsx';
 import { Helplines, NextSteps, RightsCard, StatePortal, nextSteps } from '../components/Rights.tsx';
-import { langById } from '../i18n.ts';
+import { langById, ui } from '../i18n.ts';
 import { letterBlocks, timestamp, type Saved } from '../letter.ts';
 
 export function Confirm({
@@ -18,6 +18,7 @@ export function Confirm({
   onNew: () => void;
 }) {
   const L = langById(saved.lang);
+  const u = ui(saved.lang);
   const blocks = letterBlocks(saved.complaint, saved);
   const wantsTranslation = useAI && saved.lang !== 'en' && !saved.translation;
   const [translating, setTranslating] = useState(wantsTranslation);
@@ -77,7 +78,7 @@ export function Confirm({
               className="inline-flex min-h-14 items-center gap-2 rounded-full bg-chalk px-6 text-lg font-semibold text-neel hover:bg-white"
             >
               <Icon name="download" />
-              Download PDF
+              <span lang={L.tag}>{u.downloadPdf}</span>
             </button>
             <button
               type="button"
@@ -85,7 +86,7 @@ export function Confirm({
               className="inline-flex min-h-14 items-center gap-2 rounded-full px-5 text-lg text-chalk ring-1 ring-muted/50 hover:bg-neel-raised"
             >
               <Icon name="plus" />
-              Start a new complaint
+              <span lang={L.tag}>{u.newComplaint}</span>
             </button>
           </div>
           <p className="text-sm text-muted">In the print window, choose “Save as PDF” to keep a copy, or print it on paper.</p>

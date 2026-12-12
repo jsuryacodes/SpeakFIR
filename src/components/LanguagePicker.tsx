@@ -1,10 +1,20 @@
-import { LANGS, type LangId } from '../i18n.ts';
+import { LANGS, langById, ui, type LangId } from '../i18n.ts';
 
 /** A native radio group. Each language is written in its own script, so people can find theirs without reading English. */
 export function LanguagePicker({ value, onChange }: { value: LangId; onChange: (id: LangId) => void }) {
+  const L = langById(value);
   return (
     <fieldset>
-      <legend className="mb-3 text-base text-muted">Choose your language</legend>
+      <legend className="mb-3 text-base text-muted">
+        <span lang={L.tag} dir={L.rtl ? 'rtl' : undefined}>
+          {ui(value).chooseLang}
+        </span>
+        {/* Also in English, for someone whose browser guessed the wrong language. The line keeps its place in English
+            too, so the chips never move when switching. */}
+        <span aria-hidden={value === 'en'} className={`block text-sm ${value === 'en' ? 'invisible' : ''}`}>
+          Choose your language
+        </span>
+      </legend>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
         {LANGS.map((l) => (
           <label

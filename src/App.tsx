@@ -5,7 +5,7 @@ import type { Analysis, Field } from '../shared/schema.ts';
 import { EmergencyBand } from './components/EmergencyBand.tsx';
 import { Icon } from './components/Icons.tsx';
 import { Screen } from './components/Screen.tsx';
-import { guessLang, langById, words, type LangId } from './i18n.ts';
+import { guessLang, langById, ui, words, type LangId } from './i18n.ts';
 import { canListen, useListener } from './speech.ts';
 import { Questions, questionText } from './screens/Questions.tsx';
 import { Review } from './screens/Review.tsx';
@@ -52,6 +52,7 @@ export default function App() {
   const opened = list.find((s) => s.ref === openRef);
   const L = langById(lang);
   const w = words(lang);
+  const u = ui(lang);
   const listener = useListener(L.listen);
   // AI mode: the server's reading of the story. `final` once it has merged every answer.
   const [remote, setRemote] = useState<{ analysis: Analysis; final: boolean } | null>(null);
@@ -227,7 +228,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => history.back()}
-            aria-label="Back"
+            aria-label={u.back}
             className="-ml-2 grid size-12 place-items-center rounded-full hover:bg-neel-raised"
           >
             <Icon name="back" />
@@ -236,14 +237,14 @@ export default function App() {
         <span translate="no" className="display mr-auto text-2xl tracking-tight">
           SpeakFIR
         </span>
-        <span className="rounded-full bg-neel-raised px-3 py-1 text-sm whitespace-nowrap text-chalk">
-          {useAI ? 'AI mode' : 'Basic mode'}
+        <span lang={L.tag} className="rounded-full bg-neel-raised px-3 py-1 text-sm whitespace-nowrap text-chalk">
+          {useAI ? u.aiMode : u.basicMode}
         </span>
         {screen !== 'complaints' && (
           <button
             type="button"
             onClick={() => go('complaints')}
-            aria-label={`My complaints (${list.length})`}
+            aria-label={`${u.myComplaints} (${list.length})`}
             className="-mr-2 inline-flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-full px-3 hover:bg-neel-raised"
           >
             <Icon name="list" />

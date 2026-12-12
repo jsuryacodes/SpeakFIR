@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { GrowField } from '../components/GrowField.tsx';
 import { MicButton } from '../components/MicButton.tsx';
 import { VoiceStatus } from '../components/VoiceStatus.tsx';
-import { langById, words, type LangId } from '../i18n.ts';
+import { langById, ui, words, type LangId } from '../i18n.ts';
 import { canListen, type Listener } from '../speech.ts';
 
 export const appendText = (base: string, add: string) => (base.trim() ? `${base.replace(/\s+$/, '')} ${add}` : add);
@@ -25,6 +25,8 @@ export function Story({
 }) {
   const L = langById(lang);
   const w = words(lang);
+  const u = ui(lang);
+  const t = { lang: L.tag, dir: L.rtl ? ('rtl' as const) : undefined };
   const field = useRef<HTMLTextAreaElement>(null);
   const [nudge, setNudge] = useState(false);
 
@@ -66,11 +68,11 @@ export function Story({
       )}
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="story" className="display text-lg">
-          Your story
+        <label htmlFor="story" {...t} className="display text-lg">
+          {u.yourStory}
         </label>
-        <p id="story-hint" className="text-base text-muted">
-          {canListen ? 'Or dictate with Wispr Flow, or type.' : 'Type here, or dictate with Wispr Flow. Voice typing isn’t available in this browser.'}
+        <p id="story-hint" {...t} className="text-base text-muted">
+          {canListen ? u.storyHint : u.storyHintNoMic}
         </p>
         <GrowField
           ref={field}
@@ -85,7 +87,7 @@ export function Story({
             onStory(e.target.value);
             if (nudge && wordCount(e.target.value) >= 8) setNudge(false);
           }}
-          placeholder="Start anywhere. For example: yesterday around 9 pm, near the bus stop…"
+          placeholder={u.storyPh}
           className="min-h-[9lh] w-full rounded-[var(--radius-field)] bg-neel-raised px-4 py-3 text-lg text-chalk placeholder:text-muted/80 focus-visible:outline-3 focus-visible:outline-haldi"
         />
         {listener.interim && (
@@ -104,12 +106,13 @@ export function Story({
             <button
               type="button"
               onClick={() => field.current?.focus()}
+              {...t}
               className="min-h-12 rounded-full bg-chalk px-5 font-semibold text-neel hover:bg-white"
             >
-              Add more
+              {u.addMore}
             </button>
-            <button type="button" onClick={onContinue} className="min-h-12 rounded-full px-4 underline underline-offset-4 hover:text-white">
-              Continue anyway
+            <button type="button" onClick={onContinue} {...t} className="min-h-12 rounded-full px-4 underline underline-offset-4 hover:text-white">
+              {u.continueAnyway}
             </button>
           </div>
         </div>
@@ -120,9 +123,10 @@ export function Story({
           type="button"
           onClick={submit}
           disabled={!story.trim() || busy}
+          {...t}
           className="min-h-14 w-full rounded-full bg-chalk px-6 text-lg font-semibold text-neel transition-colors hover:bg-white disabled:cursor-not-allowed disabled:bg-neel-raised disabled:text-muted"
         >
-          {busy ? 'Reading your story…' : 'Continue'}
+          {busy ? u.reading : u.continue}
         </button>
       </div>
     </div>

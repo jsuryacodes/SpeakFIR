@@ -2,7 +2,7 @@ import { LanguagePicker } from '../components/LanguagePicker.tsx';
 import { MicButton } from '../components/MicButton.tsx';
 import { Icon } from '../components/Icons.tsx';
 import { useLayoutEffect, useRef } from 'react';
-import { langById, words, type LangId } from '../i18n.ts';
+import { fill, langById, ui, words, type LangId } from '../i18n.ts';
 
 export interface StartProps {
   lang: LangId;
@@ -24,6 +24,10 @@ const heroSize = () => (innerWidth >= 1024 ? 340 : Math.min(300, Math.round(inne
 export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn, onAi, onDevice, resume, discard }: StartProps) {
   const L = langById(lang);
   const w = words(lang);
+  const u = ui(lang);
+  // Text in the person's language carries its own lang and dir.
+  const t = { lang: L.tag, dir: L.rtl ? ('rtl' as const) : undefined };
+  const p = provider === 'anthropic' ? 'Anthropic' : 'OpenAI';
   // Changing language changes the hero's height. Keep the picker where it was on screen, so the chip just tapped
   // stays under the finger.
   const picker = useRef<HTMLDivElement>(null);
@@ -51,12 +55,14 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
         </div>
         {resume && (
           <div className="mt-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-field)] bg-neel-raised p-4">
-            <p className="mr-auto">You have an unfinished complaint on this device.</p>
-            <button type="button" onClick={resume} className="min-h-12 rounded-full bg-chalk px-5 font-semibold text-neel hover:bg-white">
-              Continue it
+            <p {...t} className="mr-auto">
+              {u.unfinished}
+            </p>
+            <button type="button" onClick={resume} {...t} className="min-h-12 rounded-full bg-chalk px-5 font-semibold text-neel hover:bg-white">
+              {u.continueIt}
             </button>
-            <button type="button" onClick={discard} className="min-h-12 rounded-full px-4 text-muted underline underline-offset-4 hover:text-chalk">
-              Start fresh
+            <button type="button" onClick={discard} {...t} className="min-h-12 rounded-full px-4 text-muted underline underline-offset-4 hover:text-chalk">
+              {u.startFresh}
             </button>
           </div>
         )}
@@ -66,8 +72,8 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
         {canListen ? (
           <MicButton size={heroSize()} listening={false} onPress={onSpeak} label={w.tapToSpeak} langTag={L.tag} drawIn />
         ) : (
-          <p className="max-w-sm rounded-[var(--radius-field)] bg-neel-raised p-4 text-muted">
-            Voice typing isn’t available in this browser. You can type your story, or dictate it with an app like Wispr Flow. For voice, open SpeakFIR in Chrome, Edge or Safari.
+          <p {...t} className="max-w-sm rounded-[var(--radius-field)] bg-neel-raised p-4 text-muted">
+            {u.noVoice}
           </p>
         )}
         <button
@@ -76,7 +82,7 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
           className="inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-chalk ring-1 ring-muted/50 hover:bg-neel-raised"
         >
           <Icon name="keyboard" size={20} />
-          {canListen ? 'Type instead' : 'Type your story'}
+          <span {...t}>{canListen ? u.typeInstead : u.typeStory}</span>
         </button>
       </div>
 
@@ -87,11 +93,8 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
       <div className="flex flex-col gap-4 text-base text-muted lg:[grid-area:notes]">
         <p className="flex gap-3">
           <Icon name="lock" size={20} className="mt-0.5 shrink-0 text-chalk" />
-          <span>
-            {provider && aiOn
-              ? `AI mode is on: your story is sent to ${provider === 'anthropic' ? 'Anthropic' : 'OpenAI'} to read it. Turn it off to keep your story on this device.`
-              : 'Your story stays on this device unless you turn on AI mode.'}{' '}
-            {onDevice ? 'Voice typing runs on this device too.' : 'Voice typing uses your browser’s speech service.'}
+          <span {...t}>
+            {provider && aiOn ? fill(u.privacyAi, { p }) : u.privacyLocal} {onDevice ? u.voiceDevice : u.voiceBrowser}
           </span>
         </p>
         {provider ? (
@@ -102,20 +105,22 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
               onChange={(e) => onAi(e.target.checked)}
               className="mt-1 size-5 shrink-0 accent-haldi"
             />
-            <span>
-              <span className="font-medium text-chalk">Use AI mode</span>
+            <span {...t}>
+              <span className="font-medium text-chalk">{u.useAi}</span>
               <br />
-              Sends your story to {provider === 'anthropic' ? 'Anthropic' : 'OpenAI'} to ask smarter questions and translate the complaint into your language. SpeakFIR does not keep a copy.
+              {fill(u.useAiHint, { p })}
             </span>
           </label>
         ) : (
           <p className="flex items-start gap-3">
-            <span className="mt-0.5 shrink-0 rounded-full bg-neel-raised px-2.5 py-0.5 text-sm text-chalk">Basic mode</span>
-            <span>Add an AI key for smarter questions and translation.</span>
+            <span {...t} className="mt-0.5 shrink-0 rounded-full bg-neel-raised px-2.5 py-0.5 text-sm text-chalk">
+              {u.basicMode}
+            </span>
+            <span {...t}>{u.basicHint}</span>
           </p>
         )}
-        <p className="text-sm">
-          SpeakFIR prepares your complaint. It does not file it and it is not legal advice. The police register the FIR.
+        <p {...t} className="text-sm">
+          {u.legal}
         </p>
       </div>
     </div>

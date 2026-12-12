@@ -8,7 +8,7 @@ import { KolamProgress } from '../components/KolamProgress.tsx';
 import { MicButton } from '../components/MicButton.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { VoiceStatus } from '../components/VoiceStatus.tsx';
-import { fill, langById, spoken, words, type LangId } from '../i18n.ts';
+import { fill, langById, spoken, ui, words, type LangId } from '../i18n.ts';
 import { canListen, findVoice, speak, stopSpeaking, type Listener } from '../speech.ts';
 import { appendText } from './Story.tsx';
 
@@ -63,6 +63,8 @@ function Asking({
 }) {
   const L = langById(lang);
   const w = words(lang);
+  const u = ui(lang);
+  const t = { lang: L.tag, dir: L.rtl ? ('rtl' as const) : undefined };
   const [answer, setAnswer] = useState('');
   const [sound, setSound] = useState(() => localStorage.getItem('speakfir:sound') !== 'off');
   const [open, setOpen] = useState(false);
@@ -119,8 +121,8 @@ function Asking({
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <KolamProgress total={progress.total} done={progress.flags} current={progress.current} />
-          <p className="text-base text-muted" aria-live="polite">
-            {progress.done} of {progress.total} details collected
+          <p {...t} className="text-base text-muted" aria-live="polite">
+            {fill(u.collected, { n: String(progress.done), t: String(progress.total) })}
           </p>
         </div>
 
@@ -229,7 +231,7 @@ function Asking({
                 submit();
               }
             }}
-            placeholder={canListen ? 'Speak, or type your answer…' : 'Type your answer…'}
+            placeholder={canListen ? u.answerPh : u.answerPhNoMic}
             className="min-h-[3lh] w-full rounded-[var(--radius-field)] bg-neel-raised px-4 py-3 text-lg text-chalk placeholder:text-muted/80 focus-visible:outline-3 focus-visible:outline-haldi"
           />
           <div className="flex flex-wrap items-center gap-3">
@@ -262,9 +264,9 @@ function Asking({
             className="inline-flex min-h-12 items-center gap-2 self-start rounded-full px-1 text-base text-muted hover:text-chalk"
           >
             <Icon name="speaker" size={20} />
-            Read questions aloud
-            <span aria-hidden="true" className={`rounded-full px-2 py-0.5 text-sm ${sound ? 'bg-chalk text-neel' : 'bg-neel-raised text-muted'}`}>
-              {sound ? 'On' : 'Off'}
+            <span {...t}>{u.readAloud}</span>
+            <span aria-hidden="true" {...t} className={`rounded-full px-2 py-0.5 text-sm ${sound ? 'bg-chalk text-neel' : 'bg-neel-raised text-muted'}`}>
+              {sound ? u.on : u.off}
             </span>
           </button>
           {!canSpeak && (
@@ -301,7 +303,7 @@ function Asking({
           onClick={() => setOpen(!open)}
           className="flex min-h-14 w-full items-center justify-between gap-3 bg-paper px-5 pb-[env(safe-area-inset-bottom)] text-left text-base font-medium text-ink shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.4)]"
         >
-          <span>{open ? 'Hide your complaint' : 'See your complaint so far'}</span>
+          <span {...t}>{open ? u.hideSoFar : u.seeSoFar}</span>
           <span className="tabular text-ink-2">
             {progress.done} of {progress.total}
           </span>

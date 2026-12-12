@@ -6,7 +6,7 @@ import type { Complaint, Field } from '../../shared/schema.ts';
 import { GrowField } from '../components/GrowField.tsx';
 import { Icon } from '../components/Icons.tsx';
 import { OFFENCES_LABEL, SECTIONS, Sheet, sectionText, type Section } from '../components/Sheet.tsx';
-import { langById, type LangId } from '../i18n.ts';
+import { langById, ui, type LangId } from '../i18n.ts';
 import { canListen, findVoice, speak, stopSpeaking, type Listener } from '../speech.ts';
 
 const PHONE = /(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}/;
@@ -46,6 +46,7 @@ export function Review({
   onConfirm: () => void;
 }) {
   const L = langById(lang);
+  const u = ui(lang);
   const [reading, setReading] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<Partial<Record<Field, string>>>({});
@@ -249,7 +250,7 @@ export function Review({
             className="inline-flex min-h-12 items-center gap-2 rounded-full bg-paper px-5 font-semibold text-link shadow-[0_1px_2px_rgb(23_27_69/0.12)] ring-1 ring-link/30 hover:bg-white"
           >
             <Icon name={reading ? 'stop' : 'speaker'} size={20} />
-            {reading ? 'Stop reading' : 'Read it to me'}
+            <span lang={L.tag}>{reading ? u.stopReading : u.readToMe}</span>
           </button>
         )}
       </div>
@@ -290,9 +291,11 @@ export function Review({
             listener.stop();
             onConfirm();
           }}
+          lang={L.tag}
+          dir={L.rtl ? 'rtl' : undefined}
           className="min-h-14 w-full rounded-full bg-neel px-6 text-lg font-semibold text-chalk hover:bg-neel-deep"
         >
-          Get my complaint
+          {u.getComplaint}
         </button>
       </div>
     </div>
