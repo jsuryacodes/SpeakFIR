@@ -6,7 +6,7 @@ const EXPO = [0.16, 1, 0.3, 1] as const;
  * The closed figure for one complaint. The reference number seeds it (6, 8, 10 or 12 loops, their size and turn),
  * so every complaint gets its own drawing, and the same one wherever it appears.
  */
-function figure(seed: string, size: number) {
+export function figure(seed: string, size: number) {
   const d = seed.replace(/\D/g, '').slice(-6).padStart(6, '0').split('').map(Number);
   const loops = [6, 8, 10, 12][d[0] % 4];
   const c = size / 2;

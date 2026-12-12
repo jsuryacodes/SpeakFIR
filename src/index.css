@@ -91,20 +91,33 @@
     }
     :is(button, summary, label:has(> input[type='radio'])):not(.no-press, :disabled):active { scale: 0.97; }
 
+    /* The promise rises in line by line: 16px, 80ms apart, exponential ease-out. --line is set after layout. */
+    .rise-line { animation: rise 700ms var(--ease-out-expo) both; animation-delay: calc(var(--line, 0) * 80ms + 60ms); }
+    @keyframes rise { from { opacity: 0; translate: 0 16px; } }
+
     /* The chosen language's turmeric loop draws itself once (400ms). With reduced motion it is simply there. */
     .chip-loop { stroke-dasharray: 1; animation: chip-loop 400ms var(--ease-out-expo) both; }
     @keyframes chip-loop { from { stroke-dashoffset: 1; } }
   }
 
-  /* Rice-flour ground: the kolam's dot grid, fixed to the viewport behind every indigo screen. Paper screens cover it. */
+  /* Rice-flour ground: the kolam's dot grid, fixed to the viewport behind every indigo screen. Paper screens cover it.
+     It overhangs the viewport a little, so the pointer drift below never shows an edge. */
   body::before {
     content: '';
     position: fixed;
-    inset: 0;
+    inset: -12px;
     z-index: -1;
     pointer-events: none;
     background-image: radial-gradient(circle, rgb(243 244 251 / 0.06) 1.2px, transparent 1.7px);
     background-size: 30px 30px;
+  }
+
+  /* Depth on desktop: the far layer (the dot grid) and the middle layer (the large hero kolam) drift a few pixels with
+     the pointer, the nearer layer further. Decorative only: never on touch, never with reduced motion. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    body::before, .backdrop-kolam { transition: translate 900ms var(--ease-out-expo); }
+    body::before { translate: calc(var(--lx, 0) * -5px) calc(var(--ly, 0) * -4px); }
+    .backdrop-kolam { translate: calc(var(--lx, 0) * -14px) calc(var(--ly, 0) * -10px); }
   }
 
   /* Indian scripts need more room for vowel signs above and below the line. */

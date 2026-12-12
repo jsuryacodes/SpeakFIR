@@ -29,7 +29,12 @@ export function LanguagePicker({ value, onChange }: { value: LangId; onChange: (
               onChange={() => onChange(l.id)}
               className="sr-only"
             />
-            <span lang={l.tag} dir={l.rtl ? 'rtl' : undefined} className="display text-xl leading-tight">
+            {/* A type specimen: the chosen script swells into a heavier (and, for Latin, wider) cut of Anek. */}
+            <span
+              lang={l.tag}
+              dir={l.rtl ? 'rtl' : undefined}
+              className={`display text-xl leading-tight transition-[font-weight,font-stretch,scale] duration-500 ease-out-expo motion-reduce:transition-none ${value === l.id ? 'scale-[1.06] font-[700] [font-stretch:125%]' : ''}`}
+            >
               {l.native}
             </span>
             {/* The chosen language gets a turmeric loop tied under its script, the same mark as a collected detail. */}

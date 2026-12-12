@@ -1,8 +1,10 @@
 import { LanguagePicker } from '../components/LanguagePicker.tsx';
 import { MicButton } from '../components/MicButton.tsx';
 import { Icon } from '../components/Icons.tsx';
-import { useLayoutEffect, useRef } from 'react';
-import { fill, langById, ui, words, type LangId } from '../i18n.ts';
+import { AnimatePresence, motion } from 'motion/react';
+import { useLayoutEffect, useRef, type HTMLAttributes } from 'react';
+import { figure } from '../components/ClosingKolam.tsx';
+import { LANGS, fill, langById, ui, words, type LangId } from '../i18n.ts';
 
 export interface StartProps {
   lang: LangId;
@@ -21,6 +23,82 @@ export interface StartProps {
 const ENGLISH_PROMISE = 'Speak your complaint. We’ll write it properly.';
 // On desktop the kolam is the stage's anchor; on phones it stays the size it always was.
 const heroSize = () => (innerWidth >= 1024 ? 420 : Math.min(300, Math.round(innerWidth * 0.72)));
+
+/**
+ * The middle layer of the hero: one very large, faint kolam behind the microphone, cropped by the viewport edge.
+ * Each language seeds its own figure, so switching language redraws it in one stroke. With reduced motion it is
+ * simply there.
+ */
+function BackdropKolam({ lang, size }: { lang: LangId; size: number }) {
+  const i = Math.max(0, LANGS.findIndex((l) => l.id === lang));
+  const { path, dots } = figure(`${(i + 1) % 10}${(i * 3 + 4) % 10}${(i * 7) % 10}000`, size);
+  return (
+    <div aria-hidden="true" className="backdrop-kolam pointer-events-none absolute top-1/2 left-1/2 -z-[1]" style={{ width: size, height: size, margin: -size / 2 }}>
+      <AnimatePresence initial={false}>
+        <motion.svg
+          key={lang}
+          viewBox={`0 0 ${size} ${size}`}
+          width={size}
+          height={size}
+          className="absolute inset-0"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.4 } }}
+        >
+          <motion.path
+            d={path}
+            fill="none"
+            stroke="var(--color-chalk)"
+            strokeOpacity={0.055}
+            strokeWidth={size > 700 ? 3 : 2.25}
+            strokeLinejoin="round"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 1.6, ease: [0.45, 0, 0.25, 1] }}
+          />
+          {dots.map(([x, y], k) => (
+            <circle key={k} cx={x} cy={y} r={size / 160} fill="var(--color-chalk)" fillOpacity={0.07} />
+          ))}
+        </motion.svg>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/**
+ * The promise rises in line by line (16 px, 80 ms apart, exponential ease-out). Words are measured after layout and
+ * grouped by the line they landed on, so the stagger follows the real line breaks in every script.
+ */
+function RisingLines({ text, ...rest }: { text: string } & HTMLAttributes<HTMLHeadingElement>) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const spans = ref.current?.querySelectorAll<HTMLElement>('[data-w]');
+    if (!spans?.length) return;
+    let line = -1;
+    let top = -Infinity;
+    for (const el of spans) {
+      if (el.offsetTop > top + 4) {
+        line++;
+        top = el.offsetTop;
+      }
+      el.style.setProperty('--line', String(line));
+    }
+  }, [text]);
+  const parts = text.split(/(\s+)/);
+  return (
+    <h1 ref={ref} {...rest}>
+      {parts.map((p, k) =>
+        /^\s+$/.test(p) ? (
+          p
+        ) : (
+          <span key={k} data-w className="rise-line inline-block">
+            {p}
+          </span>
+        ),
+      )}
+    </h1>
+  );
+}
 
 export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn, onAi, onDevice, resume, discard }: StartProps) {
   const L = langById(lang);
@@ -48,11 +126,14 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
       <div className="lg:[grid-area:title]">
         {/* A steady minimum height per breakpoint absorbs most of the difference between scripts; the scroll anchor
             below absorbs the rest, so the picker never moves under the finger. */}
-        <div className="min-h-[8.5rem] lg:min-h-[20rem]">
-          <h1 tabIndex={-1} lang={L.tag} dir={L.rtl ? 'rtl' : undefined} className="display hero focus:outline-none">
-            {w.promise}
-          </h1>
-          {lang !== 'en' && <p className="mt-3 text-lg text-muted">{ENGLISH_PROMISE}</p>}
+        <div className="grid min-h-[8.5rem] lg:min-h-[20rem]">
+          {/* Changing language cross-fades the promise: the old one fades as the new one rises in, line by line. */}
+          <AnimatePresence initial={false}>
+            <motion.div key={lang} className="[grid-area:1/1]" exit={{ opacity: 0, transition: { duration: 0.18 } }}>
+              <RisingLines text={w.promise} tabIndex={-1} lang={L.tag} dir={L.rtl ? 'rtl' : undefined} className="display hero focus:outline-none" />
+              {lang !== 'en' && <p className="rise-line mt-3 text-lg text-muted [--line:4]">{ENGLISH_PROMISE}</p>}
+            </motion.div>
+          </AnimatePresence>
         </div>
         {resume && (
           <div className="glass mt-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-field)] p-4">
@@ -69,7 +150,8 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
         )}
       </div>
 
-      <div className="flex flex-col items-center gap-4 lg:[grid-area:mic] lg:self-center lg:justify-self-center">
+      <div className="relative flex flex-col items-center gap-4 lg:[grid-area:mic] lg:self-center lg:justify-self-center">
+        <BackdropKolam lang={lang} size={innerWidth >= 1024 ? 1040 : Math.round(innerWidth * 1.7)} />
         {canListen ? (
           <MicButton size={heroSize()} listening={false} onPress={onSpeak} label={w.tapToSpeak} langTag={L.tag} drawIn />
         ) : (
