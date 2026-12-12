@@ -76,6 +76,21 @@ function Asking({
     listener.clearError();
     return () => listener.stop();
   }, [listener.stop, listener.clearError]);
+  // A new question takes focus, so screen readers announce it, and is scrolled into view only if it is off-screen.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const firstQuestion = useRef(true);
+  useEffect(() => {
+    if (firstQuestion.current) {
+      firstQuestion.current = false;
+      return;
+    }
+    const el = heading.current;
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    const top = el.getBoundingClientRect().top;
+    if (top < 64 || top > innerHeight - 120)
+      scrollTo({ top: scrollY + top - 80, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [text]);
   useEffect(() => {
     setAnswer('');
     if (sound) speak(questionText(lang, question, true), voice);
@@ -111,30 +126,52 @@ function Asking({
 
         {notice && <p className="rounded-[var(--radius-field)] bg-neel-raised p-4 text-base">{notice}</p>}
 
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={text}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="flex items-start gap-3"
-          >
-            <h1 tabIndex={-1} lang={L.tag} dir={L.rtl ? 'rtl' : undefined} className="display question flex-1 focus:outline-none">
-              {text}
-            </h1>
-            {canSpeak && (
-              <button
-                type="button"
-                onClick={() => speak(questionText(lang, question, true), voice)}
-                aria-label="Hear the question again"
-                className="mt-1 grid size-12 shrink-0 place-items-center rounded-full bg-neel-raised hover:bg-[#30388f]"
+        {/* Every built-in question for this language sits invisibly in the same grid cell, so the block is as tall as the
+            tallest one (up to 4 lines on phones, 5 on desktop) and the answer box and buttons stay put between questions. */}
+        <div className="flex items-start gap-3">
+          <div className="grid flex-1">
+            <div
+              aria-hidden="true"
+              lang={L.tag}
+              dir={L.rtl ? 'rtl' : undefined}
+              className="display question invisible grid max-h-[4lh] overflow-hidden [grid-area:1/1] lg:max-h-[5lh]"
+            >
+              {[...new Set([...Object.values(w.q), text])].map((t) => (
+                <p key={t} className="[grid-area:1/1]">
+                  {t}
+                </p>
+              ))}
+            </div>
+            <AnimatePresence initial={false}>
+              <motion.h1
+                key={text}
+                ref={(el) => {
+                  if (el) heading.current = el;
+                }}
+                tabIndex={-1}
+                lang={L.tag}
+                dir={L.rtl ? 'rtl' : undefined}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, transition: { duration: 0.14 } }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                className="display question self-start focus:outline-none [grid-area:1/1]"
               >
-                <Icon name="speaker" />
-              </button>
-            )}
-          </motion.div>
-        </AnimatePresence>
+                {text}
+              </motion.h1>
+            </AnimatePresence>
+          </div>
+          {canSpeak && (
+            <button
+              type="button"
+              onClick={() => speak(questionText(lang, question, true), voice)}
+              aria-label="Hear the question again"
+              className="mt-1 grid size-12 shrink-0 place-items-center rounded-full bg-neel-raised hover:bg-[#30388f]"
+            >
+              <Icon name="speaker" />
+            </button>
+          )}
+        </div>
 
         {question.options && (
           <div className="flex flex-wrap gap-3">
