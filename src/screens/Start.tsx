@@ -1,6 +1,7 @@
 import { LanguagePicker } from '../components/LanguagePicker.tsx';
 import { MicButton } from '../components/MicButton.tsx';
 import { Icon } from '../components/Icons.tsx';
+import { useLayoutEffect, useRef } from 'react';
 import { langById, words, type LangId } from '../i18n.ts';
 
 export interface StartProps {
@@ -17,23 +18,37 @@ export interface StartProps {
   discard?: () => void;
 }
 
+const ENGLISH_PROMISE = 'Speak your complaint. We’ll write it properly.';
 const heroSize = () => (innerWidth >= 1024 ? 340 : Math.min(300, Math.round(innerWidth * 0.72)));
 
 export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn, onAi, onDevice, resume, discard }: StartProps) {
   const L = langById(lang);
   const w = words(lang);
+  // Changing language changes the hero's height. Keep the picker where it was on screen, so the chip just tapped
+  // stays under the finger.
+  const picker = useRef<HTMLDivElement>(null);
+  const anchor = useRef<number | null>(null);
+  const pick = (id: LangId) => {
+    anchor.current = picker.current?.getBoundingClientRect().top ?? null;
+    onLang(id);
+  };
+  useLayoutEffect(() => {
+    if (anchor.current == null || !picker.current) return;
+    const moved = picker.current.getBoundingClientRect().top - anchor.current;
+    anchor.current = null;
+    if (moved) scrollBy({ top: moved, behavior: 'instant' });
+  }, [lang]);
   return (
-    <div className="mx-auto grid max-w-5xl gap-x-16 gap-y-10 px-5 pt-8 pb-16 lg:grid-cols-[1.15fr_1fr] lg:pt-14 lg:[grid-template-areas:'title_mic''picker_mic''notes_mic']">
+    <div className="mx-auto grid max-w-5xl gap-x-16 gap-y-10 px-5 pt-8 pb-16 [overflow-anchor:none] lg:grid-cols-[1.15fr_1fr] lg:pt-14 lg:[grid-template-areas:'title_mic''picker_mic''notes_mic']">
       <div className="lg:[grid-area:title]">
-        <h1
-          tabIndex={-1}
-          lang={L.tag}
-          dir={L.rtl ? 'rtl' : undefined}
-          className="display hero focus:outline-none"
-        >
-          {w.promise}
-        </h1>
-        {lang !== 'en' && <p className="mt-3 text-lg text-muted">Speak your complaint. We’ll write it properly.</p>}
+        {/* A steady minimum height per breakpoint absorbs most of the difference between scripts; the scroll anchor
+            below absorbs the rest, so the picker never moves under the finger. */}
+        <div className="min-h-[8.5rem] lg:min-h-[22rem]">
+          <h1 tabIndex={-1} lang={L.tag} dir={L.rtl ? 'rtl' : undefined} className="display hero focus:outline-none">
+            {w.promise}
+          </h1>
+          {lang !== 'en' && <p className="mt-3 text-lg text-muted">{ENGLISH_PROMISE}</p>}
+        </div>
         {resume && (
           <div className="mt-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-field)] bg-neel-raised p-4">
             <p className="mr-auto">You have an unfinished complaint on this device.</p>
@@ -65,8 +80,8 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
         </button>
       </div>
 
-      <div className="lg:[grid-area:picker]">
-        <LanguagePicker value={lang} onChange={onLang} />
+      <div ref={picker} className="lg:[grid-area:picker]">
+        <LanguagePicker value={lang} onChange={pick} />
       </div>
 
       <div className="flex flex-col gap-4 text-base text-muted lg:[grid-area:notes]">

@@ -17,10 +17,14 @@ export function EmergencyBand({
     <div className="sticky top-0 z-40 bg-sindoor text-white print:hidden">
       <a
         href="tel:112"
-        className="mx-auto flex min-h-12 max-w-5xl items-center gap-3 px-4 py-2 text-base font-medium underline-offset-4 hover:underline focus-visible:outline-white"
+        className="mx-auto flex min-h-12 max-w-5xl items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4 text-base font-medium underline-offset-4 hover:underline focus-visible:outline-white"
       >
         <Icon name="phone" size={20} />
-        <span lang={langTag}>{text}</span>
+        {/* A fixed line height and a slightly smaller size on phones keep the band one line in every script,
+            so switching language never moves the page under it. */}
+        <span lang={langTag} className="text-[0.9375rem] font-normal leading-6 sm:text-base sm:font-medium">
+          {text}
+        </span>
       </a>
       <AnimatePresence initial={false}>
         {urgent && (

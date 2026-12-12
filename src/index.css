@@ -101,6 +101,8 @@
   .hero { font-size: clamp(2.4rem, 10vw, 4.25rem); line-height: 1.04; }
   .hero:not(:lang(en)) { line-height: 1.24; }
   .hero:lang(ur) { line-height: 1.9; font-size: clamp(2rem, 8.5vw, 3.6rem); }
+  /* Tamil and Malayalam words run long: a step smaller keeps the promise to the same few lines as the other scripts. */
+  .hero:is(:lang(ta), :lang(ml)) { font-size: clamp(2rem, 8.5vw, 3.25rem); }
   .question { font-size: clamp(1.65rem, 6.2vw, 2.6rem); line-height: 1.18; }
   .question:not(:lang(en)) { line-height: 1.38; }
   .question:lang(ur) { line-height: 2; }
