@@ -241,6 +241,15 @@
   }
 }
 
+/* The seal: the review sheet becomes the letter (a same-document view transition, desktop only). The paper moves on
+   an exponential ease; the rest of the page cross-fades underneath it. */
+::view-transition-group(complaint-paper) { animation-duration: 720ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+::view-transition-old(complaint-paper), ::view-transition-new(complaint-paper) { height: 100%; object-fit: cover; object-position: top; }
+/* The sheet gives way quickly, so the two papers never read as double text. */
+::view-transition-old(complaint-paper) { animation-duration: 240ms; }
+::view-transition-new(complaint-paper) { animation-duration: 420ms; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 380ms; }
+
 @utility tabular { font-variant-numeric: tabular-nums; }
 
 /* A4 print: only the complaint letters (and their translation) go on paper. */
@@ -252,5 +261,8 @@
   .paper-screen { background: #fff !important; }
   .print-doc { box-shadow: none !important; border-radius: 0; max-width: none; padding: 0 !important; color: #000; }
   .print-doc + .print-doc { break-before: page; }
+  /* The seal prints even if it was never pressed on screen. */
+  .seal { opacity: 1 !important; transform: none !important; }
+  .seal path { stroke-width: 2.4 !important; stroke-opacity: 1 !important; }
   .print-doc h3 { font-size: 10.5pt; margin-top: 2mm; }
 }

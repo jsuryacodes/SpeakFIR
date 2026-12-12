@@ -59,6 +59,8 @@ export function Review({
   const [spokeTo, setSpokeTo] = useState<string | null>(null);
   // One live region for the whole screen, always mounted, so screen readers hear each change.
   const [announce, setAnnounce] = useState('');
+  // "Get my complaint": the sheet lifts off the desk (220 ms) while everything around it fades, then it is sealed.
+  const [lifting, setLifting] = useState(false);
   const w = words(lang);
   const voiceError = listener.error ? (listener.error === 'no-speech' ? w.cantHear : 'Voice typing stopped. Please try again, or tap the pencil to type.') : '';
   useEffect(() => {
@@ -293,7 +295,9 @@ export function Review({
   };
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 pt-8 pb-12 text-ink sm:px-6">
+    <div
+      className={`mx-auto flex max-w-3xl flex-col gap-6 px-4 pt-8 pb-12 text-ink sm:px-6 [&>*]:transition-opacity [&>*]:duration-200 ${lifting ? '[&>*:not(.lift-keep)]:opacity-0' : ''}`}
+    >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-xl">
           <h1 tabIndex={-1} className="display text-[clamp(1.9rem,6vw,2.6rem)] leading-tight focus:outline-none">
@@ -330,6 +334,9 @@ export function Review({
         {announce}
       </p>
 
+      <div
+        className={`lift-keep rounded-[var(--radius-sheet)] [view-transition-name:complaint-paper] transition-[translate,box-shadow] duration-200 ease-out ${lifting ? '-translate-y-[3px] shadow-[0_30px_60px_-18px_rgb(23_27_69/0.45)]' : ''}`}
+      >
       <Sheet
         complaint={complaint}
         lang={L.tag}
@@ -340,6 +347,7 @@ export function Review({
         heading="Your complaint"
         letterhead={`Prepared on ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}`}
       />
+      </div>
 
       {/* Their words stay theirs: kept beside the formal version, quiet but one tap away. */}
       <details className="group border-t border-ink/15 px-1">
@@ -371,9 +379,12 @@ export function Review({
           <button
             type="button"
             onClick={() => {
+              if (lifting) return;
               stopSpeaking();
               listener.stop();
-              onConfirm();
+              if (matchMedia('(prefers-reduced-motion: reduce)').matches) return onConfirm();
+              setLifting(true);
+              setTimeout(onConfirm, 220);
             }}
             lang={L.tag}
             dir={L.rtl ? 'rtl' : undefined}

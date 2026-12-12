@@ -91,7 +91,7 @@ Red means emergency only. Turmeric means "your detail is here" or "I'm listening
 - **Questions on desktop** (≥ 1024 px): the indigo question column is on the left, and the paper sheet builds up on the right as you answer.
 - **Questions on phones:** the sheet is a drawer that peeks from the bottom and opens on tap.
 - **Review** shows the sheet centred on the desk, max 46 rem, close to A4 proportions. On wide sheets the section labels hang in an 11 rem column on the left (a container query on the sheet, so the narrow preview and zoomed pages keep labels above).
-- **Confirm on desktop:** the sheet (letter, translation and rights as one piece of paper) on the left, max 46 rem, and a rail on the right with next steps, helplines and the state police website. The rail sticks under the header when it fits; when it is taller than the screen it sticks by its bottom edge. **On phones:** next steps first, then the sheet, then helplines and the state website.
+- **Confirm on desktop:** a masthead (the closing kolam beside "Your complaint is ready" and its actions) above the sheet (letter, translation and rights as one piece of paper) on the left, max 46 rem, all on the indigo ground, and a glass rail on the right with next steps, helplines and the state police website. The rail sticks under the header when it fits; when it is taller than the screen it sticks by its bottom edge. **On phones:** next steps first, then the sheet, then helplines and the state website.
 - **Start and Story on desktop** (≥ 1024 px) are a stage: the kolam microphone (420 px on Start, 380 px on Story) anchors one column and the words sit in the other. Start's privacy, mode and legal lines sit in a quiet footer row under a hairline.
 - **Alignment:** text is left-aligned. Only the microphone composition is centred.
 
@@ -104,11 +104,18 @@ Motion explains what changed. It never decorates. Everything runs through Motion
 - **A question arrives word by word,** 40 ms apart, as if spoken. With read-aloud on, the words follow the voice's word boundaries; if the voice reports none within 700 ms, they arrive 40 ms apart. With reduced motion they are all there at once.
 - **Progress is one thread** strung through every dot, sagging slightly between them. When every detail is in, it closes with a flourish: a last loop around a turmeric dot.
 - **Collected-detail loop:** the path draws in, 600 ms, ease-out.
-- **The orchestrated moment** is the closing figure on confirmation: 1.6 s, drawn once.
+- **The orchestrated moment** is the seal on confirmation (below): drawn once, never repeated for the same complaint.
 - **Presses:** buttons, chips and pills scale to 0.97 on press (150 ms). There are no hover-only effects and nothing moves on hover, because touch comes first.
 - **The chosen language** gets a turmeric loop drawn under its script (400 ms), the same mark as a collected detail.
 - **While AI mode writes the complaint,** the kolam draws itself loop by loop, rests complete, fades, and starts again.
-- **Confirmation sequence:** the closing figure draws around the reference number (about 1.1 s), then the paper rises beneath it (to 1.6 s). With reduced motion both are simply there.
+- **Confirmation sequence (the seal), about 2.5 s, skippable by any tap or key:**
+  1. "Get my complaint": the review sheet lifts 3 px off the desk, its shadow deepening, while everything around it fades (220 ms).
+  2. On desktop the same paper turns into the formal letter: a same-document view transition between the review sheet and the letter, which share `view-transition-name: complaint-paper`. On phones, where the letter sits below the next steps, the screens swap.
+  3. The indigo ground rises around the paper from the bottom edge (the desk recedes upward by `clip-path`, 750 ms).
+  4. The closing kolam draws around the reference number in one continuous stroke at a pen's steady pace (1.6 s), each dot lighting in turmeric as the line passes it.
+  5. The seal is pressed onto the letter: it lands from 1.15 to 1 as its ink spreads and settles, and the paper takes the stamp with a single 2 px settle. On phones it is pressed when the letter scrolls into view.
+  6. "Your complaint is ready", the date and the Download PDF button fade up, then the rail. Focus moves to the heading and "Your complaint is ready" is announced politely.
+  With reduced motion, or for a complaint opened from "My complaints", everything is simply there.
 - **Reduced motion** keeps every colour and state change but removes all movement: screens only fade.
 - **Springs** are damped with no overshoot, except the microphone ring, which follows the voice directly.
 

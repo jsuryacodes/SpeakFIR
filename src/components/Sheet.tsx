@@ -154,6 +154,12 @@ export function Sheet({
                             animate={{ clipPath: 'inset(0 0% 0 0%)' }}
                             transition={{ duration: 0.75, delay: 0.08, ease: [0.4, 0, 0.2, 1] }}
                           >
+                            {/* The same pill, invisible, so the ink copy wraps around it exactly as the text does. */}
+                            {tools && (
+                              <span inert className="invisible float-right -mt-1 ml-3 rtl:float-left">
+                                {tools(s)}
+                              </span>
+                            )}
                             {text || 'Not given'}
                           </motion.span>
                         )}
