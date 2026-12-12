@@ -75,24 +75,24 @@ export function nextSteps(c: Complaint) {
 
 export function NextSteps({ steps, done, onToggle }: { steps: string[]; done: string[]; onToggle: (id: string) => void }) {
   return (
-    <section aria-labelledby="next" className="paper px-5 py-6 print:hidden">
+    <section aria-labelledby="next" className="glass rounded-[1.375rem] px-5 py-6 print:hidden">
       <h2 id="next" className="display text-xl">
         Next steps
       </h2>
-      <p className="mt-1 text-base text-ink-2">Tick each one off as you go. This list stays on this device.</p>
+      <p className="mt-1 text-base text-muted">Tick each one off as you go. This list stays on this device.</p>
       <ul className="mt-3 flex flex-col">
         {steps.map((s, i) => {
           const id = String(i);
           return (
             <li key={id}>
-              <label className="-mx-2 flex min-h-12 cursor-pointer gap-3 rounded-lg px-2 py-2.5 text-base hover:bg-desk/60">
+              <label className="-mx-2 flex min-h-12 cursor-pointer gap-3 rounded-lg px-2 py-2.5 text-base hover:bg-neel-hover/50">
                 <input
                   type="checkbox"
                   checked={done.includes(id)}
                   onChange={() => onToggle(id)}
-                  className="mt-1 size-5 shrink-0 accent-[var(--color-link)]"
+                  className="mt-1 size-5 shrink-0 accent-haldi"
                 />
-                <span className={done.includes(id) ? 'text-ink-2 line-through decoration-ink-2/50' : ''}>{s}</span>
+                <span className={done.includes(id) ? 'text-muted line-through decoration-muted/60' : ''}>{s}</span>
               </label>
             </li>
           );
@@ -109,23 +109,29 @@ export function Helplines({ cyber }: { cyber: boolean }) {
     { n: '1930', what: 'Cyber fraud helpline' },
   ];
   return (
-    <section aria-labelledby="help" className="print:hidden">
+    <section aria-labelledby="help" className="glass rounded-[1.375rem] px-5 py-6 print:hidden">
       <h2 id="help" className="display text-xl">
         Helplines
       </h2>
       {/* One tap calls. The number leads, set large; 112 keeps its emergency red. */}
       <ul className="mt-2 flex flex-col">
         {lines.map((l) => (
-          <li key={l.n} className="border-t border-ink/10 first:border-t-0">
+          <li key={l.n} className="border-t border-chalk/10 first:border-t-0">
             <a
               href={`tel:${l.n}`}
-              className={`-mx-2 flex min-h-14 items-center gap-4 rounded-lg px-2 py-2 hover:bg-paper/70 ${l.n === '1930' && cyber ? 'bg-highlight/50' : ''}`}
+              className={`-mx-2 flex min-h-14 items-center gap-4 rounded-lg px-2 py-2 hover:bg-neel-hover/50 ${l.n === '1930' && cyber ? 'bg-haldi/15' : ''}`}
             >
-              <span className={`tabular display w-16 shrink-0 text-2xl ${l.n === '112' ? 'text-sindoor' : 'text-link'}`} style={{ fontStretch: '100%' }}>
-                {l.n}
+              {/* 112 keeps its sindoor, as a solid chip: sindoor text would not read on indigo. */}
+              <span className="w-16 shrink-0">
+                <span
+                  className={`tabular display text-2xl ${l.n === '112' ? '-ms-2 rounded-lg bg-sindoor px-2 text-white' : 'text-chalk'}`}
+                  style={{ fontStretch: '100%' }}
+                >
+                  {l.n}
+                </span>
               </span>
-              <span className="text-base text-ink-2">{l.what}</span>
-              <Icon name="phone" size={20} className={`ml-auto shrink-0 ${l.n === '112' ? 'text-sindoor' : 'text-link'}`} />
+              <span className="text-base text-muted">{l.what}</span>
+              <Icon name="phone" size={20} className="ml-auto shrink-0 text-chalk" />
             </a>
           </li>
         ))}
@@ -133,7 +139,7 @@ export function Helplines({ cyber }: { cyber: boolean }) {
       {cyber && (
         <p className="mt-3 text-base">
           Report online fraud at{' '}
-          <a href={CYBER_PORTAL} target="_blank" rel="noopener noreferrer" className="font-medium text-link underline underline-offset-4">
+          <a href={CYBER_PORTAL} target="_blank" rel="noopener noreferrer" className="font-medium text-chalk underline underline-offset-4">
             cybercrime.gov.in
           </a>
           .
@@ -146,20 +152,20 @@ export function Helplines({ cyber }: { cyber: boolean }) {
 export function StatePortal({ state, onState }: { state?: string; onState: (s: string) => void }) {
   const url = PORTALS.find(([s]) => s === state)?.[1];
   return (
-    <section aria-labelledby="portal" className="print:hidden">
+    <section aria-labelledby="portal" className="glass rounded-[1.375rem] px-5 py-6 print:hidden">
       <h2 id="portal" className="display text-xl">
         Your state’s police website
       </h2>
-      <p className="mt-1 text-base text-ink-2">
+      <p className="mt-1 text-base text-muted">
         Many states let you report some offences online and download your FIR copy. Addresses change: verify before use.
       </p>
-      <label className="mt-4 flex flex-col gap-1 text-base text-ink-2">
+      <label className="mt-4 flex flex-col gap-1 text-base text-muted">
         State or union territory
         <select
           name="state"
           value={state ?? ''}
           onChange={(e) => onState(e.target.value)}
-          className="min-h-12 rounded-[var(--radius-field)] bg-paper px-3 text-lg text-ink ring-1 ring-ink/15"
+          className="min-h-12 rounded-[var(--radius-field)] bg-neel-deep/45 px-3 text-lg text-chalk ring-1 ring-chalk/15"
         >
           <option value="">Choose…</option>
           {PORTALS.map(([s]) => (
@@ -172,15 +178,15 @@ export function StatePortal({ state, onState }: { state?: string; onState: (s: s
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full px-1 font-semibold text-link underline underline-offset-4"
+          className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full px-1 font-semibold text-chalk underline underline-offset-4"
         >
           Open {state} police website
           <Icon name="external" size={18} />
         </a>
       )}
-      <p className="mt-3 text-sm text-ink-2">
+      <p className="mt-3 text-sm text-muted">
         Not sure? Try the national{' '}
-        <a href={NATIONAL_PORTAL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center text-link underline underline-offset-4">
+        <a href={NATIONAL_PORTAL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center text-chalk underline underline-offset-4">
           Digital Police portal
         </a>
         .

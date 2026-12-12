@@ -57,7 +57,7 @@ export function Story({
       </h1>
 
       {canListen && (
-        <div className="flex flex-col items-center gap-2 lg:sticky lg:top-24 lg:self-start lg:[grid-area:mic]">
+        <div className="flex flex-col items-center gap-2 lg:sticky lg:top-32 lg:self-start lg:[grid-area:mic]">
           <MicButton
             size={micSize()}
             listening={listener.listening}
@@ -102,7 +102,7 @@ export function Story({
         </div>
 
         {nudge && (
-          <div aria-live="polite" className="rounded-[var(--radius-field)] bg-neel-raised p-4">
+          <div aria-live="polite" className="glass rounded-[var(--radius-field)] p-4">
             <p lang={L.tag} dir={L.rtl ? 'rtl' : undefined}>
               {w.tooShort}
             </p>
@@ -122,7 +122,7 @@ export function Story({
           </div>
         )}
 
-        <div className="bottom-bar sticky bottom-0 -mx-5 bg-neel px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:static lg:mx-0 lg:bg-transparent lg:p-0">
+        <div className="bottom-bar glass-strong shadow-[inset_0_1px_0_rgb(243_244_251/0.16),0_-14px_32px_-16px_rgb(13_16_58/0.75)] sticky bottom-0 -mx-5 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:static lg:mx-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:after:hidden">
           <button
             type="button"
             onClick={submit}

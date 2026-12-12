@@ -111,7 +111,7 @@ export function Confirm({
         initial={reduce ? false : { opacity: 0, y: 48 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.9, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="paper-screen bg-desk px-3 py-8 sm:px-5 print:bg-white print:p-0"
+        className="px-3 pt-2 pb-16 sm:px-5 print:bg-white print:p-0"
       >
         {/* Phones: next steps first, then the letter, then helplines and the state website.
             Desktop: the letter on the left, and a sticky rail with what to do now on the right.
@@ -121,8 +121,8 @@ export function Confirm({
           <aside
             ref={rail}
             aria-label="What to do now"
-            style={{ top: `min(6rem, calc(100dvh - ${railHeight}px - 1.5rem))` }}
-            className="contents lg:sticky lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-10 print:hidden">
+            style={{ top: `min(8.5rem, calc(100dvh - ${railHeight}px - 1.5rem))` }}
+            className="contents lg:sticky lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-5 print:hidden">
             <div className="order-1">
               <NextSteps
                 steps={nextSteps(saved.complaint)}
@@ -133,22 +133,22 @@ export function Confirm({
                 }}
               />
             </div>
-            <div className="order-3 px-2 lg:px-0">
+            <div className="order-3">
               <Helplines cyber={saved.complaint.offences.some((o) => o.id === 'cheating')} />
             </div>
-            <div className="order-4 px-2 lg:px-0">
+            <div className="order-4">
               <StatePortal state={saved.state} onState={(state) => onUpdate({ state })} />
             </div>
           </aside>
           <div className="order-2 flex flex-col gap-4 lg:col-start-1 lg:row-start-1">
             {translating && (
-              <p className="text-center text-ink-2 print:hidden" aria-live="polite">
+              <p className="text-center text-muted print:hidden" aria-live="polite">
                 Preparing your complaint in {L.english}…
               </p>
             )}
-            {translateNote && <p className="text-center text-ink-2 print:hidden">{translateNote}</p>}
+            {translateNote && <p className="text-center text-muted print:hidden">{translateNote}</p>}
             {/* One sheet: the letter, its translation and your rights, each starting a new page when printed. */}
-            <div className="paper w-full print:rounded-none print:shadow-none">
+            <div className="paper paper-on-indigo w-full print:rounded-none print:shadow-none">
               <Letter blocks={blocks} lang="en-IN" refNo={saved.ref} />
               {saved.translation && <Letter blocks={saved.translation} lang={L.tag} dir={L.rtl ? 'rtl' : undefined} refNo={saved.ref} />}
               <RightsCard />

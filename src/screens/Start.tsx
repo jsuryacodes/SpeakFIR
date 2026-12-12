@@ -55,7 +55,7 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
           {lang !== 'en' && <p className="mt-3 text-lg text-muted">{ENGLISH_PROMISE}</p>}
         </div>
         {resume && (
-          <div className="mt-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-field)] bg-neel-raised p-4">
+          <div className="glass mt-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-field)] p-4">
             <p {...t} className="mr-auto">
               {u.unfinished}
             </p>
@@ -73,14 +73,14 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
         {canListen ? (
           <MicButton size={heroSize()} listening={false} onPress={onSpeak} label={w.tapToSpeak} langTag={L.tag} drawIn />
         ) : (
-          <p {...t} className="max-w-sm rounded-[var(--radius-field)] bg-neel-raised p-4 text-muted">
+          <p {...t} className="glass max-w-sm rounded-[var(--radius-field)] p-4 text-muted">
             {u.noVoice}
           </p>
         )}
         <button
           type="button"
           onClick={onType}
-          className="inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-chalk ring-1 ring-muted/50 hover:bg-neel-raised"
+          className="glass-pill inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-chalk hover:bg-neel-hover"
         >
           <Icon name="keyboard" size={20} />
           <span {...t}>{canListen ? u.typeInstead : u.typeStory}</span>

@@ -19,7 +19,10 @@ export function MicButton({
   levels?: () => Float32Array | null;
   drawIn?: boolean;
 }) {
-  const disc = Math.round(size * 0.35);
+  // A glass lens whose rim just meets the kolam's inner loops, so loops that swell with the voice pass under it,
+  // and a chalk-white core inside it that carries the icon.
+  const lens = Math.round(size * 0.42);
+  const disc = Math.round(size * 0.3);
   return (
     <button
       type="button"
@@ -31,10 +34,15 @@ export function MicButton({
         <span aria-hidden="true" className="ground-glow pointer-events-none absolute -inset-1/4 print:hidden" />
         <KolamRing size={size} listening={listening} levels={levels} drawIn={drawIn} />
         <span
-          className="absolute grid place-items-center rounded-full bg-chalk text-neel transition-transform duration-150 ease-out motion-safe:group-hover:scale-[1.03] motion-safe:group-active:scale-[0.97] group-focus-visible:outline-3 group-focus-visible:outline-offset-4 group-focus-visible:outline-haldi"
-          style={{ width: disc, height: disc }}
+          className="glass-lens absolute grid place-items-center transition-transform duration-150 ease-out motion-safe:group-hover:scale-[1.03] motion-safe:group-active:scale-[0.96] group-focus-visible:outline-3 group-focus-visible:outline-offset-4 group-focus-visible:outline-haldi"
+          style={{ width: lens, height: lens }}
         >
-          <Icon name={listening ? 'stop' : 'mic'} size={Math.round(disc * 0.36)} strokeWidth={2} />
+          <span
+            className="grid place-items-center rounded-full bg-chalk text-neel shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_6px_14px_-6px_rgb(13_16_58/0.8)]"
+            style={{ width: disc, height: disc }}
+          >
+            <Icon name={listening ? 'stop' : 'mic'} size={Math.round(disc * 0.4)} strokeWidth={2} />
+          </span>
         </span>
       </span>
       <span lang={langTag} className="text-lg font-medium">

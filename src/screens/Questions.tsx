@@ -90,7 +90,7 @@ function Asking({
     if (!el) return;
     el.focus({ preventScroll: true });
     const top = el.getBoundingClientRect().top;
-    if (top < 64 || top > innerHeight - 120)
+    if (top < 128 || top > innerHeight - 120)
       scrollTo({ top: scrollY + top - 80, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, [text]);
   useEffect(() => {
@@ -214,6 +214,8 @@ function Asking({
           <label htmlFor="answer" className="sr-only">
             Your answer
           </label>
+          {/* The answer box and its buttons float as one pane of glass over the kolam ground. */}
+          <div className="glass flex flex-col gap-3 rounded-[1.375rem] p-2.5 sm:p-3">
           <GrowField
             ref={field}
             id="answer"
@@ -232,7 +234,7 @@ function Asking({
               }
             }}
             placeholder={canListen ? u.answerPh : u.answerPhNoMic}
-            className="min-h-[3lh] w-full rounded-[var(--radius-field)] bg-neel-raised px-4 py-3 text-lg text-chalk placeholder:text-muted/80 focus-visible:outline-3 focus-visible:outline-haldi"
+            className="min-h-[3lh] w-full rounded-[var(--radius-field)] bg-neel-deep/45 px-4 py-3 text-lg text-chalk shadow-[inset_0_1px_3px_rgb(13_16_58/0.5)] placeholder:text-muted focus-visible:outline-3 focus-visible:outline-haldi"
           />
           <div className="flex flex-wrap items-center gap-3">
             <button
@@ -252,10 +254,11 @@ function Asking({
               }}
               disabled={busy}
               lang={L.tag}
-              className="min-h-14 rounded-full px-5 text-lg text-chalk ring-1 ring-muted/50 hover:bg-neel-raised"
+              className="glass-pill min-h-14 rounded-full px-5 text-lg text-chalk hover:bg-neel-hover"
             >
               {w.skip}
             </button>
+          </div>
           </div>
           <button
             type="button"
@@ -277,7 +280,7 @@ function Asking({
 
       {/* The complaint builds up as you answer: beside the questions on wide screens, in a drawer on phones. */}
       <aside className="hidden lg:block">
-        <div className="sticky top-20">
+        <div className="sticky top-32">
           <Sheet complaint={complaint} lang={L.tag} preview heading="Your complaint so far" />
         </div>
       </aside>
@@ -290,7 +293,7 @@ function Asking({
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-              className="max-h-[70vh] overflow-y-auto overscroll-contain bg-desk px-3 pt-3"
+              className="glass-strong max-h-[70vh] overflow-y-auto overscroll-contain rounded-t-[1.375rem] px-3 pt-3"
             >
               <Sheet complaint={complaint} lang={L.tag} preview heading="Your complaint so far" />
             </motion.div>
@@ -301,10 +304,10 @@ function Asking({
           aria-expanded={open}
           aria-controls="preview-drawer"
           onClick={() => setOpen(!open)}
-          className="flex min-h-14 w-full items-center justify-between gap-3 bg-paper px-5 pb-[env(safe-area-inset-bottom)] text-left text-base font-medium text-ink shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.4)]"
+          className={`glass-strong no-press shadow-[inset_0_1px_0_rgb(243_244_251/0.16),0_-14px_32px_-16px_rgb(13_16_58/0.75)] flex min-h-14 w-full items-center justify-between gap-3 px-5 pb-[env(safe-area-inset-bottom)] text-left text-base font-medium text-chalk ${open ? '' : 'rounded-t-[1.375rem]'}`}
         >
           <span {...t}>{open ? u.hideSoFar : u.seeSoFar}</span>
-          <span className="tabular text-ink-2">
+          <span className="tabular text-muted">
             {progress.done} of {progress.total}
           </span>
         </button>

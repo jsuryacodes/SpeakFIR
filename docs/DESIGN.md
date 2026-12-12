@@ -82,7 +82,7 @@ Red means emergency only. Turmeric means "your detail is here" or "I'm listening
   - The complaint sheet uses 3 px, because paper has crisp corners.
   - Nothing uses one radius for everything.
 - **Depth:**
-  - Indigo screens are flat. They use tone (`neel-raised`), not shadows.
+  - Indigo screens use tone (`neel-raised`) and, for chrome that floats, glass (see "Glass"). Panels on indigo cast a soft shadow tinted toward `neel-deep`, never grey.
   - The paper sheet casts a real shadow onto the desk: `0 1px 2px rgb(23 27 69 / .08), 0 18px 40px -12px rgb(23 27 69 / .28)`.
 
 ## Layout
@@ -109,6 +109,29 @@ Motion explains what changed. It never decorates. Everything runs through Motion
 - **Confirmation sequence:** the closing figure draws around the reference number (about 1.1 s), then the paper rises beneath it (to 1.6 s). With reduced motion both are simply there.
 - **Reduced motion** keeps every colour and state change but removes all movement: screens only fade.
 - **Springs** are damped with no overshoot, except the microphone ring, which follows the voice directly.
+
+## Glass
+
+Rice-flour glass over the threshold. Chrome that floats over the indigo ground is frosted glass, so the dot grid and the kolam stay softly visible through it. Paper is never glass. That contrast is the story: glass is the app, paper is your document.
+
+**Where glass is used**
+- The header bar, once the page has scrolled (strong glass).
+- The microphone: a glass lens around the chalk-white core and its icon.
+- Language chips, the mode label and the "My complaints" pill (glass pills: the glass edge and sheen only, no blur of their own).
+- The unfinished-complaint panel on Start.
+- The answer panel on Questions (answer box, Next and Skip).
+- Bottom bars: the phone drawer ("See your complaint so far") and its open panel, the sticky Continue bar, and the sticky "Get my complaint" bar (strong glass).
+- The Confirm rail (next steps, helplines, state website), on the indigo ground around the letter.
+
+**Where glass is never used:** the complaint sheet, the letter, the review sheet, the printed A4 output and the 112 sindoor band. They stay crisp, opaque paper and sindoor.
+
+**Recipe** (`.glass`, `.glass-strong`, `.glass-pill` in `src/index.css`)
+- `.glass`: `backdrop-filter: blur(20px) saturate(160%)` over `neel-raised` at 55 %; a 1 px inner highlight on the top edge (chalk 16 %); a 1 px chalk border at 10 %; a soft radial sheen in an `::after` layer that never sits over text; a shadow tinted toward `neel-deep`.
+- `.glass-strong`: `neel` at 85 % with `blur(24px)`, for bars and the header, which can pass over white paper. At 85 % even pure white behind it keeps `muted` text above 4.5:1.
+- `.glass-pill`: the glass edge (two inset rings) and a sheen, on a translucent tint, with no backdrop blur. Pills and the microphone lens move their highlight a few pixels with the pointer on desktop, and with device tilt on phones where the browser allows it. This is decoration only and is off with reduced motion.
+- Below 768 px the blur is 12 px with no saturation. The blur radius is never animated: the header fades its glass layer in with opacity.
+- No more than four glass layers are visible at once, and nothing inside a scrolling list is glass.
+- `prefers-reduced-transparency: reduce` swaps glass for solid `neel-raised`. Browsers without `backdrop-filter` get `neel-raised` at 92 % with the same borders.
 
 ## Pencil and ink
 
@@ -187,7 +210,7 @@ These are refused for this app:
 - Cream-and-serif "trust" styling
 - Neon-on-black "AI" styling
 - Gradient text
-- Glassmorphism
+- Glass on paper: the complaint, the letter and the 112 band are never glass (see "Glass")
 - Identical icon cards
 - Eyebrow labels
 - Numbered section markers

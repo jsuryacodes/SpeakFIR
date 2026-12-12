@@ -50,6 +50,12 @@ export default function App() {
   // The edits as they were before the last change on the review screen, for its Undo.
   const [editsBefore, setEditsBefore] = useState<Edits | null>(null);
   const [list, setList] = useState<Saved[]>(loadSaved);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(scrollY > 4);
+    addEventListener('scroll', onScroll, { passive: true });
+    return () => removeEventListener('scroll', onScroll);
+  }, []);
   const [openRef, setOpenRef] = useState<string | null>(null);
   const opened = list.find((s) => s.ref === openRef);
   const L = langById(lang);
@@ -219,13 +225,21 @@ export default function App() {
       <a href="#main" className="sr-only z-50 bg-chalk px-4 py-3 text-neel focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to main content
       </a>
+      {/* The 112 band and the header stay pinned as one. Once the page scrolls, the header turns to glass, so what
+          passes under it stays softly visible. The glass fades in by opacity; its blur is never animated. */}
+      <div className="sticky top-0 z-40 print:hidden">
       <EmergencyBand text={w.emergency} langTag={L.tag} rtl={L.rtl} urgent={urgent}
         onSafe={() => {
           setUrgent(false);
           setSafeAt(danger);
         }}
       />
-      <header className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-5 print:hidden sm:gap-3">
+      <div className="relative">
+      <span
+        aria-hidden="true"
+        className={`glass-strong absolute inset-0 shadow-[inset_0_-1px_0_rgb(243_244_251/0.1),0_14px_28px_-18px_rgb(13_16_58/0.9)] transition-opacity duration-300 motion-reduce:transition-none ${scrolled ? 'opacity-100' : 'opacity-0'}`}
+      />
+      <header className="relative mx-auto flex h-16 max-w-6xl items-center gap-2 px-5 sm:gap-3">
         {screen !== 'start' && (
           <button
             type="button"
@@ -241,7 +255,7 @@ export default function App() {
           SpeakFIR
         </span>
         {/* The mode is a quiet note, so the wordmark leads. */}
-        <span lang={L.tag} className="hidden rounded-full px-2.5 py-0.5 text-sm whitespace-nowrap text-muted ring-1 ring-muted/30 min-[420px]:inline">
+        <span lang={L.tag} className="glass-pill hidden rounded-full px-2.5 py-0.5 text-sm whitespace-nowrap text-muted min-[420px]:inline">
           {useAI ? u.aiMode : u.basicMode}
         </span>
         {screen !== 'complaints' && (
@@ -249,13 +263,15 @@ export default function App() {
             type="button"
             onClick={() => go('complaints')}
             lang={L.tag}
-            className="relative -mr-1 inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-sm whitespace-nowrap text-chalk ring-1 ring-muted/50 before:absolute before:inset-x-0 before:-inset-y-1.5 hover:bg-neel-raised"
+            className="glass-pill -mr-1 inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-sm whitespace-nowrap text-chalk before:absolute before:inset-x-0 before:-inset-y-1.5 hover:bg-neel-hover"
           >
             {u.myComplaints}
             {list.length > 0 && <span className="tabular ms-1">({list.length})</span>}
           </button>
         )}
       </header>
+      </div>
+      </div>
       {/* The surface lives on <main>, not on each screen, so moving between indigo and paper cross-fades its colour after the outgoing screen has gone,
           instead of fading the paper through an empty indigo frame. */}
       <main

@@ -365,7 +365,8 @@ export function Review({
       </details>
 
       {/* Full width, so the bar has no edge floating in the middle of the desk. */}
-      <div className="bottom-bar sticky bottom-0 ml-[calc(50%-50vw)] w-screen border-t border-ink/10 bg-desk pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      {/* The app's chrome floats over your paper as indigo glass: the sheet stays softly visible as it scrolls beneath. */}
+      <div className="bottom-bar glass-strong shadow-[inset_0_1px_0_rgb(243_244_251/0.16),0_-14px_32px_-16px_rgb(13_16_58/0.75)] sticky bottom-0 ml-[calc(50%-50vw)] w-screen pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <button
             type="button"
@@ -376,7 +377,7 @@ export function Review({
             }}
             lang={L.tag}
             dir={L.rtl ? 'rtl' : undefined}
-            className="min-h-14 w-full rounded-full bg-neel px-6 text-lg font-semibold text-chalk transition-[background-color] duration-150 hover:bg-neel-deep"
+            className="min-h-14 w-full rounded-full bg-chalk px-6 text-lg font-semibold text-neel transition-[background-color] duration-150 hover:bg-white"
           >
             {u.getComplaint}
           </button>
