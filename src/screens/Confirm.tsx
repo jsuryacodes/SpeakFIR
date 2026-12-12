@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { ClosingKolam } from '../components/ClosingKolam.tsx';
 import { Icon } from '../components/Icons.tsx';
@@ -18,6 +19,8 @@ export function Confirm({
   onNew: () => void;
 }) {
   const L = langById(saved.lang);
+  const reduce = useReducedMotion();
+  const figure = innerWidth >= 1024 ? 312 : 240;
   const u = ui(saved.lang);
   const blocks = letterBlocks(saved.complaint, saved);
   const wantsTranslation = useAI && saved.lang !== 'en' && !saved.translation;
@@ -52,15 +55,14 @@ export function Confirm({
     <div>
       <div className="print:hidden">
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 px-5 pt-4 pb-10 text-center">
-          <div className="relative grid size-[280px] place-items-center">
-            <ClosingKolam seed={saved.ref} />
-            <p className="relative flex flex-col items-center leading-tight" translate="no">
-              <span className="text-sm text-muted">Reference</span>
-              <span className="sr-only">{saved.ref}</span>
-              <span aria-hidden="true" className="tabular text-base text-muted">
+          <div className="relative grid place-items-center" style={{ width: figure, height: figure }}>
+            <ClosingKolam seed={saved.ref} size={figure} />
+            <p className="relative flex flex-col items-center leading-none" translate="no">
+              <span className="sr-only">Reference {saved.ref}</span>
+              <span aria-hidden="true" className="tabular text-sm text-muted">
                 {saved.ref.slice(0, 9)}
               </span>
-              <span aria-hidden="true" className="tabular display text-[1.7rem]" style={{ fontStretch: '100%' }}>
+              <span aria-hidden="true" className="tabular display mt-1.5 text-[1.75rem] lg:text-[2.25rem]" style={{ fontStretch: '85%' }}>
                 {saved.ref.slice(10)}
               </span>
             </p>
@@ -93,7 +95,13 @@ export function Confirm({
         </div>
       </div>
 
-      <div className="paper-screen flex flex-col gap-6 bg-desk px-3 py-8 print:bg-white print:p-0">
+      {/* The paper rises in once the figure has closed: your words become a document. */}
+      <motion.div
+        initial={reduce ? false : { opacity: 0, y: 48 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.9, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+        className="paper-screen flex flex-col gap-6 bg-desk px-3 py-8 print:bg-white print:p-0"
+      >
         {translating && (
           <p className="mx-auto max-w-[46rem] text-center text-ink-2 print:hidden" aria-live="polite">
             Preparing your complaint in {L.english}…
@@ -113,7 +121,7 @@ export function Confirm({
         />
         <StatePortal state={saved.state} onState={(state) => onUpdate({ state })} />
         <Helplines cyber={saved.complaint.offences.some((o) => o.id === 'cheating')} />
-      </div>
+      </motion.div>
     </div>
   );
 }
