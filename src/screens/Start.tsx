@@ -19,7 +19,8 @@ export interface StartProps {
 }
 
 const ENGLISH_PROMISE = 'Speak your complaint. We’ll write it properly.';
-const heroSize = () => (innerWidth >= 1024 ? 340 : Math.min(300, Math.round(innerWidth * 0.72)));
+// On desktop the kolam is the stage's anchor; on phones it stays the size it always was.
+const heroSize = () => (innerWidth >= 1024 ? 420 : Math.min(300, Math.round(innerWidth * 0.72)));
 
 export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn, onAi, onDevice, resume, discard }: StartProps) {
   const L = langById(lang);
@@ -43,11 +44,11 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
     if (moved) scrollBy({ top: moved, behavior: 'instant' });
   }, [lang]);
   return (
-    <div className="mx-auto grid max-w-5xl gap-x-16 gap-y-10 px-5 pt-8 pb-16 [overflow-anchor:none] lg:grid-cols-[1.15fr_1fr] lg:pt-14 lg:[grid-template-areas:'title_mic''picker_mic''notes_mic']">
+    <div className="mx-auto grid max-w-5xl gap-x-16 gap-y-10 px-5 pt-8 pb-16 [overflow-anchor:none] lg:max-w-6xl lg:grid-cols-[minmax(0,35rem)_1fr] lg:gap-y-8 lg:pt-12 lg:[grid-template-areas:'title_mic''picker_mic''notes_notes']">
       <div className="lg:[grid-area:title]">
         {/* A steady minimum height per breakpoint absorbs most of the difference between scripts; the scroll anchor
             below absorbs the rest, so the picker never moves under the finger. */}
-        <div className="min-h-[8.5rem] lg:min-h-[22rem]">
+        <div className="min-h-[8.5rem] lg:min-h-[20rem]">
           <h1 tabIndex={-1} lang={L.tag} dir={L.rtl ? 'rtl' : undefined} className="display hero focus:outline-none">
             {w.promise}
           </h1>
@@ -68,7 +69,7 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
         )}
       </div>
 
-      <div className="flex flex-col items-center gap-4 lg:[grid-area:mic] lg:self-center">
+      <div className="flex flex-col items-center gap-4 lg:[grid-area:mic] lg:self-center lg:justify-self-center">
         {canListen ? (
           <MicButton size={heroSize()} listening={false} onPress={onSpeak} label={w.tapToSpeak} langTag={L.tag} drawIn />
         ) : (
@@ -90,7 +91,7 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
         <LanguagePicker value={lang} onChange={pick} />
       </div>
 
-      <div className="flex flex-col gap-4 text-base text-muted lg:[grid-area:notes]">
+      <div className="flex flex-col gap-4 text-base text-muted lg:mt-8 lg:grid lg:grid-cols-3 lg:gap-x-10 lg:border-t lg:border-muted/20 lg:pt-6 lg:text-sm lg:[grid-area:notes]">
         <p className="flex gap-3">
           <Icon name="lock" size={20} className="mt-0.5 shrink-0 text-chalk" />
           <span {...t}>

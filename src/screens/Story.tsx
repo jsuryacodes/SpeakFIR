@@ -6,6 +6,7 @@ import { langById, ui, words, type LangId } from '../i18n.ts';
 import { canListen, type Listener } from '../speech.ts';
 
 export const appendText = (base: string, add: string) => (base.trim() ? `${base.replace(/\s+$/, '')} ${add}` : add);
+const micSize = () => (innerWidth >= 1024 ? 380 : 210);
 const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
 export function Story({
@@ -48,15 +49,17 @@ export function Story({
   };
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 px-5 pt-4 pb-10">
-      <h1 tabIndex={-1} lang={L.tag} dir={L.rtl ? 'rtl' : undefined} className="display question focus:outline-none">
+    // Desktop: the kolam microphone holds the left of the stage and the story box sits to its right.
+    // Phones keep the single column: question, microphone, box.
+    <div className="mx-auto flex max-w-2xl flex-col gap-6 px-5 pt-4 pb-10 lg:grid lg:max-w-6xl lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-x-16 lg:gap-y-6 lg:pt-10 lg:[grid-template-areas:'mic_head''mic_form']">
+      <h1 tabIndex={-1} lang={L.tag} dir={L.rtl ? 'rtl' : undefined} className="display question focus:outline-none lg:self-end lg:[grid-area:head]">
         {w.storyPrompt}
       </h1>
 
       {canListen && (
-        <div className="flex flex-col items-center gap-2">
+        <div className="flex flex-col items-center gap-2 lg:sticky lg:top-24 lg:self-start lg:[grid-area:mic]">
           <MicButton
-            size={210}
+            size={micSize()}
             listening={listener.listening}
             onPress={toggle}
             label={listener.listening ? w.listening : w.tapToSpeak}
@@ -67,67 +70,69 @@ export function Story({
         </div>
       )}
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="story" {...t} className="display text-lg">
-          {u.yourStory}
-        </label>
-        <p id="story-hint" {...t} className="text-base text-muted">
-          {canListen ? u.storyHint : u.storyHintNoMic}
-        </p>
-        <GrowField
-          ref={field}
-          id="story"
-          name="story"
-          lang={L.tag}
-          dir={L.rtl ? 'rtl' : 'auto'}
-          autoComplete="off"
-          aria-describedby="story-hint"
-          value={story}
-          onChange={(e) => {
-            onStory(e.target.value);
-            if (nudge && wordCount(e.target.value) >= 8) setNudge(false);
-          }}
-          placeholder={u.storyPh}
-          className="min-h-[9lh] w-full rounded-[var(--radius-field)] bg-neel-raised px-4 py-3 text-lg text-chalk placeholder:text-muted/80 focus-visible:outline-3 focus-visible:outline-haldi"
-        />
-        {listener.interim && (
-          <p aria-hidden="true" lang={L.tag} className="px-1 text-lg text-muted italic">
-            {listener.interim}
+      <div className="flex flex-col gap-6 lg:[grid-area:form]">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="story" {...t} className="display text-lg">
+            {u.yourStory}
+          </label>
+          <p id="story-hint" {...t} className="text-base text-muted">
+            {canListen ? u.storyHint : u.storyHintNoMic}
           </p>
-        )}
-      </div>
-
-      {nudge && (
-        <div aria-live="polite" className="rounded-[var(--radius-field)] bg-neel-raised p-4">
-          <p lang={L.tag} dir={L.rtl ? 'rtl' : undefined}>
-            {w.tooShort}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => field.current?.focus()}
-              {...t}
-              className="min-h-12 rounded-full bg-chalk px-5 font-semibold text-neel hover:bg-white"
-            >
-              {u.addMore}
-            </button>
-            <button type="button" onClick={onContinue} {...t} className="min-h-12 rounded-full px-4 underline underline-offset-4 hover:text-white">
-              {u.continueAnyway}
-            </button>
-          </div>
+          <GrowField
+            ref={field}
+            id="story"
+            name="story"
+            lang={L.tag}
+            dir={L.rtl ? 'rtl' : 'auto'}
+            autoComplete="off"
+            aria-describedby="story-hint"
+            value={story}
+            onChange={(e) => {
+              onStory(e.target.value);
+              if (nudge && wordCount(e.target.value) >= 8) setNudge(false);
+            }}
+            placeholder={u.storyPh}
+            className="min-h-[9lh] w-full rounded-[var(--radius-field)] bg-neel-raised px-4 py-3 text-lg text-chalk placeholder:text-muted/80 focus-visible:outline-3 focus-visible:outline-haldi"
+          />
+          {listener.interim && (
+            <p aria-hidden="true" lang={L.tag} className="px-1 text-lg text-muted italic">
+              {listener.interim}
+            </p>
+          )}
         </div>
-      )}
 
-      <div className="sticky bottom-0 -mx-5 bg-neel px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <button
-          type="button"
-          onClick={submit}
-          disabled={!story.trim() || busy}
-          {...t}
-          className="min-h-14 w-full rounded-full bg-chalk px-6 text-lg font-semibold text-neel transition-colors hover:bg-white disabled:cursor-not-allowed disabled:bg-neel-raised disabled:text-muted"
-        >
-          {busy ? u.reading : u.continue}
-        </button>
+        {nudge && (
+          <div aria-live="polite" className="rounded-[var(--radius-field)] bg-neel-raised p-4">
+            <p lang={L.tag} dir={L.rtl ? 'rtl' : undefined}>
+              {w.tooShort}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => field.current?.focus()}
+                {...t}
+                className="min-h-12 rounded-full bg-chalk px-5 font-semibold text-neel hover:bg-white"
+              >
+                {u.addMore}
+              </button>
+              <button type="button" onClick={onContinue} {...t} className="min-h-12 rounded-full px-4 underline underline-offset-4 hover:text-white">
+                {u.continueAnyway}
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="sticky bottom-0 -mx-5 bg-neel px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:static lg:mx-0 lg:bg-transparent lg:p-0">
+          <button
+            type="button"
+            onClick={submit}
+            disabled={!story.trim() || busy}
+            {...t}
+            className="min-h-14 w-full rounded-full bg-chalk px-6 text-lg font-semibold text-neel transition-colors hover:bg-white disabled:cursor-not-allowed disabled:bg-neel-raised disabled:text-muted"
+          >
+            {busy ? u.reading : u.continue}
+          </button>
+        </div>
       </div>
     </div>
   );
