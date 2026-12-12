@@ -98,3 +98,20 @@ The Phase column is the plan; the final status of each row is in the summary at 
 - **Stress tester:** back plus confirm duplicates the record; Urdu moves Start; the danger card is English in Hindi.
 - **Lakshmi (62, Telugu, low literacy, budget Android, night):** finds తెలుగు, then reads "Type instead", "Choose your language", "Your story" and "Continue" in English.
 - **Judge (three minutes, clicks through):** the dark blink at the climax, overlapping text in the live sheet, a card stack at the end, and mostly English after picking हिन्दी. These four alone would cost the award.
+
+## Status at the end of the branch
+
+| ID | Status |
+|---|---|
+| F1, F2, F3, F4, F5, F7 | Fixed in Phases 1 and 2 (F2 is exact on desktop; on phones the reserve is capped at 4 lines, so only questions longer than that still move) |
+| F10, F14, F29 | Fixed in Phases 4, 5 and 7 |
+| F11, F12, F18, F19, F20, F27, F31 | Fixed in Phase 6 |
+| F13, F16, F17 | Fixed in Phase 9 (the mode label is quieter and hidden below 420 px) |
+| F21 | Fixed in the final pass: disabled primaries are an outline, not a filled slab |
+| F6, F9, F22, F23, F25, F26, F30 | Open: the danger card, "Start fresh" undo, the tall desktop preview, plain-language labels, progress order, RTL slide direction, and native `confirm()` |
+| F8 | Already fixed on the unmerged `fix/qa-sweep` branch |
+| F15, F24, F28 | Kept by choice (see the table above) |
+
+Phase 6's own critique (Review and Sheet) added: Undo returns a confirmed guess to pencil, voice errors now show on Review, one live region announces changes, and focus moves into and back out of the editor.
+
+Final audit (Impeccable, before its fixes): 15/20. Its high and medium findings are fixed: focus hidden under bottom bars, sideways movement with reduced motion, Bengali, Punjabi and Urdu body fonts, and the RTL 112 band. The remaining low ones: sizes read from `innerWidth` once per screen, and the canvas colours duplicate the token hex values.

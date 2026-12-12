@@ -239,7 +239,7 @@ function Asking({
               type="submit"
               disabled={!answer.trim() || busy}
               lang={L.tag}
-              className="min-h-14 flex-1 rounded-full bg-chalk px-6 text-lg font-semibold text-neel transition-colors hover:bg-white disabled:cursor-not-allowed disabled:bg-neel-raised disabled:text-muted"
+              className="min-h-14 flex-1 rounded-full bg-chalk px-6 text-lg font-semibold text-neel transition-colors hover:bg-white disabled:cursor-not-allowed disabled:bg-transparent disabled:text-muted disabled:ring-1 disabled:ring-muted/40"
             >
               {w.next}
             </button>

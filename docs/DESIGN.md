@@ -90,7 +90,9 @@ Red means emergency only. Turmeric means "your detail is here" or "I'm listening
 - **Phones** get a single column, max 34 rem. One task per screen. The primary action sits at the bottom.
 - **Questions on desktop** (≥ 1024 px): the indigo question column is on the left, and the paper sheet builds up on the right as you answer.
 - **Questions on phones:** the sheet is a drawer that peeks from the bottom and opens on tap.
-- **Review and confirm** show the sheet centred on the desk, max 46 rem, close to A4 proportions.
+- **Review** shows the sheet centred on the desk, max 46 rem, close to A4 proportions. On wide sheets the section labels hang in an 11 rem column on the left (a container query on the sheet, so the narrow preview and zoomed pages keep labels above).
+- **Confirm on desktop:** the sheet (letter, translation and rights as one piece of paper) on the left, max 46 rem, and a rail on the right with next steps, helplines and the state police website. The rail sticks under the header when it fits; when it is taller than the screen it sticks by its bottom edge. **On phones:** next steps first, then the sheet, then helplines and the state website.
+- **Start and Story on desktop** (≥ 1024 px) are a stage: the kolam microphone (420 px on Start, 380 px on Story) anchors one column and the words sit in the other. Start's privacy, mode and legal lines sit in a quiet footer row under a hairline.
 - **Alignment:** text is left-aligned. Only the microphone composition is centred.
 
 ## Motion
@@ -101,7 +103,11 @@ Motion explains what changed. It never decorates. Everything runs through Motion
 - **A detail arriving on the sheet** starts in pencil grey and settles to ink as it rises 4 px (400 ms). Sections reflow with `layout` animation, so you can see the complaint assembling.
 - **Collected-detail loop:** the path draws in, 600 ms, ease-out.
 - **The orchestrated moment** is the closing figure on confirmation: 1.6 s, drawn once.
-- **Presses:** buttons scale to 0.97 on press. There are no hover-only effects, because touch comes first.
+- **Presses:** buttons, chips and pills scale to 0.97 on press (150 ms). There are no hover-only effects and nothing moves on hover, because touch comes first.
+- **The chosen language** gets a turmeric loop drawn under its script (400 ms), the same mark as a collected detail.
+- **While AI mode writes the complaint,** the kolam draws itself loop by loop, rests complete, fades, and starts again.
+- **Confirmation sequence:** the closing figure draws around the reference number (about 1.1 s), then the paper rises beneath it (to 1.6 s). With reduced motion both are simply there.
+- **Reduced motion** keeps every colour and state change but removes all movement: screens only fade.
 - **Springs** are damped with no overshoot, except the microphone ring, which follows the voice directly.
 
 ## Pencil and ink
@@ -135,15 +141,22 @@ Once you confirm or edit it, it turns to ink. A field you skipped says "Not give
 - **Complaint sheet:**
   - One sheet of paper with headed sections. It is not a stack of cards.
   - Each section can be edited by tap or by voice. A change shows "Changed. Undo".
-  - A section in pencil offers "This is right", so a correct guess can be confirmed without retyping.
+  - A section in pencil offers "This is right", so a correct guess can be confirmed without retyping. Confirming says "Marked as right. Undo", and Undo returns the detail to pencil.
+  - On review it opens with a letterhead strip: the kolam mark, "Your complaint" and "Prepared on" the date, over a hairline. Sections are separated by hairlines only.
+  - Edit and speak sit together in one quiet pill per section (`ink-2` at rest, `link` on hover or focus). The pill is small; each button's hit area is 48 px.
+  - Editing writes on the paper: a solid ruled line under the words (faint rules inside longer fields), labelled by the section heading. Focus shows as a thicker indigo rule and a highlighter wash. Save is a small pill, Cancel a text link, Escape cancels, and focus returns to the section's edit button.
 - **Printed letter:**
   - The complaint is set as the application a police station expects: "To, The Officer in Charge", a subject line, the details, the request for a free copy of the FIR, and a line for a signature **or left thumb impression**, because many users cannot sign.
   - On A4 it is Noto Sans at 11 pt with no shadows. The translation and the rights card each start on a new page.
+  - A 56 px seal of the complaint's own closing figure (the same seeded kolam) is inked in `link` at the top right, like a stamp. It prints as a plain line drawing.
 - **Spoken questions:**
   - Questions are read aloud by default.
   - One tap turns this off ("Read questions aloud: Off"), and the choice is remembered, for anyone who needs the phone to stay silent.
 - **Badges:**
-  - The mode badge ("Basic mode" or "AI mode") is plain text in a pill on `neel-raised`. It is not a coloured status light.
+  - The mode badge ("Basic mode" or "AI mode") is quiet: muted text in a hairline outline, so the wordmark leads. It is hidden below 420 px, where the Start screen's notes still name the mode.
+  - "My complaints (1)" is a text pill in the header, translated; the count appears once something is saved.
+- **Logo mark:** a 20 px kolam loop tied around a turmeric dot, 1.75 px stroke, before the wordmark. It is the progress loop, not a new symbol.
+- **Rice-flour ground:** behind every indigo screen, a fixed dot grid in chalk at 6 % (30 px pitch), a little brighter in a soft zone behind each kolam microphone. Paper screens cover it. CSS only: no images, no blur.
 
 ## Icons
 
