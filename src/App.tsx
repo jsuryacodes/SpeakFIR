@@ -47,6 +47,8 @@ export default function App() {
   const [answers, setAnswers] = useState<Answer[]>([]);
   // Changes made on the review screen, by tap or by voice. They win over what was read from the story.
   const [edits, setEdits] = useState<Edits>({});
+  // The edits as they were before the last change on the review screen, for its Undo.
+  const [editsBefore, setEditsBefore] = useState<Edits | null>(null);
   const [list, setList] = useState<Saved[]>(loadSaved);
   const [openRef, setOpenRef] = useState<string | null>(null);
   const opened = list.find((s) => s.ref === openRef);
@@ -317,7 +319,14 @@ export default function App() {
                 mode={useAI && remote ? 'ai' : 'basic'}
                 notice={notice}
                 listener={listener}
-                onEdit={(changes) => setEdits((e) => ({ ...e, ...changes }))}
+                onEdit={(changes) => {
+                  setEditsBefore(edits);
+                  setEdits((e) => ({ ...e, ...changes }));
+                }}
+                onUndo={() => {
+                  if (editsBefore) setEdits(editsBefore);
+                  setEditsBefore(null);
+                }}
                 onConfirm={confirmComplaint}
               />
             </Screen>

@@ -127,6 +127,12 @@
 
   /* Native textarea that grows with its text (Chrome, Safari 26+); a script covers the rest. */
   .grow-field { field-sizing: content; resize: none; overflow-wrap: anywhere; }
+  /* Faint ruled lines under a multi-line field on paper, one per line of text, so editing feels like writing on the sheet. */
+  .ruled {
+    background-image: linear-gradient(to bottom, transparent calc(1lh - 1px), rgb(23 27 69 / 0.12) calc(1lh - 1px));
+    background-size: 100% 1lh;
+    background-attachment: local;
+  }
 }
 
 @utility tabular { font-variant-numeric: tabular-nums; }

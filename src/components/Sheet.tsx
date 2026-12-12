@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import type { Complaint, Field } from '../../shared/schema.ts';
+import { KolamMark } from './Icons.tsx';
 
 export interface Section {
   id: string;
@@ -33,9 +34,12 @@ export function sectionText(c: Complaint, s: Section) {
 }
 
 /** "Please check" marks a detail SpeakFIR inferred but is not sure of. It is drawn in pencil until confirmed. */
+/** A detail is unsure when SpeakFIR guessed it and it has a value; an empty field just says "Not given". */
+export const isUnsure = (c: Complaint, s: Section) => s.fields.some((f) => c.uncertain.includes(f) && c[f].trim());
+
 export function CheckTag() {
   return (
-    <span className="ml-2 inline-flex items-center rounded-full bg-check-bg px-2 py-0.5 align-middle text-[0.8125rem] font-medium text-check-ink">
+    <span className="inline-flex items-center rounded-full bg-check-bg px-2 py-0.5 align-middle text-[0.9375rem] font-medium text-check-ink" style={{ fontStretch: '100%' }}>
       Please check
     </span>
   );
@@ -54,6 +58,7 @@ export function Sheet({
   editor,
   editing,
   heading = 'Your complaint',
+  letterhead,
 }: {
   complaint: Complaint;
   lang: string;
@@ -64,16 +69,31 @@ export function Sheet({
   editor?: (s: Section) => ReactNode;
   editing?: string | null;
   heading?: string;
+  /** The letterhead's date line ("Prepared on …"). With it, the sheet opens with a letterhead strip instead of a plain heading. */
+  letterhead?: string;
 }) {
+  // Wide sheets hang their labels in a column on the left; narrow ones (phones, the preview beside the questions)
+  // keep them above. Measured on the sheet itself, so zoom and the narrow preview both fall back to stacked labels.
+  const hang = preview ? '' : '@xl:grid @xl:grid-cols-[11rem_minmax(0,1fr)] @xl:gap-x-6';
   return (
-    <article className="paper px-5 py-6 sm:px-8 sm:py-8" aria-label={heading}>
-      <h2 className="display mb-5 text-2xl text-ink">{heading}</h2>
+    <article className="paper @container px-5 py-6 sm:px-8 sm:py-8" aria-label={heading}>
+      {letterhead ? (
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-ink/20 pb-4">
+          <span className="text-link">
+            <KolamMark size={22} />
+          </span>
+          <h2 className="display text-2xl text-ink">{heading}</h2>
+          <p className="tabular ml-auto text-base text-ink-2">{letterhead}</p>
+        </header>
+      ) : (
+        <h2 className="display mb-5 text-2xl text-ink">{heading}</h2>
+      )}
       <dl className="flex flex-col">
         {/* A section that arrives grows open, pushing the ones below down with it, so text never lands on the next label. */}
         <AnimatePresence initial={false}>
           {SECTIONS.map((s) => {
             const text = sectionText(complaint, s);
-            const unsure = s.fields.some((f) => complaint.uncertain.includes(f) && complaint[f].trim());
+            const unsure = isUnsure(complaint, s);
             if (preview && !text) return null;
             return (
               <motion.div
@@ -82,14 +102,15 @@ export function Sheet({
                 animate={{ height: 'auto', opacity: 1, paddingTop: 14, paddingBottom: 14 }}
                 transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                 data-section={s.id}
-                className={`-mx-3 rounded-md border-t border-desk px-3 transition-colors duration-300 first:border-t-0 ${preview ? 'overflow-hidden' : ''} ${active === s.id ? 'bg-highlight' : ''}`}
+                className={`-mx-3 border-t border-ink/15 px-3 transition-colors duration-300 first:border-t-0 ${hang} ${preview ? 'overflow-hidden' : ''} ${active === s.id ? 'bg-highlight' : ''}`}
               >
-                <dt className="display flex flex-wrap items-center gap-y-1 text-[1.0625rem] text-ink" style={{ fontStretch: '105%' }}>
-                  {s.label}
+                <dt id={`sec-${s.id}`} className="display flex flex-wrap items-center gap-x-2 gap-y-1 self-start text-[1.0625rem] text-ink @xl:pt-0.5" style={{ fontStretch: '105%' }}>
+                  <span className="text-balance">{s.label}</span>
                   {unsure && <CheckTag />}
-                  {tools && <span className="ml-auto flex gap-1">{tools(s)}</span>}
                 </dt>
-                <dd className="mt-1">
+                <dd className="mt-1 @xl:mt-0">
+                  {/* Change controls sit at the start of the details, outside the term, so the label reads alone. */}
+                  {tools && editing !== s.id && <span className="float-right -mt-1 ml-3 rtl:float-left">{tools(s)}</span>}
                   {editing !== s.id && (
                     <AnimatePresence mode="wait" initial={false}>
                       <motion.p
@@ -117,7 +138,7 @@ export function Sheet({
               initial={preview ? { height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0 } : false}
               animate={{ height: 'auto', opacity: 1, paddingTop: 14, paddingBottom: 14 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className={`-mx-3 border-t border-desk px-3 ${preview ? 'overflow-hidden' : ''}`}
+              className={`-mx-3 border-t border-ink/15 px-3 ${preview ? 'overflow-hidden' : ''}`}
               data-section="offences"
             >
               <dt className="display text-[1.0625rem] text-ink" style={{ fontStretch: '105%' }}>

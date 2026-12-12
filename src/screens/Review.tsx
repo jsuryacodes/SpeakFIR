@@ -5,8 +5,8 @@ import type { Answer } from '../../shared/extract.ts';
 import type { Complaint, Field } from '../../shared/schema.ts';
 import { GrowField } from '../components/GrowField.tsx';
 import { Icon } from '../components/Icons.tsx';
-import { OFFENCES_LABEL, SECTIONS, Sheet, sectionText, type Section } from '../components/Sheet.tsx';
-import { langById, ui, type LangId } from '../i18n.ts';
+import { OFFENCES_LABEL, SECTIONS, Sheet, isUnsure, sectionText, type Section } from '../components/Sheet.tsx';
+import { langById, ui, words, type LangId } from '../i18n.ts';
 import { canListen, findVoice, speak, stopSpeaking, type Listener } from '../speech.ts';
 
 const PHONE = /(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}/;
@@ -33,6 +33,7 @@ export function Review({
   notice,
   listener,
   onEdit,
+  onUndo,
   onConfirm,
 }: {
   lang: LangId;
@@ -43,6 +44,8 @@ export function Review({
   notice?: string;
   listener: Listener;
   onEdit: (changes: Partial<Record<Field, string>>) => void;
+  /** Puts back the edits as they were before the last change, so a guessed detail returns to pencil. */
+  onUndo: () => void;
   onConfirm: () => void;
 }) {
   const L = langById(lang);
@@ -51,7 +54,16 @@ export function Review({
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<Partial<Record<Field, string>>>({});
   const [voiceFor_, setVoiceFor] = useState<string | null>(null);
-  const [undo, setUndo] = useState<{ section: string; before: Partial<Record<Field, string>> } | null>(null);
+  const [undo, setUndo] = useState<{ section: string; confirmed?: boolean } | null>(null);
+  // The section last spoken to, so a recognition error can be shown where the person was looking.
+  const [spokeTo, setSpokeTo] = useState<string | null>(null);
+  // One live region for the whole screen, always mounted, so screen readers hear each change.
+  const [announce, setAnnounce] = useState('');
+  const w = words(lang);
+  const voiceError = listener.error ? (listener.error === 'no-speech' ? w.cantHear : 'Voice typing stopped. Please try again, or tap the pencil to type.') : '';
+  useEffect(() => {
+    if (voiceError) setAnnounce(voiceError);
+  }, [voiceError]);
   const stopped = useRef(false);
   const canRead = !!findVoice('en');
 
@@ -96,9 +108,9 @@ export function Review({
     next();
   };
 
-  const change = (section: string, changes: Partial<Record<Field, string>>) => {
-    const before = Object.fromEntries(Object.keys(changes).map((f) => [f, complaint[f as Field]]));
-    setUndo({ section, before });
+  const change = (section: string, changes: Partial<Record<Field, string>>, confirmed = false) => {
+    setUndo({ section, confirmed });
+    setAnnounce(confirmed ? u.markedRight : u.changed);
     onEdit(changes);
   };
 
@@ -108,11 +120,29 @@ export function Review({
     setReading(null);
     setEditing(null);
     setVoiceFor(s.id);
+    setSpokeTo(s.id);
+    setAnnounce('Listening. Say what to change.');
     void listener.start((said) => {
       listener.stop();
       const field = s.id === 'complainant' && PHONE.test(said) ? 'contact' : mainField(s);
       change(s.id, { [field]: field === 'contact' ? said : applyVoiceEdit(complaint[field], said) });
     });
+  };
+
+  // Opening the editor puts the cursor in its field; closing it (Save, Cancel or Escape) returns focus to that
+  // section's edit button, so keyboard and screen-reader users never lose their place.
+  const closedFrom = useRef<string | null>(null);
+  useEffect(() => {
+    if (editing) {
+      document.querySelector<HTMLElement>(`[data-section="${editing}"] form :is(input, textarea)`)?.focus();
+    } else if (closedFrom.current) {
+      document.querySelector<HTMLElement>(`[data-section="${closedFrom.current}"] [data-edit]`)?.focus();
+      closedFrom.current = null;
+    }
+  }, [editing]);
+  const closeEditor = () => {
+    closedFrom.current = editing;
+    setEditing(null);
   };
 
   const openEditor = (s: Section) => {
@@ -122,28 +152,29 @@ export function Review({
     setDraft(Object.fromEntries((s.id === 'complainant' ? (['name', 'contact'] as Field[]) : [mainField(s)]).map((f) => [f, complaint[f]])));
   };
 
+  // Edit and speak sit together in one quiet pill: ink-2 at rest, link colour on hover or focus. The pill is small,
+  // but each button's hit area is 48px tall and wide.
+  const toolButton = 'relative grid h-9 w-12 place-items-center rounded-full transition-[color,background-color,scale] duration-150 before:absolute before:inset-x-0 before:-inset-y-1.5 hover:text-link focus-visible:text-link active:scale-[0.97]';
   const tools = (s: Section) => (
-    <>
-      <button
-        type="button"
-        onClick={() => openEditor(s)}
-        aria-label={`Edit ${s.label}`}
-        className="grid size-11 place-items-center rounded-full text-link hover:bg-desk"
-      >
-        <Icon name="pencil" size={20} />
+    <span className="inline-flex items-center rounded-full bg-paper ring-1 ring-ink/15">
+      <button type="button" data-edit onClick={() => openEditor(s)} aria-label={`Edit ${s.label}`} className={`${toolButton} text-ink-2`}>
+        <Icon name="pencil" size={18} />
       </button>
       {canListen && (
-        <button
-          type="button"
-          onClick={() => sayChange(s)}
-          aria-pressed={voiceFor_ === s.id && listener.listening}
-          aria-label={`Say a change to ${s.label}`}
-          className={`grid size-11 place-items-center rounded-full hover:bg-desk ${voiceFor_ === s.id && listener.listening ? 'bg-highlight text-ink' : 'text-link'}`}
-        >
-          <Icon name="mic" size={20} />
-        </button>
+        <>
+          <span aria-hidden="true" className="h-5 w-px bg-ink/15" />
+          <button
+            type="button"
+            onClick={() => sayChange(s)}
+            aria-pressed={voiceFor_ === s.id && listener.listening}
+            aria-label={`Say a change to ${s.label}`}
+            className={`${toolButton} ${voiceFor_ === s.id && listener.listening ? 'bg-highlight text-ink' : 'text-ink-2'}`}
+          >
+            <Icon name="mic" size={18} />
+          </button>
+        </>
       )}
-    </>
+    </span>
   );
 
   const editor = (s: Section) => {
@@ -151,80 +182,110 @@ export function Review({
       return (
         <AnimatePresence initial={false}>
           {voiceFor_ === s.id && listener.listening && (
-            <motion.p key="listen" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-2 text-base text-ink-2" aria-live="polite">
+            <motion.p key="listen" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-2 text-base text-ink-2">
               Listening. Say what to change, for example “it was two men, not three”.
             </motion.p>
           )}
+          {spokeTo === s.id && voiceError && !listener.listening && (
+            <motion.p key="error" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-2 text-base text-ink-2">
+              {voiceError}
+            </motion.p>
+          )}
           {undo?.section === s.id && (
-            <motion.p key="undo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-2 flex items-center gap-2 text-base text-ink-2" aria-live="polite">
-              Changed.
+            <motion.p key="undo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-2 flex items-center gap-2 text-base text-ink-2">
+              <span lang={L.tag}>{undo.confirmed ? u.markedRight : u.changed}</span>
               <button
                 type="button"
+                lang={L.tag}
                 onClick={() => {
-                  onEdit(undo.before);
+                  onUndo();
                   setUndo(null);
+                  setAnnounce('');
+                  // The Undo button goes away; keep the keyboard on this section.
+                  requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-section="${s.id}"] [data-edit]`)?.focus());
                 }}
-                className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 font-medium text-link underline underline-offset-4"
+                className="inline-flex min-h-12 items-center gap-1 rounded-full px-2 font-medium text-link underline underline-offset-4"
               >
                 <Icon name="undo" size={18} />
-                Undo
+                {u.undo}
               </button>
             </motion.p>
           )}
-          {s.fields.some((f) => complaint.uncertain.includes(f)) && undo?.section !== s.id && (
+          {isUnsure(complaint, s) && undo?.section !== s.id && (
             <motion.div key="confirm" className="mt-2">
               <button
                 type="button"
-                onClick={() => change(s.id, { [mainField(s)]: complaint[mainField(s)] })}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-base font-medium text-link ring-1 ring-link/40 hover:bg-desk"
+                lang={L.tag}
+                onClick={() => change(s.id, Object.fromEntries(s.fields.filter((f) => complaint.uncertain.includes(f)).map((f) => [f, complaint[f]])), true)}
+                className="inline-flex min-h-12 items-center gap-1.5 rounded-full px-3 text-base font-medium text-link ring-1 ring-link/40 hover:bg-desk active:scale-[0.97]"
               >
                 <Icon name="check" size={18} />
-                This is right
+                {u.isRight}
               </button>
             </motion.div>
           )}
         </AnimatePresence>
       );
     }
+    // Writing on the paper itself: a ruled line under the words, no grey box, and the section's own heading as the
+    // field's name. Only the complainant section, with two fields, names each one.
+    // Focus shows as a thicker indigo rule and a highlighter wash, instead of a box around a field that has no box.
+    const field = 'w-full rounded-none border-b-2 border-ink-2 bg-transparent px-0 text-lg text-ink focus-visible:border-b-[3px] focus-visible:border-link focus-visible:bg-highlight/45 focus-visible:outline-none';
     return (
       <form
-        className="mt-2 flex flex-col gap-3"
+        className="mt-1 flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
           change(s.id, draft);
-          setEditing(null);
+          closeEditor();
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') closeEditor();
         }}
       >
-        {Object.keys(draft).map((f) => (
-          <label key={f} className="flex flex-col gap-1 text-base text-ink-2">
-            {f === 'contact' ? 'Phone number' : f === 'name' ? 'Name' : s.label}
-            {f === 'contact' || f === 'name' ? (
+        {Object.keys(draft).map((f) => {
+          const two = s.id === 'complainant';
+          const input =
+            f === 'contact' || f === 'name' ? (
               <input
                 name={f}
                 type={f === 'contact' ? 'tel' : 'text'}
                 autoComplete={f === 'contact' ? 'tel' : 'name'}
+                aria-labelledby={two ? undefined : `sec-${s.id}`}
                 value={draft[f as Field] ?? ''}
                 onChange={(e) => setDraft({ ...draft, [f]: e.target.value })}
-                className="min-h-12 rounded-[var(--radius-field)] bg-desk px-3 text-lg text-ink"
+                className={`min-h-12 ${field}`}
               />
             ) : (
               <GrowField
                 name={f}
                 autoComplete="off"
                 dir="auto"
+                aria-labelledby={`sec-${s.id}`}
                 value={draft[f as Field] ?? ''}
                 onChange={(e) => setDraft({ ...draft, [f]: e.target.value })}
-                className="min-h-[4lh] rounded-[var(--radius-field)] bg-desk px-3 py-2 text-lg text-ink"
+                className={`ruled min-h-[4lh] py-0 ${field}`}
               />
-            )}
-          </label>
-        ))}
-        <div className="flex gap-3">
-          <button type="submit" className="min-h-12 rounded-full bg-link px-5 font-semibold text-paper hover:bg-ink">
-            Save
+            );
+          return two ? (
+            <label key={f} className="flex flex-col gap-1 text-base text-ink-2">
+              {f === 'contact' ? 'Phone number' : 'Name'}
+              {input}
+            </label>
+          ) : (
+            <div key={f}>{input}</div>
+          );
+        })}
+        <div className="flex items-center gap-2">
+          <button
+            type="submit"
+            lang={L.tag}
+            className="relative inline-flex h-10 items-center rounded-full bg-link px-5 text-base font-semibold text-paper before:absolute before:inset-x-0 before:-inset-y-1 hover:bg-ink active:scale-[0.97]"
+          >
+            {u.save}
           </button>
-          <button type="button" onClick={() => setEditing(null)} className="min-h-12 rounded-full px-4 text-link underline underline-offset-4">
-            Cancel
+          <button type="button" lang={L.tag} onClick={closeEditor} className="min-h-12 px-3 text-base text-link underline underline-offset-4">
+            {u.cancel}
           </button>
         </div>
       </form>
@@ -239,7 +300,10 @@ export function Review({
             Check your complaint
           </h1>
           <p className="mt-2 text-ink-2">
-            Change anything that is wrong: tap the pencil to type, or the microphone to say it. Parts marked “Please check” are SpeakFIR’s best guess.
+            {canListen
+              ? 'Change anything that is wrong: tap the pencil to type, or the microphone to say it.'
+              : 'Change anything that is wrong: tap the pencil to type it.'}{' '}
+            Parts marked “Please check” are SpeakFIR’s best guess.
           </p>
         </div>
         {canRead && (
@@ -262,10 +326,27 @@ export function Review({
         </p>
       )}
 
-      <Sheet complaint={complaint} lang={L.tag} active={reading} tools={tools} editor={editor} editing={editing} heading="Your complaint" />
+      <p aria-live="polite" className="sr-only">
+        {announce}
+      </p>
 
-      <details className="rounded-[var(--radius-field)] bg-paper px-5 py-4 ring-1 ring-desk">
-        <summary className="cursor-pointer font-semibold text-link">Your own words</summary>
+      <Sheet
+        complaint={complaint}
+        lang={L.tag}
+        active={reading}
+        tools={tools}
+        editor={editor}
+        editing={editing}
+        heading="Your complaint"
+        letterhead={`Prepared on ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}`}
+      />
+
+      {/* Their words stay theirs: kept beside the formal version, quiet but one tap away. */}
+      <details className="group border-t border-ink/15 px-1">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 font-semibold text-link underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
+          Your own words
+          <span className="text-base font-normal text-ink-2 group-open:hidden">(show)</span>
+        </summary>
         <p lang={L.tag} dir="auto" className="mt-3 whitespace-pre-line text-ink-2">
           {story}
         </p>
@@ -283,20 +364,23 @@ export function Review({
         )}
       </details>
 
-      <div className="sticky bottom-0 -mx-4 bg-desk/95 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6">
-        <button
-          type="button"
-          onClick={() => {
-            stopSpeaking();
-            listener.stop();
-            onConfirm();
-          }}
-          lang={L.tag}
-          dir={L.rtl ? 'rtl' : undefined}
-          className="min-h-14 w-full rounded-full bg-neel px-6 text-lg font-semibold text-chalk hover:bg-neel-deep"
-        >
-          {u.getComplaint}
-        </button>
+      {/* Full width, so the bar has no edge floating in the middle of the desk. */}
+      <div className="sticky bottom-0 ml-[calc(50%-50vw)] w-screen border-t border-ink/10 bg-desk pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6">
+          <button
+            type="button"
+            onClick={() => {
+              stopSpeaking();
+              listener.stop();
+              onConfirm();
+            }}
+            lang={L.tag}
+            dir={L.rtl ? 'rtl' : undefined}
+            className="min-h-14 w-full rounded-full bg-neel px-6 text-lg font-semibold text-chalk transition-[background-color,scale] duration-150 hover:bg-neel-deep active:scale-[0.97]"
+          >
+            {u.getComplaint}
+          </button>
+        </div>
       </div>
     </div>
   );
