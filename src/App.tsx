@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { analyze, emergencyCount, progress as measure, type Answer } from '../shared/extract.ts';
 import type { Analysis, Field } from '../shared/schema.ts';
 import { EmergencyBand } from './components/EmergencyBand.tsx';
-import { Icon } from './components/Icons.tsx';
+import { Icon, KolamMark } from './components/Icons.tsx';
 import { Screen } from './components/Screen.tsx';
 import { guessLang, langById, ui, words, type LangId } from './i18n.ts';
 import { canListen, useListener } from './speech.ts';
@@ -234,7 +234,8 @@ export default function App() {
             <Icon name="back" />
           </button>
         )}
-        <span translate="no" className="display mr-auto text-2xl tracking-tight">
+        <span translate="no" className="display mr-auto inline-flex items-center gap-2 text-2xl tracking-tight">
+          <KolamMark />
           SpeakFIR
         </span>
         <span lang={L.tag} className="rounded-full bg-neel-raised px-3 py-1 text-sm whitespace-nowrap text-chalk">
@@ -257,7 +258,7 @@ export default function App() {
       <main
         id="main"
         tabIndex={-1}
-        className={`min-h-[calc(100dvh-7rem)] overflow-x-clip transition-colors delay-[280ms] duration-300 ease-out-expo focus:outline-none motion-reduce:transition-none print:bg-white ${screen === 'review' ? 'bg-desk' : 'bg-neel'}`}
+        className={`min-h-[calc(100dvh-7rem)] overflow-x-clip transition-colors delay-[280ms] duration-300 ease-out-expo focus:outline-none motion-reduce:transition-none print:bg-white ${screen === 'review' ? 'bg-desk' : 'bg-transparent'}`}
       >
         <AnimatePresence mode="wait" initial={false}>
           {screen === 'start' && (

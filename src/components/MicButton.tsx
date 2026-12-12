@@ -28,6 +28,7 @@ export function MicButton({
       className="group mx-auto flex flex-col items-center gap-1 rounded-3xl focus-visible:outline-none"
     >
       <span className="relative grid place-items-center" style={{ width: size, height: size }}>
+        <span aria-hidden="true" className="ground-glow pointer-events-none absolute -inset-1/4 print:hidden" />
         <KolamRing size={size} listening={listening} levels={levels} drawIn={drawIn} />
         <span
           className="absolute grid place-items-center rounded-full bg-chalk text-neel transition-transform duration-150 ease-out group-hover:scale-[1.03] group-active:scale-[0.97] group-focus-visible:outline-3 group-focus-visible:outline-offset-4 group-focus-visible:outline-haldi"

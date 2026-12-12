@@ -75,6 +75,17 @@
   :focus-visible { outline: 3px solid var(--color-haldi); outline-offset: 3px; }
   textarea, input { caret-color: var(--color-haldi); }
 
+  /* Rice-flour ground: the kolam's dot grid, fixed to the viewport behind every indigo screen. Paper screens cover it. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(circle, rgb(243 244 251 / 0.06) 1.2px, transparent 1.7px);
+    background-size: 30px 30px;
+  }
+
   /* Indian scripts need more room for vowel signs above and below the line. */
   :is(:lang(hi), :lang(mr), :lang(bn), :lang(gu), :lang(pa), :lang(ta), :lang(te), :lang(kn), :lang(ml)) { line-height: 1.75; }
   /* Bengali and Punjabi share the danda with Devanagari: put their own fonts first. */
@@ -84,6 +95,13 @@
 }
 
 @layer components {
+  /* The same grid, a little brighter in a soft zone behind the main kolam. Fixed attachment keeps its dots on the page's grid. */
+  .ground-glow {
+    background-image: radial-gradient(circle, rgb(243 244 251 / 0.03) 1.2px, transparent 1.7px);
+    background-size: 30px 30px;
+    background-attachment: fixed;
+    mask-image: radial-gradient(closest-side, #000 45%, transparent);
+  }
   .paper {
     color-scheme: light;
     background: var(--color-paper);
@@ -117,6 +135,7 @@
 @media print {
   @page { size: A4; margin: 16mm 16mm 18mm; }
   html, body { background: #fff !important; color: #000; }
+  body::before { display: none; }
   body { font-size: 11pt; line-height: 1.5; }
   .paper-screen { background: #fff !important; }
   .print-doc { box-shadow: none !important; border-radius: 0; max-width: none; padding: 0 !important; color: #000; }

@@ -22,6 +22,22 @@ const paths = {
   plus: 'M12 5v14M5 12h14',
 } as const;
 
+/** The logo mark: one kolam loop tied around a turmeric dot. */
+export function KolamMark({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+      <path
+        d="M2 19.5h3.5c6 0 12.5-3.5 12.5-9a6 6 0 0 0-12 0c0 5.5 6.5 9 12.5 9H22"
+        stroke="currentColor"
+        strokeWidth={1.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="10.5" r="2" fill="var(--color-haldi)" />
+    </svg>
+  );
+}
+
 export type IconName = keyof typeof paths;
 
 export function Icon({ name, size = 24, ...rest }: { name: IconName; size?: number } & SVGProps<SVGSVGElement>) {
