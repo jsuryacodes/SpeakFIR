@@ -16,8 +16,8 @@ The line does four jobs:
 
 | Moment | What the line does |
 |---|---|
-| Start | It loops around the microphone, which sits where the kolam's central dot would be. It draws itself once, then rests. |
-| Listening | The loops swell and settle with the level of your voice (Web Audio `AnalyserNode`). Your voice draws the line. |
+| Start | It loops around the microphone, which sits where the kolam's central dot would be. The dots are placed faintly, the line draws itself in one stroke (1.4 s) and each dot lights in turmeric as the line passes it. Then it breathes (6 s, 1.5 %) while one turmeric dot at a time brightens, like a lamp-lit doorway at dusk. |
+| Listening | The loops swell and settle with the level of your voice (Web Audio `AnalyserNode`), and a turmeric pen travels the line at a speed set by your voice's energy, redrawing the kolam in turmeric over chalk, lap after lap. When you stop, it finishes its lap and settles. Your voice draws the line. A press sends one haldi ripple out along the loops. |
 | Follow-up questions | Progress is a row of dots, one for each detail. When you give a detail, the line loops around its dot in turmeric. A skipped detail keeps a bare dot. |
 | Confirmation | The line closes into a complete figure around your reference number. The reference number seeds the figure (6, 8, 10 or 12 loops, their size and turn), so every complaint gets its own drawing. |
 
