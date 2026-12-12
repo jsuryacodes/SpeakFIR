@@ -63,6 +63,15 @@ export function ClosingKolam({ seed, size = 280, delay = 0, duration = 1.6, stil
   );
 }
 
+/** A small, still kolam for quiet moments: nothing saved yet, the microphone blocked, a slow connection. */
+export function QuietKolam({ size = 64 }: { size?: number }) {
+  return (
+    <span aria-hidden="true" className="relative inline-grid shrink-0 opacity-80" style={{ width: size, height: size }}>
+      <ClosingKolam seed="284613" size={size} still />
+    </span>
+  );
+}
+
 /**
  * The same figure, small and still, inked on the letter like a stamp. Prints as a plain line drawing.
  * `press` stamps it on: it lands from 1.15 to 1 as the ink spreads and settles (`delay` in seconds). It stamps when it

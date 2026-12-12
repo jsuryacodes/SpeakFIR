@@ -98,6 +98,23 @@
     .word-in { animation: word-in 360ms var(--ease-out-expo) both; }
     @keyframes word-in { from { opacity: 0; } }
 
+    /* Primary pills: a chalk sheen sweeps across once on hover (desktop pointers only; decoration, not an affordance). */
+    @media (hover: hover) and (pointer: fine) {
+      .sheen { overflow: hidden; isolation: isolate; }
+      .sheen::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.85) 50%, transparent 65%);
+        translate: -110% 0;
+      }
+      .sheen:hover::after { translate: 110% 0; transition: translate 750ms var(--ease-out-expo); }
+    }
+    /* On touch, primary pills press in a touch deeper. */
+    @media (hover: none) { .sheen:active:not(:disabled) { scale: 0.96; filter: brightness(0.94); } }
+
     /* The chosen language's turmeric loop draws itself once (400ms). With reduced motion it is simply there. */
     .chip-loop { stroke-dasharray: 1; animation: chip-loop 400ms var(--ease-out-expo) both; }
     @keyframes chip-loop { from { stroke-dashoffset: 1; } }

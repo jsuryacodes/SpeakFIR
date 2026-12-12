@@ -140,7 +140,7 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
             <p {...t} className="mr-auto">
               {u.unfinished}
             </p>
-            <button type="button" onClick={resume} {...t} className="min-h-12 rounded-full bg-chalk px-5 font-semibold text-neel hover:bg-white">
+            <button type="button" onClick={resume} {...t} className="sheen relative min-h-12 rounded-full bg-chalk px-5 font-semibold text-neel hover:bg-white">
               {u.continueIt}
             </button>
             <button type="button" onClick={discard} {...t} className="min-h-12 rounded-full px-4 text-muted underline underline-offset-4 hover:text-chalk">

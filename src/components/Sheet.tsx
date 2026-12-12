@@ -129,7 +129,7 @@ export function Sheet({
                 </dt>
                 <dd className="mt-1 @xl:mt-0">
                   {/* Change controls sit at the start of the details, outside the term, so the label reads alone. */}
-                  {tools && editing !== s.id && <span className="float-right -mt-1 ml-3 rtl:float-left">{tools(s)}</span>}
+                  {tools && editing !== s.id && <span className="relative z-[1] float-right -mt-1 ml-3 rtl:float-left">{tools(s)}</span>}
                   {editing !== s.id && (
                     <AnimatePresence mode="wait" initial={ready.current}>
                       {/* A detail writes itself in: pencil grey, then ink drawn across it from where reading starts,
@@ -149,14 +149,14 @@ export function Sheet({
                           <motion.span
                             aria-hidden="true"
                             dir="auto"
-                            className={`absolute inset-0 whitespace-pre-line ${text ? 'text-ink' : 'text-ink-2'}`}
+                            className={`pointer-events-none absolute inset-0 whitespace-pre-line ${text ? 'text-ink' : 'text-ink-2'}`}
                             initial={reduce ? false : { clipPath: RTL.test(text) ? 'inset(0 0% 0 100%)' : 'inset(0 100% 0 0%)' }}
                             animate={{ clipPath: 'inset(0 0% 0 0%)' }}
                             transition={{ duration: 0.75, delay: 0.08, ease: [0.4, 0, 0.2, 1] }}
                           >
                             {/* The same pill, invisible, so the ink copy wraps around it exactly as the text does. */}
                             {tools && (
-                              <span inert className="invisible float-right -mt-1 ml-3 rtl:float-left">
+                              <span inert data-ghost className="invisible float-right -mt-1 ml-3 rtl:float-left">
                                 {tools(s)}
                               </span>
                             )}

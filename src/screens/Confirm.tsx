@@ -8,6 +8,27 @@ import { langById, ui } from '../i18n.ts';
 import { letterBlocks, timestamp, type Saved } from '../letter.ts';
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
+
+/**
+ * The Download PDF icon. On press its arrow draws downward into the tray; once the print dialog has opened it turns
+ * into a check, then back after a few seconds. With reduced motion it simply changes.
+ */
+function DownloadMark({ state }: { state: 'idle' | 'drawing' | 'done' }) {
+  const reduce = useReducedMotion();
+  const draw = { initial: reduce ? (false as const) : { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: 0.26, ease: 'easeOut' as const } };
+  return (
+    <svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {state === 'done' ? (
+        <motion.path key="check" d="M5 12.5l4.5 4.5L19 7.5" {...draw} />
+      ) : (
+        <>
+          <motion.path key={state} d="M12 4v11M7.5 10.5L12 15l4.5-4.5" {...(state === 'drawing' ? draw : { initial: false })} />
+          <path d="M5 19.5h14" />
+        </>
+      )}
+    </svg>
+  );
+}
 /**
  * The seal, in seconds from the moment Confirm appears. (Before it: 220 ms of the review sheet lifting, and on desktop
  * the sheet itself morphing into the letter as a view transition, under the same paper.)
@@ -38,6 +59,26 @@ export function Confirm({
   const heading = useRef<HTMLHeadingElement>(null);
   // The paper takes the stamp with a single 2px settle.
   const [stamped, setStamped] = useState(false);
+  const [printing, setPrinting] = useState<'idle' | 'drawing' | 'done'>('idle');
+  useEffect(() => {
+    let back = 0;
+    const opened = () => {
+      setPrinting('done');
+      clearTimeout(back);
+      back = window.setTimeout(() => setPrinting('idle'), 4000);
+    };
+    addEventListener('beforeprint', opened);
+    return () => {
+      removeEventListener('beforeprint', opened);
+      clearTimeout(back);
+    };
+  }, []);
+  const download = () => {
+    if (reduce) return print();
+    setPrinting('drawing');
+    // Let the arrow draw before the browser's print dialog takes over the page.
+    setTimeout(() => print(), 280);
+  };
   const desk = innerWidth >= 1024;
   const figure = desk ? 232 : 240;
 
@@ -160,10 +201,10 @@ export function Confirm({
               <motion.div className="flex flex-wrap justify-center gap-3" {...rise(2)}>
                 <button
                   type="button"
-                  onClick={() => print()}
-                  className="inline-flex min-h-14 items-center gap-2 rounded-full bg-chalk px-6 text-lg font-semibold text-neel hover:bg-white"
+                  onClick={download}
+                  className="sheen relative inline-flex min-h-14 items-center gap-2 rounded-full bg-chalk px-6 text-lg font-semibold text-neel hover:bg-white"
                 >
-                  <Icon name="download" />
+                  <DownloadMark state={printing} />
                   <span lang={L.tag}>{u.downloadPdf}</span>
                 </button>
                 <button

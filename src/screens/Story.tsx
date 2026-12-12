@@ -128,7 +128,7 @@ export function Story({
             onClick={submit}
             disabled={!story.trim() || busy}
             {...t}
-            className="min-h-14 w-full rounded-full bg-chalk px-6 text-lg font-semibold text-neel transition-colors hover:bg-white disabled:cursor-not-allowed disabled:bg-transparent disabled:text-muted disabled:ring-1 disabled:ring-muted/40"
+            className="sheen relative min-h-14 w-full rounded-full bg-chalk px-6 text-lg font-semibold text-neel transition-colors hover:bg-white disabled:cursor-not-allowed disabled:bg-transparent disabled:text-muted disabled:ring-1 disabled:ring-muted/40"
           >
             {busy ? u.reading : u.continue}
           </button>

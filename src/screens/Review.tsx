@@ -110,6 +110,14 @@ export function Review({
     next();
   };
 
+  // "Changed. Undo" steps aside on its own after a while; the change stays.
+  useEffect(() => {
+    if (!undo) return;
+    // Never while the keyboard is on it.
+    const t = setTimeout(() => !document.activeElement?.closest('[data-undo]') && setUndo(null), 8000);
+    return () => clearTimeout(t);
+  }, [undo]);
+
   const change = (section: string, changes: Partial<Record<Field, string>>, confirmed = false) => {
     setUndo({ section, confirmed });
     setAnnounce(confirmed ? u.markedRight : u.changed);
@@ -138,7 +146,7 @@ export function Review({
     if (editing) {
       document.querySelector<HTMLElement>(`[data-section="${editing}"] form :is(input, textarea)`)?.focus();
     } else if (closedFrom.current) {
-      document.querySelector<HTMLElement>(`[data-section="${closedFrom.current}"] [data-edit]`)?.focus();
+      document.querySelector<HTMLElement>(`[data-section="${closedFrom.current}"] [data-edit]:not([data-ghost] *)`)?.focus();
       closedFrom.current = null;
     }
   }, [editing]);
@@ -194,7 +202,15 @@ export function Review({
             </motion.p>
           )}
           {undo?.section === s.id && (
-            <motion.p key="undo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-2 flex items-center gap-2 text-base text-ink-2">
+            <motion.p
+              key="undo"
+              data-undo
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 12 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-2 flex items-center gap-2 text-base text-ink-2"
+            >
               <span lang={L.tag}>{undo.confirmed ? u.markedRight : u.changed}</span>
               <button
                 type="button"
@@ -204,7 +220,7 @@ export function Review({
                   setUndo(null);
                   setAnnounce('');
                   // The Undo button goes away; keep the keyboard on this section.
-                  requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-section="${s.id}"] [data-edit]`)?.focus());
+                  requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-section="${s.id}"] [data-edit]:not([data-ghost] *)`)?.focus());
                 }}
                 className="inline-flex min-h-12 items-center gap-1 rounded-full px-2 font-medium text-link underline underline-offset-4"
               >
@@ -234,7 +250,11 @@ export function Review({
     // Focus shows as a thicker indigo rule and a highlighter wash, instead of a box around a field that has no box.
     const field = 'w-full rounded-none border-b-2 border-ink-2 bg-transparent px-0 text-lg text-ink focus-visible:border-b-[3px] focus-visible:border-link focus-visible:bg-highlight/45 focus-visible:outline-none';
     return (
-      <form
+      // The editor unfolds downward from the line the words sat on.
+      <motion.form
+        initial={{ opacity: 0, clipPath: 'inset(-2% -4% 100% -4%)' }}
+        animate={{ opacity: 1, clipPath: 'inset(-12% -4% -12% -4%)' }}
+        transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
         className="mt-1 flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
@@ -290,7 +310,7 @@ export function Review({
             {u.cancel}
           </button>
         </div>
-      </form>
+      </motion.form>
     );
   };
 
@@ -388,7 +408,7 @@ export function Review({
             }}
             lang={L.tag}
             dir={L.rtl ? 'rtl' : undefined}
-            className="min-h-14 w-full rounded-full bg-chalk px-6 text-lg font-semibold text-neel transition-[background-color] duration-150 hover:bg-white"
+            className="sheen relative min-h-14 w-full rounded-full bg-chalk px-6 text-lg font-semibold text-neel transition-[background-color] duration-150 hover:bg-white"
           >
             {u.getComplaint}
           </button>

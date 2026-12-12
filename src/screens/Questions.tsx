@@ -52,6 +52,12 @@ export function Questions(props: Omit<Parameters<typeof Asking>[0], 'question'> 
 
 /** The final AI pass: the line keeps moving while the complaint is written up. */
 function Writing({ complaint, lang }: { complaint: Complaint; lang: LangId }) {
+  // After 12 seconds, a kind word about the wait.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), 12000);
+    return () => clearTimeout(t);
+  }, []);
   return (
     <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-6 pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
       <div className="flex flex-col items-center gap-6 pt-6 text-center">
@@ -60,6 +66,12 @@ function Writing({ complaint, lang }: { complaint: Complaint; lang: LangId }) {
           Writing your complaint properly…
         </h1>
         <p className="max-w-md text-muted">This takes a few seconds. Your answers are being put together in clear English.</p>
+        {slow && (
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="max-w-md text-chalk" aria-live="polite">
+            Still writing. A slow connection can take a little longer. Your answers are safe on this phone, and if it does not
+            finish, SpeakFIR carries on in basic mode.
+          </motion.p>
+        )}
       </div>
       <aside className="hidden lg:block">
         <Sheet complaint={complaint} lang={langById(lang).tag} preview heading="Your complaint so far" />
@@ -284,7 +296,7 @@ function Asking({
               type="submit"
               disabled={!answer.trim() || busy}
               lang={L.tag}
-              className="min-h-14 flex-1 rounded-full bg-chalk px-6 text-lg font-semibold text-neel transition-colors hover:bg-white disabled:cursor-not-allowed disabled:bg-transparent disabled:text-muted disabled:ring-1 disabled:ring-muted/40"
+              className="sheen relative min-h-14 flex-1 rounded-full bg-chalk px-6 text-lg font-semibold text-neel transition-colors hover:bg-white disabled:cursor-not-allowed disabled:bg-transparent disabled:text-muted disabled:ring-1 disabled:ring-muted/40"
             >
               {w.next}
             </button>

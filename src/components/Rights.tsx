@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'motion/react';
 import type { Complaint } from '../../shared/schema.ts';
 import { CYBER_PORTAL, NATIONAL_PORTAL, PORTALS } from '../portals.ts';
 import { Icon } from './Icons.tsx';
@@ -85,13 +86,9 @@ export function NextSteps({ steps, done, onToggle }: { steps: string[]; done: st
           const id = String(i);
           return (
             <li key={id}>
-              <label className="-mx-2 flex min-h-12 cursor-pointer gap-3 rounded-lg px-2 py-2.5 text-base hover:bg-neel-hover/50">
-                <input
-                  type="checkbox"
-                  checked={done.includes(id)}
-                  onChange={() => onToggle(id)}
-                  className="mt-1 size-5 shrink-0 accent-haldi"
-                />
+              <label className="-mx-2 flex min-h-12 cursor-pointer gap-3 rounded-lg px-2 py-2.5 text-base hover:bg-neel-hover/50 has-focus-visible:outline-3 has-focus-visible:outline-haldi">
+                <input type="checkbox" checked={done.includes(id)} onChange={() => onToggle(id)} className="sr-only" />
+                <Tick on={done.includes(id)} />
                 <span className={done.includes(id) ? 'text-muted line-through decoration-muted/60' : ''}>{s}</span>
               </label>
             </li>
@@ -99,6 +96,34 @@ export function NextSteps({ steps, done, onToggle }: { steps: string[]; done: st
         })}
       </ul>
     </section>
+  );
+}
+
+/**
+ * A tick drawn the way the threshold line is: it loops round a turmeric dot, then lifts into a tick (450 ms).
+ * Unticked, it is a quiet ring. With reduced motion the tick is simply there.
+ */
+function Tick({ on }: { on: boolean }) {
+  const reduce = useReducedMotion();
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="mt-0.5 shrink-0">
+      <rect x="1.5" y="1.5" width="21" height="21" rx="7" stroke="var(--color-muted)" strokeOpacity={on ? 0.25 : 0.7} strokeWidth="1.5" />
+      {on && (
+        <>
+          <motion.path
+            d="M4.5 13.5c2.2 0 3.6-1 3.6-2.6a1.8 1.8 0 0 0-3.6 0c0 2.4 2.6 4.6 4.6 6.6L19.5 6"
+            stroke="var(--color-haldi)"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={reduce ? false : { pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          />
+          <motion.circle cx="6.3" cy="10.9" r="1.1" fill="var(--color-haldi)" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} />
+        </>
+      )}
+    </svg>
   );
 }
 
