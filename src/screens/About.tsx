@@ -4,7 +4,8 @@ import { ClosingKolam, KolamSeal, figure } from '../components/ClosingKolam.tsx'
 import { EmergencyBand } from '../components/EmergencyBand.tsx';
 import { Icon, KolamMark, type IconName } from '../components/Icons.tsx';
 import { KolamProgress } from '../components/KolamProgress.tsx';
-import { LANGS, about, guessLang, langById, ui, words, type LangId } from '../i18n.ts';
+import { LANGS, guessLang, langById, ui, words, type LangId } from '../i18n.ts';
+import { about } from '../i18n-about.ts';
 import { RisingLines } from './Start.tsx';
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
@@ -205,7 +206,7 @@ export function About() {
   const cta = (
     <a
       href="/"
-      className="sheen relative inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-chalk px-8 text-lg font-semibold text-neel hover:bg-white"
+      className="sheen relative inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-chalk px-8 py-2 text-center text-lg leading-snug font-semibold text-neel hover:bg-white"
     >
       <Icon name="mic" size={22} />
       {a.start}
@@ -214,8 +215,9 @@ export function About() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div {...t} className="min-h-dvh overflow-x-clip">
-        <a href="#main" className="sr-only z-50 rounded-full bg-chalk px-4 py-2 text-neel focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+      {/* Size utilities set their own line height: give Indian-script headings room, and Nastaliq its tall lines. */}
+      <div {...t} className="min-h-dvh overflow-x-clip [&:not(:lang(en))_:is(h2,h3)]:leading-[1.35] [&:lang(ur)_*]:leading-[2.1]">
+        <a href="#main" className="sr-only z-50 rounded-full bg-chalk text-neel focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:px-4 focus:py-2">
           {a.skip}
         </a>
         <div className="relative z-40 [@media(min-height:560px)]:sticky [@media(min-height:560px)]:top-0">

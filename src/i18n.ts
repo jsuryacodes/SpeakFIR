@@ -467,6 +467,7 @@ const enUi = {
   installIos: "To install: tap Share, then Add to Home Screen.",
   offline: "Offline – basic mode",
   offlineVoice: "Voice typing needs internet. Type in the box instead, or use the microphone key on your keyboard.",
+  aboutLink: "About SpeakFIR",
 };
 type Ui = typeof enUi;
 
@@ -587,6 +588,7 @@ const UI: Record<LangId, Ui> = {
     installIos: "इंस्टॉल करने के लिए: शेयर पर टैप करें, फिर “Add to Home Screen” चुनें।",
     offline: "ऑफ़लाइन – बेसिक मोड",
     offlineVoice: "बोलकर लिखने के लिए इंटरनेट चाहिए। बॉक्स में टाइप करें, या कीबोर्ड का माइक बटन दबाएँ।",
+    aboutLink: "SpeakFIR के बारे में",
   },
   hinglish: {
     unfinished: 'Is device par aapki ek adhoori shikayat hai.',
@@ -703,6 +705,7 @@ const UI: Record<LangId, Ui> = {
     installIos: "Install karne ke liye: Share dabaiye, phir “Add to Home Screen”.",
     offline: "Offline – basic mode",
     offlineVoice: "Bolkar likhne ke liye internet chahiye. Box mein type karein, ya keyboard ka mic button dabaiye.",
+    aboutLink: "SpeakFIR ke baare mein",
   },
   mr: {
     unfinished: 'या डिव्हाइसवर तुमची एक अपूर्ण तक्रार आहे.',
@@ -819,6 +822,7 @@ const UI: Record<LangId, Ui> = {
     installIos: "इन्स्टॉल करण्यासाठी: शेअर वर टॅप करा, मग “Add to Home Screen” निवडा.",
     offline: "ऑफलाइन – बेसिक मोड",
     offlineVoice: "बोलून लिहिण्यासाठी इंटरनेट लागते. बॉक्समध्ये टाइप करा, किंवा कीबोर्डवरील माइक बटण वापरा.",
+    aboutLink: "SpeakFIR विषयी",
   },
   ta: {
     unfinished: 'இந்தச் சாதனத்தில் நீங்கள் முடிக்காத புகார் ஒன்று உள்ளது.',
@@ -935,6 +939,7 @@ const UI: Record<LangId, Ui> = {
     installIos: "நிறுவ: பகிர் (Share) தட்டி, பின் “Add to Home Screen” தேர்வு செய்யவும்.",
     offline: "ஆஃப்லைன் – அடிப்படை",
     offlineVoice: "குரல் தட்டச்சுக்கு இணையம் தேவை. பெட்டியில் தட்டச்சு செய்யவும், அல்லது விசைப்பலகையின் மைக் பொத்தானைப் பயன்படுத்தவும்.",
+    aboutLink: "SpeakFIR பற்றி",
   },
   te: {
     unfinished: 'ఈ పరికరంలో మీ ఫిర్యాదు ఒకటి పూర్తి కాకుండా ఉంది.',
@@ -1051,6 +1056,7 @@ const UI: Record<LangId, Ui> = {
     installIos: "ఇన్‌స్టాల్ చేయడానికి: షేర్ నొక్కి, ఆపై “Add to Home Screen” ఎంచుకోండి.",
     offline: "ఆఫ్‌లైన్ – బేసిక్ మోడ్",
     offlineVoice: "మాట్లాడి రాయడానికి ఇంటర్నెట్ కావాలి. బాక్స్‌లో టైప్ చేయండి, లేదా కీబోర్డ్‌లోని మైక్ బటన్ వాడండి.",
+    aboutLink: "SpeakFIR గురించి",
   },
   bn: {
     unfinished: 'এই ডিভাইসে আপনার একটি অসম্পূর্ণ অভিযোগ আছে।',
@@ -1167,6 +1173,7 @@ const UI: Record<LangId, Ui> = {
     installIos: "ইনস্টল করতে: শেয়ার-এ ট্যাপ করুন, তারপর “Add to Home Screen” বেছে নিন।",
     offline: "অফলাইন – বেসিক মোড",
     offlineVoice: "বলে লেখার জন্য ইন্টারনেট লাগে। বাক্সে টাইপ করুন, অথবা কিবোর্ডের মাইক বোতাম ব্যবহার করুন।",
+    aboutLink: "SpeakFIR সম্পর্কে",
   },
   gu: {
     unfinished: 'આ ડિવાઇસ પર તમારી એક અધૂરી ફરિયાદ છે.',
@@ -1283,6 +1290,7 @@ const UI: Record<LangId, Ui> = {
     installIos: "ઇન્સ્ટોલ કરવા: શેર પર ટૅપ કરો, પછી “Add to Home Screen” પસંદ કરો.",
     offline: "ઑફલાઇન – બેઝિક મોડ",
     offlineVoice: "બોલીને લખવા માટે ઇન્ટરનેટ જોઈએ. બૉક્સમાં ટાઇપ કરો, અથવા કીબોર્ડનું માઇક બટન વાપરો.",
+    aboutLink: "SpeakFIR વિશે",
   },
   kn: {
     unfinished: 'ಈ ಸಾಧನದಲ್ಲಿ ನಿಮ್ಮ ಒಂದು ಅಪೂರ್ಣ ದೂರು ಇದೆ.',
@@ -1399,6 +1407,7 @@ const UI: Record<LangId, Ui> = {
     installIos: "ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು: ಶೇರ್ ಒತ್ತಿ, ನಂತರ “Add to Home Screen” ಆಯ್ಕೆಮಾಡಿ.",
     offline: "ಆಫ್‌ಲೈನ್ – ಬೇಸಿಕ್ ಮೋಡ್",
     offlineVoice: "ಮಾತನಾಡಿ ಬರೆಯಲು ಇಂಟರ್ನೆಟ್ ಬೇಕು. ಬಾಕ್ಸ್‌ನಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ, ಅಥವಾ ಕೀಬೋರ್ಡ್‌ನ ಮೈಕ್ ಬಟನ್ ಬಳಸಿ.",
+    aboutLink: "SpeakFIR ಬಗ್ಗೆ",
   },
   ml: {
     unfinished: 'ഈ ഉപകരണത്തിൽ നിങ്ങളുടെ പൂർത്തിയാകാത്ത ഒരു പരാതിയുണ്ട്.',
@@ -1515,6 +1524,7 @@ const UI: Record<LangId, Ui> = {
     installIos: "ഇൻസ്റ്റാൾ ചെയ്യാൻ: ഷെയർ ടാപ്പ് ചെയ്ത്, “Add to Home Screen” തിരഞ്ഞെടുക്കുക.",
     offline: "ഓഫ്‌ലൈൻ – ബേസിക് മോഡ്",
     offlineVoice: "സംസാരിച്ച് എഴുതാൻ ഇന്റർനെറ്റ് വേണം. ബോക്സിൽ ടൈപ്പ് ചെയ്യുക, അല്ലെങ്കിൽ കീബോർഡിലെ മൈക്ക് ബട്ടൺ ഉപയോഗിക്കുക.",
+    aboutLink: "SpeakFIR നെക്കുറിച്ച്",
   },
   pa: {
     unfinished: 'ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਤੁਹਾਡੀ ਇੱਕ ਅਧੂਰੀ ਸ਼ਿਕਾਇਤ ਹੈ।',
@@ -1631,6 +1641,7 @@ const UI: Record<LangId, Ui> = {
     installIos: "ਇੰਸਟਾਲ ਕਰਨ ਲਈ: ਸ਼ੇਅਰ ਦਬਾਓ, ਫਿਰ “Add to Home Screen” ਚੁਣੋ।",
     offline: "ਆਫ਼ਲਾਈਨ – ਬੇਸਿਕ ਮੋਡ",
     offlineVoice: "ਬੋਲ ਕੇ ਲਿਖਣ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ। ਬਾਕਸ ਵਿੱਚ ਟਾਈਪ ਕਰੋ, ਜਾਂ ਕੀਬੋਰਡ ਦਾ ਮਾਈਕ ਬਟਨ ਵਰਤੋ।",
+    aboutLink: "SpeakFIR ਬਾਰੇ",
   },
   ur: {
     unfinished: 'اس ڈیوائس پر آپ کی ایک ادھوری شکایت ہے۔',
@@ -1747,89 +1758,9 @@ const UI: Record<LangId, Ui> = {
     installIos: "انسٹال کرنے کے لیے: شیئر پر ٹیپ کریں، پھر “Add to Home Screen” چنیں۔",
     offline: "آف لائن – بیسک موڈ",
     offlineVoice: "بول کر لکھنے کے لیے انٹرنیٹ چاہیے۔ خانے میں ٹائپ کریں، یا کی بورڈ کا مائک بٹن استعمال کریں۔",
+    aboutLink: "SpeakFIR کے بارے میں",
   },
 };
 
 export const ui = (id: LangId) => UI[id];
 
-// The /about landing page. Every claim here is a feature that exists in the app; keep it that way when editing.
-// Pairs are [title, text]. Draft translations, like the rest of this file.
-const aboutEn = {
-  metaTitle: 'About SpeakFIR: speak your police complaint in your language',
-  metaDesc: 'SpeakFIR is a voice-first helper that prepares a clear police complaint in 12 Indian languages, including Hinglish. Speak your story, answer only what is missing, and leave with a complete letter and your rights.',
-  aboutLink: 'About SpeakFIR',
-  skip: 'Skip to main content',
-  heroSub: 'Voice-first police complaint preparation for India, in 12 languages including Hinglish.',
-  start: 'Start your complaint',
-  howLink: 'See how it works',
-  heroNote: 'Free, with no sign-up. It opens in your phone’s browser.',
-  phoneLabel: 'A preview of SpeakFIR on a phone: you speak, it asks what is missing, you check it, and your letter is ready.',
-  problemTitle: 'Getting help starts with a written complaint',
-  problemBody: 'At the police station you are asked for your complaint in writing, in formal language, with the date, the place and what happened in order. Many people are frightened, unsure what to include, or not at ease writing in the language they are asked to use. Some never report at all.',
-  stat1: '62.4 lakh',
-  stat1Text: 'cognizable crimes were registered across India in 2023.',
-  stat2: '77%',
-  stat2Text: 'of women who faced physical or sexual violence never sought help or told anyone.',
-  sources: 'Sources: National Crime Records Bureau, Crime in India 2023. National Family Health Survey (NFHS-5), 2019–21, ever-married women aged 15 to 49.',
-  howTitle: 'How it works',
-  steps: [
-    ['Speak your story', 'Tell it the way you would tell a friend, in your own language. You can type instead.'],
-    ['It asks only what is missing', 'Short questions, read aloud, about the details your story did not cover. Answer by voice.'],
-    ['Review and fix by voice', 'Hear the complaint read back. Say what to change, or tap any part to edit it.'],
-    ['Leave with a complete letter and your rights', 'A formal complaint letter to download as a PDF, your rights under the law, and what to do next.'],
-  ],
-  featuresTitle: 'What SpeakFIR does',
-  features: [
-    ['12 languages, 10 scripts', 'English, Hindi, Hinglish, Marathi, Tamil, Telugu, Bengali, Gujarati, Kannada, Malayalam, Punjabi and Urdu, each in its own script.'],
-    ['Understands Hinglish', 'Mixed Hindi and English is read the way people speak it: “kal”, “saade 8 baje shaam”, “bus stop ke paas”, “do hazaar”.'],
-    ['Asks only what is missing', 'Follow-up questions cover just the gaps in your story, one at a time.'],
-    ['Corrections by voice', 'Say “it was two men, not three” and the right part changes. In English, Hindi and Hinglish.'],
-    ['Hands-free mode', 'After one tap on the microphone, SpeakFIR listens, asks and reads back until your letter is ready.'],
-    ['Read aloud', 'Questions and the finished complaint are read out, wherever your phone has a voice for your language.'],
-    ['Every detail traces to your words', 'Tap any part of the complaint to see the words it came from.'],
-    ['AI that is checked', 'In AI mode, every detail the AI reads is checked against your own words. Anything it cannot trace is marked for you to check, never added quietly.'],
-    ['Law sections, carefully', 'Suggested BNS sections come only from a short list checked against the Gazette, and are marked for the police to confirm.'],
-    ['Tamper-proof fingerprint', 'Each letter carries a SHA-256 fingerprint and a QR code. “Show to officer” lets anyone check, even offline, that it has not been changed.'],
-    ['If the police refuse', 'SpeakFIR writes an email to the Superintendent of Police under BNSS section 173(4), with your complaint in your own words.'],
-    ['Danger words bring 112 forward', 'Words like “following me”, “right now” or “bachao” bring the emergency call to the front at once.'],
-    ['Works without AI', 'If the AI service fails or you are offline, basic mode carries on and your complaint is still prepared.'],
-    ['Private by design', 'Your story and your complaints stay on your device. In AI mode the story is sent to the AI to be read, and SpeakFIR’s server keeps no copy.'],
-  ],
-  builtTitle: 'What we built, and what we borrow',
-  builtIntro: 'Most of SpeakFIR is our own code, running in your browser. The AI is optional, and its work is checked.',
-  tagBrowser: 'Your browser',
-  tagOurs: 'Built by us',
-  tagAi: 'Optional AI',
-  nodes: [
-    ['Voice', 'Your browser’s speech recognition turns what you say into text.'],
-    ['Our story reader', 'Finds the date, time, place, people, amounts and injuries, in English, Hinglish and Hindi.'],
-    ['Our gap questions', 'Works out which details are missing and asks only for those.'],
-    ['AI reading', 'Reads the story more closely and translates the letter into your language. Cross-checked against your words.'],
-    ['Our letter and fingerprint', 'The formal letter, your rights, the fingerprint and the QR code.'],
-  ],
-  builtNote: 'In AI mode, the AI also writes the follow-up questions. Our checks still run on every detail it returns.',
-  rightsTitle: 'Know your rights',
-  rights: [
-    ['Any police station must take it', 'You can give your complaint at any police station, wherever it happened. This is often called a Zero FIR.'],
-    ['A free copy, straight away', 'You must be given a copy of the recorded information at once, free of cost.'],
-    ['If the police refuse', 'Send the substance of your complaint in writing, by post, to the Superintendent of Police. If that does not help, you can apply to the Magistrate.'],
-  ],
-  rightsNote: 'This is general information about the law, not legal advice for your case.',
-  trustTitle: 'What SpeakFIR is, and what it is not',
-  trust: [
-    'SpeakFIR prepares your complaint. It does not file it.',
-    'It is not legal advice. Suggested sections are for the police to confirm.',
-    'The police register the FIR. Take your letter to the police station, or send it as your state allows.',
-  ],
-  helpTitle: 'Need help now?',
-  help: ['Emergency: police, fire, ambulance', 'Women Helpline, in most states', 'Cyber fraud helpline'],
-  footerTitle: 'Tell it once, in your own words.',
-  footerText: 'It takes a few minutes. Nothing is filed until you take it to the police.',
-  github: 'Source code on GitHub',
-};
-type About = typeof aboutEn;
-
-// ponytail: Partial until every language is in; then Record, so a missing string fails the typecheck.
-const ABOUT: Partial<Record<LangId, About>> = { en: aboutEn };
-
-export const about = (id: LangId): About => ABOUT[id] ?? aboutEn;
