@@ -463,6 +463,10 @@ const enUi = {
   fpOnly: "This complaint was too long for one QR code, so the code holds only its fingerprint. Compare it with the one printed on the letter.",
   verifyNote: "A matching fingerprint shows the text was not changed. It does not show who wrote it.",
   openApp: "Open SpeakFIR",
+  install: "Install app",
+  installIos: "To install: tap Share, then Add to Home Screen.",
+  offline: "Offline – basic mode",
+  offlineVoice: "Voice typing needs internet. Type in the box instead, or use the microphone key on your keyboard.",
 };
 type Ui = typeof enUi;
 
@@ -579,6 +583,10 @@ const UI: Record<LangId, Ui> = {
     fpOnly: "यह शिकायत एक QR कोड के लिए बहुत लंबी थी, इसलिए कोड में सिर्फ़ इसका फ़िंगरप्रिंट है। इसे पत्र पर छपे फ़िंगरप्रिंट से मिलाइए।",
     verifyNote: "फ़िंगरप्रिंट मिलने का मतलब है कि लिखा हुआ बदला नहीं गया। इससे यह पता नहीं चलता कि इसे किसने लिखा।",
     openApp: "SpeakFIR खोलें",
+    install: "ऐप इंस्टॉल करें",
+    installIos: "इंस्टॉल करने के लिए: शेयर पर टैप करें, फिर “Add to Home Screen” चुनें।",
+    offline: "ऑफ़लाइन – बेसिक मोड",
+    offlineVoice: "बोलकर लिखने के लिए इंटरनेट चाहिए। बॉक्स में टाइप करें, या कीबोर्ड का माइक बटन दबाएँ।",
   },
   hinglish: {
     unfinished: 'Is device par aapki ek adhoori shikayat hai.',
@@ -691,6 +699,10 @@ const UI: Record<LangId, Ui> = {
     fpOnly: "Yeh shikayat ek QR code ke liye bahut lambi thi, isliye code mein sirf iska fingerprint hai. Ise patra par chhape fingerprint se milaiye.",
     verifyNote: "Fingerprint milne ka matlab hai ki likha hua badla nahi gaya. Isse yeh pata nahi chalta ki ise kisne likha.",
     openApp: "SpeakFIR kholiye",
+    install: "App install karein",
+    installIos: "Install karne ke liye: Share dabaiye, phir “Add to Home Screen”.",
+    offline: "Offline – basic mode",
+    offlineVoice: "Bolkar likhne ke liye internet chahiye. Box mein type karein, ya keyboard ka mic button dabaiye.",
   },
   mr: {
     unfinished: 'या डिव्हाइसवर तुमची एक अपूर्ण तक्रार आहे.',
@@ -803,6 +815,10 @@ const UI: Record<LangId, Ui> = {
     fpOnly: "ही तक्रार एका QR कोडसाठी खूप मोठी होती, म्हणून कोडमध्ये फक्त तिचा फिंगरप्रिंट आहे. पत्रावर छापलेल्या फिंगरप्रिंटशी तो जुळवा.",
     verifyNote: "फिंगरप्रिंट जुळला म्हणजे मजकूर बदललेला नाही. तो कोणी लिहिला हे यावरून कळत नाही.",
     openApp: "SpeakFIR उघडा",
+    install: "ॲप इन्स्टॉल करा",
+    installIos: "इन्स्टॉल करण्यासाठी: शेअर वर टॅप करा, मग “Add to Home Screen” निवडा.",
+    offline: "ऑफलाइन – बेसिक मोड",
+    offlineVoice: "बोलून लिहिण्यासाठी इंटरनेट लागते. बॉक्समध्ये टाइप करा, किंवा कीबोर्डवरील माइक बटण वापरा.",
   },
   ta: {
     unfinished: 'இந்தச் சாதனத்தில் நீங்கள் முடிக்காத புகார் ஒன்று உள்ளது.',
@@ -915,6 +931,10 @@ const UI: Record<LangId, Ui> = {
     fpOnly: "இந்தப் புகார் ஒரு QR குறியீட்டுக்கு மிக நீளமாக இருந்ததால், குறியீட்டில் அதன் ஃபிங்கர்பிரிண்ட் மட்டுமே உள்ளது. கடிதத்தில் அச்சிடப்பட்டதுடன் ஒப்பிடுங்கள்.",
     verifyNote: "ஃபிங்கர்பிரிண்ட் பொருந்தினால் உரை மாற்றப்படவில்லை என்று பொருள். யார் எழுதியது என்பதை இது காட்டாது.",
     openApp: "SpeakFIR-ஐத் திற",
+    install: "ஆப்பை நிறுவுக",
+    installIos: "நிறுவ: பகிர் (Share) தட்டி, பின் “Add to Home Screen” தேர்வு செய்யவும்.",
+    offline: "ஆஃப்லைன் – அடிப்படை",
+    offlineVoice: "குரல் தட்டச்சுக்கு இணையம் தேவை. பெட்டியில் தட்டச்சு செய்யவும், அல்லது விசைப்பலகையின் மைக் பொத்தானைப் பயன்படுத்தவும்.",
   },
   te: {
     unfinished: 'ఈ పరికరంలో మీ ఫిర్యాదు ఒకటి పూర్తి కాకుండా ఉంది.',
@@ -1027,6 +1047,10 @@ const UI: Record<LangId, Ui> = {
     fpOnly: "ఈ ఫిర్యాదు ఒక QR కోడ్‌కు చాలా పొడవుగా ఉంది, కాబట్టి కోడ్‌లో దాని ఫింగర్‌ప్రింట్ మాత్రమే ఉంది. లేఖపై ముద్రించిన దానితో పోల్చండి.",
     verifyNote: "ఫింగర్‌ప్రింట్ సరిపోలితే వచనం మార్చబడలేదని అర్థం. దీన్ని ఎవరు రాశారో ఇది చూపదు.",
     openApp: "SpeakFIR తెరవండి",
+    install: "యాప్ ఇన్‌స్టాల్ చేయండి",
+    installIos: "ఇన్‌స్టాల్ చేయడానికి: షేర్ నొక్కి, ఆపై “Add to Home Screen” ఎంచుకోండి.",
+    offline: "ఆఫ్‌లైన్ – బేసిక్ మోడ్",
+    offlineVoice: "మాట్లాడి రాయడానికి ఇంటర్నెట్ కావాలి. బాక్స్‌లో టైప్ చేయండి, లేదా కీబోర్డ్‌లోని మైక్ బటన్ వాడండి.",
   },
   bn: {
     unfinished: 'এই ডিভাইসে আপনার একটি অসম্পূর্ণ অভিযোগ আছে।',
@@ -1139,6 +1163,10 @@ const UI: Record<LangId, Ui> = {
     fpOnly: "এই অভিযোগটি একটি QR কোডের জন্য খুব লম্বা ছিল, তাই কোডে শুধু তার ফিঙ্গারপ্রিন্ট আছে। চিঠিতে ছাপা ফিঙ্গারপ্রিন্টের সঙ্গে মিলিয়ে নিন।",
     verifyNote: "ফিঙ্গারপ্রিন্ট মিললে বোঝা যায় লেখা বদলানো হয়নি। কে লিখেছে তা এতে বোঝা যায় না।",
     openApp: "SpeakFIR খুলুন",
+    install: "অ্যাপ ইনস্টল করুন",
+    installIos: "ইনস্টল করতে: শেয়ার-এ ট্যাপ করুন, তারপর “Add to Home Screen” বেছে নিন।",
+    offline: "অফলাইন – বেসিক মোড",
+    offlineVoice: "বলে লেখার জন্য ইন্টারনেট লাগে। বাক্সে টাইপ করুন, অথবা কিবোর্ডের মাইক বোতাম ব্যবহার করুন।",
   },
   gu: {
     unfinished: 'આ ડિવાઇસ પર તમારી એક અધૂરી ફરિયાદ છે.',
@@ -1251,6 +1279,10 @@ const UI: Record<LangId, Ui> = {
     fpOnly: "આ ફરિયાદ એક QR કોડ માટે ઘણી લાંબી હતી, તેથી કોડમાં માત્ર તેનો ફિંગરપ્રિન્ટ છે. પત્ર પર છપાયેલ ફિંગરપ્રિન્ટ સાથે સરખાવો.",
     verifyNote: "ફિંગરપ્રિન્ટ મળે તો લખાણ બદલાયું નથી. તે કોણે લખ્યું તે આથી ખબર પડતી નથી.",
     openApp: "SpeakFIR ખોલો",
+    install: "ઍપ ઇન્સ્ટોલ કરો",
+    installIos: "ઇન્સ્ટોલ કરવા: શેર પર ટૅપ કરો, પછી “Add to Home Screen” પસંદ કરો.",
+    offline: "ઑફલાઇન – બેઝિક મોડ",
+    offlineVoice: "બોલીને લખવા માટે ઇન્ટરનેટ જોઈએ. બૉક્સમાં ટાઇપ કરો, અથવા કીબોર્ડનું માઇક બટન વાપરો.",
   },
   kn: {
     unfinished: 'ಈ ಸಾಧನದಲ್ಲಿ ನಿಮ್ಮ ಒಂದು ಅಪೂರ್ಣ ದೂರು ಇದೆ.',
@@ -1363,6 +1395,10 @@ const UI: Record<LangId, Ui> = {
     fpOnly: "ಈ ದೂರು ಒಂದು QR ಕೋಡ್‌ಗೆ ತುಂಬಾ ಉದ್ದವಾಗಿತ್ತು, ಆದ್ದರಿಂದ ಕೋಡ್‌ನಲ್ಲಿ ಅದರ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಮಾತ್ರ ಇದೆ. ಪತ್ರದಲ್ಲಿ ಮುದ್ರಿಸಿದ್ದರೊಂದಿಗೆ ಹೋಲಿಸಿ.",
     verifyNote: "ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಹೊಂದಿದರೆ ಬರಹ ಬದಲಾಗಿಲ್ಲ ಎಂದರ್ಥ. ಯಾರು ಬರೆದರು ಎಂಬುದನ್ನು ಇದು ತೋರಿಸುವುದಿಲ್ಲ.",
     openApp: "SpeakFIR ತೆರೆಯಿರಿ",
+    install: "ಆ್ಯಪ್ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ",
+    installIos: "ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು: ಶೇರ್ ಒತ್ತಿ, ನಂತರ “Add to Home Screen” ಆಯ್ಕೆಮಾಡಿ.",
+    offline: "ಆಫ್‌ಲೈನ್ – ಬೇಸಿಕ್ ಮೋಡ್",
+    offlineVoice: "ಮಾತನಾಡಿ ಬರೆಯಲು ಇಂಟರ್ನೆಟ್ ಬೇಕು. ಬಾಕ್ಸ್‌ನಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ, ಅಥವಾ ಕೀಬೋರ್ಡ್‌ನ ಮೈಕ್ ಬಟನ್ ಬಳಸಿ.",
   },
   ml: {
     unfinished: 'ഈ ഉപകരണത്തിൽ നിങ്ങളുടെ പൂർത്തിയാകാത്ത ഒരു പരാതിയുണ്ട്.',
@@ -1475,6 +1511,10 @@ const UI: Record<LangId, Ui> = {
     fpOnly: "ഈ പരാതി ഒരു QR കോഡിന് വളരെ നീളമുള്ളതായിരുന്നു, അതിനാൽ കോഡിൽ അതിന്റെ ഫിംഗർപ്രിന്റ് മാത്രമേയുള്ളൂ. കത്തിൽ അച്ചടിച്ചതുമായി ഒത്തുനോക്കുക.",
     verifyNote: "ഫിംഗർപ്രിന്റ് യോജിച്ചാൽ എഴുത്ത് മാറ്റിയിട്ടില്ല എന്നാണ് അർത്ഥം. ആരാണ് എഴുതിയതെന്ന് ഇത് കാണിക്കുന്നില്ല.",
     openApp: "SpeakFIR തുറക്കുക",
+    install: "ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക",
+    installIos: "ഇൻസ്റ്റാൾ ചെയ്യാൻ: ഷെയർ ടാപ്പ് ചെയ്ത്, “Add to Home Screen” തിരഞ്ഞെടുക്കുക.",
+    offline: "ഓഫ്‌ലൈൻ – ബേസിക് മോഡ്",
+    offlineVoice: "സംസാരിച്ച് എഴുതാൻ ഇന്റർനെറ്റ് വേണം. ബോക്സിൽ ടൈപ്പ് ചെയ്യുക, അല്ലെങ്കിൽ കീബോർഡിലെ മൈക്ക് ബട്ടൺ ഉപയോഗിക്കുക.",
   },
   pa: {
     unfinished: 'ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਤੁਹਾਡੀ ਇੱਕ ਅਧੂਰੀ ਸ਼ਿਕਾਇਤ ਹੈ।',
@@ -1587,6 +1627,10 @@ const UI: Record<LangId, Ui> = {
     fpOnly: "ਇਹ ਸ਼ਿਕਾਇਤ ਇੱਕ QR ਕੋਡ ਲਈ ਬਹੁਤ ਲੰਮੀ ਸੀ, ਇਸ ਲਈ ਕੋਡ ਵਿੱਚ ਸਿਰਫ਼ ਇਸਦਾ ਫਿੰਗਰਪ੍ਰਿੰਟ ਹੈ। ਇਸਨੂੰ ਚਿੱਠੀ ਉੱਤੇ ਛਪੇ ਫਿੰਗਰਪ੍ਰਿੰਟ ਨਾਲ ਮਿਲਾਓ।",
     verifyNote: "ਫਿੰਗਰਪ੍ਰਿੰਟ ਮਿਲਣ ਦਾ ਮਤਲਬ ਹੈ ਕਿ ਲਿਖਤ ਬਦਲੀ ਨਹੀਂ ਗਈ। ਇਸ ਤੋਂ ਇਹ ਪਤਾ ਨਹੀਂ ਲੱਗਦਾ ਕਿ ਇਹ ਕਿਸਨੇ ਲਿਖੀ।",
     openApp: "SpeakFIR ਖੋਲ੍ਹੋ",
+    install: "ਐਪ ਇੰਸਟਾਲ ਕਰੋ",
+    installIos: "ਇੰਸਟਾਲ ਕਰਨ ਲਈ: ਸ਼ੇਅਰ ਦਬਾਓ, ਫਿਰ “Add to Home Screen” ਚੁਣੋ।",
+    offline: "ਆਫ਼ਲਾਈਨ – ਬੇਸਿਕ ਮੋਡ",
+    offlineVoice: "ਬੋਲ ਕੇ ਲਿਖਣ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ। ਬਾਕਸ ਵਿੱਚ ਟਾਈਪ ਕਰੋ, ਜਾਂ ਕੀਬੋਰਡ ਦਾ ਮਾਈਕ ਬਟਨ ਵਰਤੋ।",
   },
   ur: {
     unfinished: 'اس ڈیوائس پر آپ کی ایک ادھوری شکایت ہے۔',
@@ -1699,6 +1743,10 @@ const UI: Record<LangId, Ui> = {
     fpOnly: "یہ شکایت ایک QR کوڈ کے لیے بہت لمبی تھی، اس لیے کوڈ میں صرف اس کا فنگرپرنٹ ہے۔ اسے خط پر چھپے فنگرپرنٹ سے ملائیں۔",
     verifyNote: "فنگرپرنٹ ملنے کا مطلب ہے کہ تحریر بدلی نہیں گئی۔ اس سے یہ پتا نہیں چلتا کہ اسے کس نے لکھا۔",
     openApp: "SpeakFIR کھولیں",
+    install: "ایپ انسٹال کریں",
+    installIos: "انسٹال کرنے کے لیے: شیئر پر ٹیپ کریں، پھر “Add to Home Screen” چنیں۔",
+    offline: "آف لائن – بیسک موڈ",
+    offlineVoice: "بول کر لکھنے کے لیے انٹرنیٹ چاہیے۔ خانے میں ٹائپ کریں، یا کی بورڈ کا مائک بٹن استعمال کریں۔",
   },
 };
 

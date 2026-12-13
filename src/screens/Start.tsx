@@ -1,6 +1,7 @@
 import { LanguagePicker } from '../components/LanguagePicker.tsx';
 import { MicButton } from '../components/MicButton.tsx';
 import { Icon } from '../components/Icons.tsx';
+import { InstallApp } from '../components/InstallApp.tsx';
 import { AnimatePresence, motion } from 'motion/react';
 import { useLayoutEffect, useRef, type HTMLAttributes } from 'react';
 import { figure } from '../components/ClosingKolam.tsx';
@@ -183,6 +184,7 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
         <button type="button" onClick={onRefused} {...t} className="min-h-12 px-2 text-base text-muted underline underline-offset-4 hover:text-chalk">
           {u.spStartLink}
         </button>
+        <InstallApp lang={lang} />
       </div>
 
       <div ref={picker} className="lg:[grid-area:picker]">
