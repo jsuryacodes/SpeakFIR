@@ -190,6 +190,18 @@ Once you confirm or edit it, it turns to ink. A field you skipped says "Not give
 - **Logo mark:** a 20 px kolam loop tied around a turmeric dot, 1.75 px stroke, before the wordmark. It is the progress loop, not a new symbol.
 - **Rice-flour ground:** behind every indigo screen, a fixed dot grid in chalk at 6 % (30 px pitch), a little brighter in a soft zone behind each kolam microphone. Paper screens cover it. CSS only: no images, no blur.
 
+## Later surfaces
+
+These came after the first design pass. They follow the rules above: paper stays paper, the 112 band is never hidden.
+
+- **Hands-free bar:** a large status bar that names the state (Listening, Speaking, Thinking). Any tap or key press pauses hands-free.
+- **Cyber crime card:** appears on review and on the complaint screen when the story is a cyber crime. "Call 1930 now" leads; each portal field has its own copy button.
+- **Discreet mode:** a plain tab title, a quiet or silent voice, and a quick exit (Esc three times, or a triple tap).
+- **Help and rights:** one-tap calls (112, 181, 1930 as they apply), a One Stop Centre link, and a women's rights card when the complaint involves a woman.
+- **Seal and QR:** the letter carries a short SHA-256 fingerprint, set in groups of four so it can be read aloud, and a QR code for the officer that opens /verify.
+- **Under the hood (`</>`):** a technical view of how each field was read. It is opt-in and never shown by default.
+- **/about and /benchmark:** separate pages loaded on their own, so the app at / carries none of their code. Every figure on /about has a numbered source; missing years are drawn as gaps, never guessed.
+
 ## Icons
 
 The icon set is drawn for this app: 24 px grid, 1.75 px stroke, round caps and joins, the same weight as the line. There are no emoji and no icon font.

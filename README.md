@@ -1,10 +1,15 @@
 # SpeakFIR
 
-**Speak your complaint. We’ll write it properly.**
+**Speak your complaint. We'll write it properly.**
 
-**Live: [speakfir.vercel.app](https://speakfir.vercel.app)** (basic mode; it runs over HTTPS, so voice typing works on phones too).
+Voice-first police complaint preparation for India, in 12 languages including Hinglish.
 
-SpeakFIR is a voice-first web app that helps people in India prepare a clear, complete police complaint (the information for an FIR) just by speaking, in their own language. It works in English, Hindi, Hinglish, Marathi, Tamil, Telugu, Bengali, Gujarati, Kannada, Malayalam, Punjabi and Urdu.
+- **App:** [speakfir.vercel.app](https://speakfir.vercel.app)
+- **Why it exists (data story):** [speakfir.vercel.app/about](https://speakfir.vercel.app/about)
+- **Benchmark:** [speakfir.vercel.app/benchmark](https://speakfir.vercel.app/benchmark)
+- **Check a printed complaint:** [speakfir.vercel.app/verify](https://speakfir.vercel.app/verify)
+
+SpeakFIR helps people prepare a clear, complete police complaint (the information for an FIR) just by speaking, in their own language. It works in English, Hindi, Hinglish, Marathi, Tamil, Telugu, Bengali, Gujarati, Kannada, Malayalam, Punjabi and Urdu.
 
 > **SpeakFIR prepares the complaint. It does not file it, and it is not legal advice. The police register the FIR.**
 
@@ -16,9 +21,73 @@ SpeakFIR is a voice-first web app that helps people in India prepare a clear, co
 
 ## The problem
 
-Many people who need to report a crime struggle to get it written down correctly at a police station. This is especially true for women, migrant workers, older people and people with low literacy. They are frightened, the process uses formal language, and they often cannot write the complaint themselves.
+- **About 1 crime in 4** in Delhi and Mumbai ever became an FIR: 47% were reported, and 48% of those got an FIR (an estimate from [CHRI's 2015 survey of 11,000 homes](https://www.humanrightsinitiative.org/download/1461662128Crime%20Victimisation_Soft%20File_distribution.pdf)).
+- **77% of women** facing violence never told anyone ([NFHS-5, as reported by The Swaddle](https://theswaddle.com/less-than-2-of-gender-based-violence-survivors-seek-medical-help-finds-nfhs-survey)).
+- **₹22,845 crore** was lost to cyber fraud in 2024, three times the year before ([MHA figures, via Scroll](https://scroll.in/latest/1084796/indians-lost-rs-22845-crore-to-cyber-fraud-in-2024-a-206-rise-from-previous-year-centre)).
 
-SpeakFIR lets them tell the story the way they would tell a friend. It asks short questions only for what is missing, then hands back a properly written complaint and a plain explanation of their rights.
+The law has said "register every FIR" since 2013. What still stands in the way is the paper: frightened people, formal language, and a complaint many cannot write themselves. The full sourced story, with charts and a timeline, is on [/about](https://speakfir.vercel.app/about).
+
+## How it works
+
+**Speak → SpeakFIR asks only what's missing (by voice) → review and fix by voice → get the letter and your rights.**
+
+1. Tell the story the way you would tell a friend, in your language.
+2. SpeakFIR reads it and asks short spoken questions only for the details that are missing.
+3. Review the structured complaint. Hear it read aloud, and fix anything by voice ("teen nahi, do the").
+4. Get a formal complaint letter with a SHA-256 fingerprint and an officer QR code, your rights under the BNSS, and next steps.
+
+## What we built, and what we use
+
+**Built by us:**
+- **Offline Hinglish reader.** A rule-based extractor that runs in the browser and reads dates, times, places, amounts, people, items, injuries, evidence and offence words in English, Hinglish and some Hindi. It needs no network and no key.
+- **Gap questions.** Questions are asked only for the details the story left out.
+- **Conflict detection.** Two different values for one detail (9 pm and 10 pm) mark the field "Please check" and ask one question with both options.
+- **Voice corrections.** "Change that, it was two men, not three" edits the right section.
+- **Evidence-linked fields with confidence.** Each field shows the words it came from and how sure the reader is.
+- **AI cross-check.** In AI mode, any name, amount, date, place, phone number or section that cannot be traced to the person's own words or the offline reading is flagged "Please check". The AI cannot add facts the person did not say.
+- **Curated BNS sections.** Suggestions come only from a fixed list of 12 sections, at most three, labelled for the police to confirm.
+- **Off-topic detection.** A story that is not a complaint is caught and the person is asked for one.
+- **Tamper-proof complaint.** A SHA-256 fingerprint of the letter, a QR code for the officer, and [/verify](https://speakfir.vercel.app/verify) to check a printed complaint has not been changed.
+- **Under-the-hood view (`</>`).** Shows how each field was read, step by step.
+- **Benchmark.** 36 hand-labelled stories (129 checks) on [/benchmark](https://speakfir.vercel.app/benchmark).
+
+**APIs we use:**
+- The browser's Web Speech API for voice typing and spoken questions.
+- An AI model, optional: Anthropic (`claude-opus-5-5` by default, set by `ANTHROPIC_MODEL`) or OpenAI. With no key, everything runs in basic mode.
+
+## Features
+
+- **Hands-free mode.** After one tap, the story, questions, review and confirmation run by voice until the final letter.
+- **Natural voice.** The most natural installed voice for each language is chosen (neural first, Indian voices preferred), and the person can pick another.
+- **Email the SP if the police refuse.** A formal email to the Superintendent of Police under BNSS 173(4), to open in an email app, copy or print.
+- **Cyber crime fast lane.** "Call 1930 now", plus a cyber complaint laid out in the order the cybercrime.gov.in portal asks for it, with copy buttons for each field.
+- **Discreet mode and quick exit.** A plain tab title, a quiet or silent voice, drafts that last only as long as the tab, and a quick exit (Esc three times, or a triple tap) to a neutral page. It is offered when the story points to harassment, stalking or abuse at home.
+- **Women's rights card.** Rights that apply when the complaint involves a woman.
+- **Help buttons.** One-tap calls to 112, 181 and 1930 as they apply, and the way to a One Stop Centre (Sakhi).
+- **Share with someone I trust.** After asking first, it hands a short summary to the phone's share sheet.
+- **Save for later.** Keeps the complaint on this device with its time and SHA-256 fingerprint, and prints a saved record.
+- **/about landing page.** The problem in sourced data: stat cards, charts and a timeline.
+
+## Numbers
+
+- **Benchmark (offline reader):** 85% (110 of 129 checks on 36 stories). AI mode can be measured against the same stories on [/benchmark](https://speakfir.vercel.app/benchmark) when a key is set.
+- **Tests:** 182 automated tests (`npm test`).
+
+## Reliability
+
+- **AI falls back to basic mode.** Timeouts, errors, no key or no connection: the app carries on in basic mode with a message, never a crash.
+- **No story is stored on the server.** In basic mode the story never leaves the browser. In AI mode the server passes it to the model, stores nothing and logs no story text.
+
+## Known limitations
+
+- **Voice input on some Android devices** falls back to the keyboard's own dictation (the keyboard microphone).
+- **Translations** of the app's questions are drafts and need native-speaker review.
+- **Suggested sections** are suggestions for the police to confirm, not legal advice.
+- **User research** so far is a small sample of interviews.
+
+More limits are listed under [Known limits](#known-limits) below.
+
+Built by Jaya Surya Penumatcha for Scaler x Wispr Flow - India Runs on Voice. Previously: Winner, Builders Track, No Hands: The Wispr Challenge (NoHandsPilot).
 
 ## Run it
 
@@ -85,7 +154,7 @@ A push to `main` also redeploys. The optional `ANTHROPIC_MODEL` and `OPENAI_MODE
 
 When the model declines a request for safety reasons, the Anthropic path asks the API to retry on Anthropic's recommended fallback model (`fallbacks: "default"`). If that also fails, SpeakFIR uses basic mode.
 
-## How it works
+## Step by step
 
 1. **Start.** Pick a language from 12 chips, each written in its own script, and tap the microphone. The emergency line "In danger right now? Call 112." is always on screen.
 2. **Tell your story.** The words appear as you speak, and a line drawn around the microphone moves with your voice. There is also a large text box: "Or dictate with Wispr Flow, or type". If the browser has no speech recognition, the microphone is hidden and the box stays.
@@ -273,7 +342,7 @@ npm test
 npm run check
 ```
 
-`npm test` runs 50 tests for the extractor (English, Hinglish and Hindi), voice corrections and API routes. AI mode is tested with a stand-in provider, so no key is needed. `npm run check` runs the TypeScript type check.
+`npm test` runs 182 tests: the extractor (English, Hinglish and Hindi), voice corrections, API routes, hands-free, cyber, safety, the seal, the benchmark and robustness. AI mode is tested with a stand-in provider, so no key is needed. `npm run check` runs the TypeScript type check.
 
 ```
 server/   Express app, AI calls (server only), input validation; vercel.ts is the Vercel entry

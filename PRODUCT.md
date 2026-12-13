@@ -82,6 +82,19 @@ People may also dictate with Wispr Flow into the text box.
 **Running it**
 - It must start with one command (`docker compose up`) on port 3000, with no `.env` file.
 
+## Features beyond the core flow
+
+Short list; details and limits are in README.md.
+
+- **Hands-free mode:** story, questions, review and confirmation by voice after one tap.
+- **Natural voice:** the most natural installed voice per language, which the person can change.
+- **Police refused?** A formal email to the SP under BNSS 173(4).
+- **Cyber crime fast lane:** "Call 1930 now" and a pack laid out for cybercrime.gov.in.
+- **Safety:** discreet mode with a quick exit, a women's rights card, one-tap help (112, 181, 1930, One Stop Centre), share with someone I trust, save for later.
+- **Trust:** AI readings are cross-checked against the person's own words; a SHA-256 fingerprint and officer QR code, checked on /verify.
+- **Transparency:** an under-the-hood view (`</>`) and a public benchmark on /benchmark.
+- **/about:** the problem in sourced data, with charts and a timeline.
+
 ## Brand Commitments
 
 - **Name:** SpeakFIR.
@@ -92,7 +105,7 @@ People may also dictate with Wispr Flow into the text box.
 
 ## Evidence on Hand
 
-There are no users, testimonials, partners or statistics. Never invent them.
+There are no users, testimonials or partners. Never invent them. The only statistics are the sourced figures on /about (src/about/data.ts); use them with their sources, and keep anything marked as an estimate marked.
 
 Legal facts come from the official BNSS and BNS texts and are recorded in docs/LEGAL_NOTES.md.
 
