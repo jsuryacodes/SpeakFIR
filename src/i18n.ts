@@ -1877,7 +1877,17 @@ export const TITLE = { app: 'SpeakFIR: speak your complaint', discreet: 'Notes' 
 
 // Words for the safety features on the complaint screen, which is written in English like the letter itself.
 export const safe = {
-  discreetNotSaved: 'Discreet mode is on, so this complaint is not saved on this device. Download the PDF before you leave this page.',
+  discreetNotSaved: 'Discreet mode is on, so this complaint is not saved on this device. Download the PDF, or choose “Save for later”, before you leave this page.',
+  laterButton: 'Save for later',
+  laterHint: 'Prepare now, report later. This keeps the complaint on this device with the time and its SHA-256 fingerprint. Nothing is sent to any server.',
+  laterSaved: 'Saved on {t} – you can report whenever you’re ready.',
+  laterExport: 'Export saved record (PDF)',
+  laterRecordTitle: 'Saved record',
+  laterRecordRef: 'Reference',
+  laterRecordPrepared: 'Complaint prepared on',
+  laterRecordSaved: 'Saved on this device on',
+  laterRecordHash: 'SHA-256 fingerprint',
+  laterRecordNote: 'This record was saved on the complainant’s own device with SpeakFIR. Nothing was sent to any server. The fingerprint is a SHA-256 of the complaint’s text, the time it was prepared and its reference number, so it changes if any of them is changed. A matching fingerprint shows the complaint has not been changed since it was prepared. It does not show who wrote it.',
   womenTitle: 'Your rights as a woman',
   // `law` is given only where docs/LEGAL_NOTES.md records the section (test/safe.test.ts checks this).
   womenRights: [
