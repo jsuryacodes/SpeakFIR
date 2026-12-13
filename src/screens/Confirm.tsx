@@ -198,7 +198,7 @@ export function Confirm({
               <motion.p className="max-w-lg text-muted" {...rise(1)}>
                 Prepared on {timestamp(saved.createdAt)}. It is not an FIR yet: take it to any police station and ask them to register the FIR.
               </motion.p>
-              <motion.div className="flex flex-wrap justify-center gap-3" {...rise(2)}>
+              <motion.div className="flex flex-wrap justify-center gap-3 lg:justify-start" {...rise(2)}>
                 <button
                   type="button"
                   onClick={download}

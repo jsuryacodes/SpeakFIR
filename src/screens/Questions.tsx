@@ -185,7 +185,9 @@ function Asking({
 
         {/* Every built-in question for this language sits invisibly in the same grid cell, so the block is as tall as the
             tallest one (up to 4 lines on phones, 5 on desktop) and the answer box and buttons stay put between questions. */}
-        <div className="flex items-start gap-3">
+        {/* The question sits at the foot of its reserved block: the spare room falls above the heading, next to the
+            progress line, and the question stays close to its microphone and answer. */}
+        <div className="flex items-end gap-3">
           <div className="grid flex-1">
             <div
               aria-hidden="true"
@@ -212,7 +214,7 @@ function Asking({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, transition: { duration: 0.14 } }}
                 transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                className="display question self-start focus:outline-none [grid-area:1/1]"
+                className="display question self-end focus:outline-none [grid-area:1/1]"
               >
                 <SpokenWords text={text} spokenTo={spokenTo} />
               </motion.h1>
@@ -223,7 +225,7 @@ function Asking({
               type="button"
               onClick={() => speak(questionText(lang, question, true), voice)}
               aria-label="Hear the question again"
-              className="mt-1 grid size-12 shrink-0 place-items-center rounded-full bg-neel-raised hover:bg-neel-hover"
+              className="glass-pill mb-1 grid size-12 shrink-0 place-items-center rounded-full hover:bg-neel-hover"
             >
               <Icon name="speaker" />
             </button>
@@ -248,7 +250,7 @@ function Asking({
         {canListen && (
           <div className="flex flex-col items-center gap-1">
             <MicButton
-              size={150}
+              size={innerWidth >= 1024 ? 184 : 150}
               listening={listener.listening}
               onPress={toggleMic}
               label={listener.listening ? w.listening : w.tapToSpeak}
@@ -335,7 +337,7 @@ function Asking({
 
       {/* The complaint builds up as you answer: beside the questions on wide screens, in a drawer on phones. */}
       <aside className="hidden lg:block">
-        <div className="sticky top-32">
+        <div className="under-paper sticky top-32">
           <Sheet complaint={complaint} lang={L.tag} preview heading="Your complaint so far" />
         </div>
       </aside>

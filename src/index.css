@@ -230,7 +230,19 @@
   }
   .paper :focus-visible, .paper-screen :focus-visible { outline-color: var(--color-link); }
   /* Paper lying on the indigo ground: the same sheet, its shadow falling into the deeper indigo. */
-  .paper-on-indigo { box-shadow: 0 1px 2px rgb(8 10 40 / 0.35), 0 30px 60px -22px rgb(8 10 40 / 0.85); }
+  /* The live sheet beside the questions lies on a faint, brighter patch of the dot grid, like a desk under paper. */
+  .under-paper { isolation: isolate; }
+  .under-paper::before {
+    content: '';
+    position: absolute;
+    inset: -48px -40px;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(circle, rgb(243 244 251 / 0.13) 1.2px, transparent 1.7px);
+    background-size: 15px 15px;
+    mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  }
+  .under-paper .paper, .paper-on-indigo { box-shadow: 0 1px 2px rgb(8 10 40 / 0.35), 0 30px 60px -22px rgb(8 10 40 / 0.85); }
   .paper-screen { color-scheme: light; color: var(--color-ink); }
   /* Glass chrome over a paper screen is still indigo: its focus ring stays turmeric. */
   :is(.glass, .glass-strong) :focus-visible { outline-color: var(--color-haldi); }
