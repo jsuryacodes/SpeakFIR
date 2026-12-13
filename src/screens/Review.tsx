@@ -1,14 +1,17 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { detectCyber, type CyberExtra } from '../../shared/cyber.ts';
 import { applyVoiceEdit } from '../../shared/edit.ts';
 import { emergencyCount, type Answer } from '../../shared/extract.ts';
 import type { Complaint, Field, Trace } from '../../shared/schema.ts';
+import { CyberLane } from '../components/CyberLane.tsx';
 import { GrowField } from '../components/GrowField.tsx';
 import { Icon } from '../components/Icons.tsx';
 import { OFFENCES_LABEL, SECTIONS, Sheet, isUnsure, sectionText, type Section } from '../components/Sheet.tsx';
+import { cyberUi } from '../i18n-cyber.ts';
 import { langById, ui, words, type LangId } from '../i18n.ts';
 import { canListen, findVoice, speak, stopSpeaking, type Listener } from '../speech.ts';
-import { onSilence, reviewReply } from '../../shared/handsfree.ts';
+import { onSilence, parseCommand, reviewReply } from '../../shared/handsfree.ts';
 import { voiceOf, type HandsFree } from '../useHandsFree.ts';
 import { appendText } from './Story.tsx';
 
@@ -78,8 +81,13 @@ export function Review({
   onConfirm,
   onTyping,
   hf,
+  cyberExtra,
+  onCyberExtra,
 }: {
   hf: HandsFree;
+  /** Details added to the cyber complaint: transaction ID, bank, UPI ID. */
+  cyberExtra: CyberExtra;
+  onCyberExtra: (next: CyberExtra) => void;
   lang: LangId;
   complaint: Complaint;
   story: string;
@@ -137,6 +145,14 @@ export function Review({
   }, [voiceError]);
   const stopped = useRef(false);
   const canRead = !!findVoice('en');
+  // The cyber-crime fast lane: judged from the person's own words, with the offences suggested for them.
+  const said = useMemo(() => answers.filter((a) => !a.skipped && a.text.trim()).map((a) => a.text), [answers]);
+  const cyber = useMemo(() => detectCyber([story, ...said].join('\n'), complaint.offences), [story, said, complaint.offences]);
+  const [cyberOpen, setCyberOpen] = useState(false);
+  // Offered once, by voice or by a tap on the card.
+  const cyberAsked = useRef(false);
+  const cyberNow = useRef(cyber);
+  cyberNow.current = cyber;
 
   useEffect(() => {
     listener.clearError();
@@ -209,6 +225,19 @@ export function Review({
       setReading(null);
     };
     void (async () => {
+      // Cyber crime comes first, because the first hours matter: one "yes" opens the cyber complaint, which then
+      // asks for what is missing and takes hands-free from here. Anything else carries on with the review.
+      const cy = cyberNow.current;
+      if (cy && !cyberAsked.current) {
+        cyberAsked.current = true;
+        const c = cyberUi(lang);
+        await hf.say(`${cy.money ? c.fraud : c.other} ${c.shall}`, own);
+        if (!live()) return;
+        let got = '';
+        await hf.listen((said) => (got = appendText(got, said)), 1800);
+        if (!live()) return;
+        if (parseCommand(got) === 'yes') return setCyberOpen(true);
+      }
       if (!readOnce.current) {
         await readAll();
         if (!live()) return;
@@ -529,6 +558,24 @@ export function Review({
         )}
       </div>
 
+      {cyber && (
+        <CyberLane
+          lang={lang}
+          cyber={cyber}
+          complaint={complaint}
+          story={story}
+          said={said}
+          extra={cyberExtra}
+          onExtra={onCyberExtra}
+          listener={listener}
+          hf={hf}
+          open={cyberOpen}
+          onOpen={(open) => {
+            if (open) cyberAsked.current = true;
+            setCyberOpen(open);
+          }}
+        />
+      )}
       {notice && <p className="rounded-[var(--radius-field)] bg-paper p-4 text-ink-2 ring-1 ring-desk">{notice}</p>}
       {unverifiedOffences.length > 0 && (
         <p className="rounded-[var(--radius-field)] bg-paper p-4 font-medium text-sindoor ring-1 ring-sindoor/30">
