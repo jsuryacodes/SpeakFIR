@@ -18,6 +18,7 @@ export interface StartProps {
   onDevice?: boolean;
   resume?: () => void;
   discard?: () => void;
+  onRefused: () => void;
 }
 
 const ENGLISH_PROMISE = 'Speak your complaint. We’ll write it properly.';
@@ -100,7 +101,7 @@ function RisingLines({ text, ...rest }: { text: string } & HTMLAttributes<HTMLHe
   );
 }
 
-export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn, onAi, onDevice, resume, discard }: StartProps) {
+export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn, onAi, onDevice, resume, discard, onRefused }: StartProps) {
   const L = langById(lang);
   const w = words(lang);
   const u = ui(lang);
@@ -166,6 +167,9 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
         >
           <Icon name="keyboard" size={20} />
           <span {...t}>{canListen ? u.typeInstead : u.typeStory}</span>
+        </button>
+        <button type="button" onClick={onRefused} {...t} className="min-h-12 px-2 text-base text-muted underline underline-offset-4 hover:text-chalk">
+          {u.spStartLink}
         </button>
       </div>
 

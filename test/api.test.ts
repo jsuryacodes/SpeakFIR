@@ -115,6 +115,9 @@ describe('AI mode', () => {
       translate: async () => {
         throw new Error('timeout');
       },
+      polish: async () => {
+        throw new Error('timeout');
+      },
     } as unknown as AI;
     const api = await serve({}, ai);
     const data = await (await api.call('/api/analyze', { story: STORY })).json();
@@ -124,6 +127,8 @@ describe('AI mode', () => {
     const tr = await (await api.call('/api/translate', { lang: 'hi', blocks: [{ id: 'a', label: '', text: 'Hi' }] })).json();
     assert.equal(tr.translation, null);
     assert.match(tr.notice, /not available/);
+    const po = await (await api.call('/api/polish', { text: 'Thana bola yahan nahi hoga' })).json();
+    assert.equal(po.text, null);
     await api.stop();
   });
 });

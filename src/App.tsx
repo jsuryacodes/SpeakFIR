@@ -15,6 +15,7 @@ import { Confirm } from './screens/Confirm.tsx';
 import { loadSaved, newReference, storeSaved, type Saved } from './letter.ts';
 import { Start } from './screens/Start.tsx';
 import { Story, appendText } from './screens/Story.tsx';
+import { RefusalSheet } from './components/RefusalSheet.tsx';
 
 type ScreenId = 'start' | 'story' | 'questions' | 'review' | 'confirm' | 'complaints';
 const ORDER: ScreenId[] = ['start', 'story', 'questions', 'review', 'confirm', 'complaints'];
@@ -58,6 +59,7 @@ export default function App() {
     return () => removeEventListener('scroll', onScroll);
   }, []);
   const [openRef, setOpenRef] = useState<string | null>(null);
+  const [refused, setRefused] = useState(false);
   // The complaint whose sealing sequence should play (it was just made), and a key that swaps screens without an
   // exit animation, so the review sheet can turn straight into the letter.
   const [sealing, setSealing] = useState<string | null>(null);
@@ -313,6 +315,7 @@ export default function App() {
                 onDevice={listener.onDevice}
                 resume={resume}
                 discard={discard}
+                onRefused={() => setRefused(true)}
               />
             </Screen>
           )}
@@ -370,6 +373,7 @@ export default function App() {
                 saved={opened}
                 ceremony={sealing === opened.ref}
                 onCeremonyEnd={() => setSealing(null)}
+                listener={listener}
                 useAI={!!provider && aiOn}
                 onUpdate={(patch) =>
                   setList((prev) => {
@@ -397,6 +401,9 @@ export default function App() {
           )}
         </AnimatePresence>
       </main>
+      {screen === 'start' && (
+        <RefusalSheet open={refused} onClose={() => setRefused(false)} lang={lang} listener={listener} useAI={useAI} />
+      )}
     </MotionConfig>
   );
 }

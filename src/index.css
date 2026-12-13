@@ -294,4 +294,8 @@
   .seal { opacity: 1 !important; transform: none !important; }
   .seal path { stroke-width: 2.4 !important; stroke-opacity: 1 !important; }
   .print-doc h3 { font-size: 10.5pt; margin-top: 2mm; }
+  /* While the email to the SP is open, only that email goes on paper. */
+  body:has(> dialog.sp-email[open]) > :not(dialog.sp-email) { display: none !important; }
+  dialog.sp-email[open] { position: static; display: block; max-height: none; overflow: visible; width: auto; margin: 0; padding: 0; background: #fff; color: #000; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  dialog.sp-email::backdrop { display: none; }
 }

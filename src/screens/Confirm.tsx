@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ClosingKolam } from '../components/ClosingKolam.tsx';
 import { Icon } from '../components/Icons.tsx';
 import { Letter } from '../components/Letter.tsx';
+import { RefusalSheet } from '../components/RefusalSheet.tsx';
+import type { Listener } from '../speech.ts';
 import { Helplines, NextSteps, RightsCard, StatePortal, nextSteps } from '../components/Rights.tsx';
 import { langById, ui } from '../i18n.ts';
 import { letterBlocks, timestamp, type Saved } from '../letter.ts';
@@ -42,7 +44,9 @@ export function Confirm({
   onNew,
   ceremony = false,
   onCeremonyEnd,
+  listener,
 }: {
+  listener: Listener;
   saved: Saved;
   useAI: boolean;
   onUpdate: (patch: Partial<Saved>) => void;
@@ -60,6 +64,7 @@ export function Confirm({
   // The paper takes the stamp with a single 2px settle.
   const [stamped, setStamped] = useState(false);
   const [printing, setPrinting] = useState<'idle' | 'drawing' | 'done'>('idle');
+  const [refused, setRefused] = useState(false);
   useEffect(() => {
     let back = 0;
     const opened = () => {
@@ -219,6 +224,21 @@ export function Confirm({
               <motion.p className="text-sm text-muted" {...rise(3)}>
                 In the print window, choose “Save as PDF” to keep a copy, or print it on paper.
               </motion.p>
+              <motion.div className="flex max-w-lg flex-col items-center gap-2 lg:items-start" {...rise(4)}>
+                <button
+                  type="button"
+                  onClick={() => setRefused(true)}
+                  lang={L.tag}
+                  dir={L.rtl ? 'rtl' : undefined}
+                  className="glass-pill inline-flex min-h-14 items-center gap-2 rounded-full px-5 text-lg font-medium text-chalk ring-1 ring-haldi/60 hover:bg-neel-hover"
+                >
+                  <Icon name="shield" className="shrink-0 text-haldi" />
+                  {u.spButton}
+                </button>
+                <p lang={L.tag} dir={L.rtl ? 'rtl' : undefined} className="text-sm text-muted">
+                  {u.spRight}
+                </p>
+              </motion.div>
             </div>
           </div>
 
@@ -227,7 +247,7 @@ export function Confirm({
             aria-label="What to do now"
             style={{ top: `min(8.5rem, calc(100dvh - ${railHeight}px - 1.5rem))` }}
             className="contents lg:sticky lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-5 print:hidden"
-            {...rise(4)}
+            {...rise(5)}
           >
             <div className="order-1">
               <NextSteps
@@ -281,6 +301,16 @@ export function Confirm({
           </div>
         </div>
       </div>
+      <RefusalSheet
+        open={refused}
+        onClose={() => setRefused(false)}
+        lang={saved.lang}
+        listener={listener}
+        complaint={saved.complaint}
+        story={saved.story}
+        refNo={saved.ref}
+        useAI={useAI}
+      />
     </div>
   );
 }

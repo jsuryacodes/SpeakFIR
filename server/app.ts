@@ -114,6 +114,20 @@ export function createApp(env: NodeJS.ProcessEnv = process.env, ai: AI | null = 
     }
   });
 
+  // Polishes what the police said into formal English for the email to the SP (AI mode only). The client keeps
+  // the person's own text whenever this returns nothing.
+  app.post('/api/polish', limited, async (req, res) => {
+    const text = (req.body as Record<string, unknown>)?.text;
+    if (typeof text !== 'string' || !text.trim() || text.length > 1000) return res.status(400).json({ error: 'Send up to 1,000 characters.' });
+    if (!model) return res.json({ text: null });
+    try {
+      res.json({ text: await model.polish(text) });
+    } catch (e) {
+      console.warn(`AI polish failed: ${describeError(e)}`);
+      res.json({ text: null });
+    }
+  });
+
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });
   });
