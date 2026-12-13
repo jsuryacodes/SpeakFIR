@@ -7,6 +7,7 @@ import { KolamProgress } from '../components/KolamProgress.tsx';
 import { LANGS, guessLang, langById, ui, words, type LangId } from '../i18n.ts';
 import { about } from '../i18n-about.ts';
 import { RisingLines } from './Start.tsx';
+import { WhyNow } from '../about/WhyNow.tsx';
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
 const REPO = 'https://github.com/jsuryacodes/SpeakFIR';
@@ -448,6 +449,9 @@ export function About() {
               </ul>
             </Reveal>
           </section>
+
+          {/* 7b. Why this can't wait: the sourced data story. Its closing line leads into the call to action. */}
+          <WhyNow />
 
           {/* 8. Footer call to action */}
           <section aria-labelledby="ready" className="border-t border-chalk/10">
