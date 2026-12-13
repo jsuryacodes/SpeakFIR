@@ -119,6 +119,15 @@ describe('the cyber complaint pack', () => {
     assert.equal(value('phones'), '+91 98765 43210');
   });
 
+  test('a number the fraudster called from is the suspect’s, not the complainant’s phone', () => {
+    const a = analyze(FRAUD, [], NOW);
+    assert.equal(a.complaint.contact, '');
+    assert.equal(value('phones', cyberPack({ cyber, complaint: a.complaint, story: FRAUD })), '+91 98765 43210');
+    assert.equal(analyze('Mujhe 98765 43210 se call aaya aur OTP maanga', [], NOW).complaint.contact, '');
+    assert.equal(analyze('I got a call from 98765 43210 about my KYC. My number is 90000 11111.', [], NOW).complaint.contact, '+91 90000 11111');
+    assert.equal(analyze('Someone stole my bag. Call me on 98450 12345.', [], NOW).complaint.contact, '+91 98450 12345');
+  });
+
   test('what is missing is marked, and the three askable details can be added', () => {
     const story = 'Someone cheated me online and 12,000 rupees were deducted from my account';
     const a = analyze(story, [], NOW);

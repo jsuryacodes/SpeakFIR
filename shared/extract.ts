@@ -445,6 +445,8 @@ const ONGOING = w('still|abhi bhi|ab bhi|following|threatening|chasing|danger|kh
 const PHONE = /(?<!\d)(?:\+?91[\s-]?)?([6-9]\d{4})[\s-]?(\d{5})(?!\d)/;
 
 function readPeople(text: string) {
+const OWN_NUMBER = /\b(?:my|mera|meri|mere)\b[^.!?।]{0,20}$|(?:मेरा|मेरी|मेरे)[^.!?।]{0,20}$/iu;
+const OTHERS_NUMBER = /\b(?:from|his|her|their|callers?|fraudsters?|scammers?|unknown|uska|uski|unka|unki)\b[^.!?।]{0,25}$/iu;
   // People who saw it or were with the complainant are witnesses, not accused.
   const about = clauses(text)
     .filter((c) => {
@@ -604,7 +606,11 @@ export function analyze(story: string, answers: Answer[] = [], now = new Date(),
   fromStory('witnesses', seen);
   c.evidence = readEvidence(story);
   fromStory('evidence', spansOf(story, ...EVIDENCE.map(([re]) => re)));
-  const phone = PHONE.exec(story);
+  // A number introduced as someone else's ("a call from 98765 43210", "his number is …", "… se call aaya") is not the complainant's.
+  const phone = [...story.matchAll(new RegExp(PHONE.source, 'g'))].find((m) => {
+    const before = story.slice(Math.max(0, m.index - 40), m.index);
+    return OWN_NUMBER.test(before) || !(OTHERS_NUMBER.test(before) || /^\s*(?:se|से)(?![\p{L}\p{M}])/iu.test(story.slice(m.index + m[0].length)));
+  });
   if (phone) {
     c.contact = `+91 ${phone[1]} ${phone[2]}`;
     fromStory('contact', [[phone.index, phone.index + phone[0].length]]);

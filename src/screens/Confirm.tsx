@@ -1,5 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { detectCyber } from '../../shared/cyber.ts';
+import { CyberLane } from '../components/CyberLane.tsx';
 import { ClosingKolam } from '../components/ClosingKolam.tsx';
 import { Icon } from '../components/Icons.tsx';
 import { Letter } from '../components/Letter.tsx';
@@ -144,6 +146,9 @@ export function Confirm({
   const [printing, setPrinting] = useState<'idle' | 'drawing' | 'done'>('idle');
   const [refused, setRefused] = useState(false);
   const [officer, setOfficer] = useState(false);
+  // The cyber-crime fast lane, judged from the person's own words as on the review screen.
+  const cyber = useMemo(() => detectCyber([saved.story, ...(saved.answers ?? [])].join('\n'), saved.complaint.offences), [saved.story, saved.answers, saved.complaint.offences]);
+  const [cyberOpen, setCyberOpen] = useState(false);
   const seal = useSeal(saved);
   useEffect(() => {
     let back = 0;
@@ -316,6 +321,25 @@ export function Confirm({
                 Prepared on {timestamp(saved.createdAt)}. It is not an FIR yet: take it to any police station and ask them to register the FIR.
               </motion.p>
               {notice && <p className="max-w-lg rounded-[var(--radius-field)] bg-neel-raised p-4 text-left">{notice}</p>}
+              {cyber && (
+                <motion.div className="w-full max-w-lg" {...rise(1)}>
+                  <CyberLane
+                    dark
+                    lang={saved.lang}
+                    cyber={cyber}
+                    complaint={saved.complaint}
+                    story={saved.story}
+                    said={saved.answers}
+                    extra={saved.cyber ?? {}}
+                    onExtra={(next) => onUpdate({ cyber: next })}
+                    listener={listener}
+                    hf={hf}
+                    open={cyberOpen}
+                    onOpen={setCyberOpen}
+                    refNo={saved.ref}
+                  />
+                </motion.div>
+              )}
               <motion.div className="flex flex-wrap justify-center gap-3 lg:justify-start" {...rise(2)}>
                 <button
                   type="button"
@@ -383,7 +407,7 @@ export function Confirm({
               />
             </div>
             <div className="order-3">
-              <Helplines cyber={saved.complaint.offences.some((o) => o.id === 'cheating')} />
+              <Helplines cyber={!!cyber || saved.complaint.offences.some((o) => o.id === 'cheating')} />
             </div>
             <div className="order-4">
               <StatePortal state={saved.state} onState={(state) => onUpdate({ state })} />

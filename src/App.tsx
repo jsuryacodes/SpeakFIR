@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { analyze, crossCheck, emergencyCount, progress as measure, type Answer } from '../shared/extract.ts';
 import type { Analysis, Fallback, Trace } from '../shared/schema.ts';
+import type { CyberExtra } from '../shared/cyber.ts';
 import { EmergencyBand } from './components/EmergencyBand.tsx';
 import { Icon, KolamMark } from './components/Icons.tsx';
 import { Screen } from './components/Screen.tsx';
@@ -62,6 +63,9 @@ export default function App() {
   // The edits as they were before the last change on the review screen, for its Undo.
   const [editsBefore, setEditsBefore] = useState<Edits | null>(null);
   const [list, setList] = useState<Saved[]>(boot.list);
+  // Details added to the cyber complaint on the review screen (transaction ID, bank, UPI ID). They are saved with the complaint.
+  const [cyberExtra, setCyberExtra] = useState<CyberExtra>({});
+  const said = useMemo(() => answers.filter((a) => !a.skipped && a.text.trim()).map((a) => a.text), [answers]);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(scrollY > 4);
@@ -307,7 +311,7 @@ export default function App() {
   /** Gives the complaint its reference number and saves it on this device. Confirming it again updates it. */
   const confirmComplaint = () => {
     if (!story.trim()) return;
-    const { list: next, ref } = saveComplaint(list, { lang, complaint, story }, savedAs.current);
+    const { list: next, ref } = saveComplaint(list, { lang, complaint, story, answers: said, cyber: cyberExtra }, savedAs.current);
     const commit = () =>
       flushSync(() => {
         savedAs.current = ref;
@@ -337,6 +341,7 @@ export default function App() {
     setTyping(0);
     setAiRun(null);
     setVoiceMs(0);
+    setCyberExtra({});
     flow.current = newFlowId();
     savedAs.current = null;
     hf.setMode('off');
@@ -530,18 +535,22 @@ export default function App() {
               <Confirm
                 saved={opened}
                 notice={unsavedRef === opened.ref ? NOT_STORED : undefined}
+                cyberExtra={cyberExtra}
+                onCyberExtra={setCyberExtra}
                 ceremony={sealing === opened.ref}
                 onCeremonyEnd={() => setSealing(null)}
                 listener={listener}
                 hf={hf}
                 useAI={!!provider && aiOn && online}
-                onUpdate={(patch) =>
+                onUpdate={(patch) => {
+                  // Details added to the cyber complaint here go back with the person if they return to the review.
+                  if (patch.cyber && opened.ref === savedAs.current) setCyberExtra(patch.cyber);
                   setList((prev) => {
                     const next = prev.map((s) => (s.ref === opened.ref ? { ...s, ...patch } : s));
                     storeSaved(next);
                     return next;
-                  })
-                }
+                  });
+                }}
                 onNew={startNew}
               />
             </Screen>
