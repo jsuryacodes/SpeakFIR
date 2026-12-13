@@ -6,7 +6,7 @@ import type { Analysis, Field, Trace } from '../shared/schema.ts';
 import { EmergencyBand } from './components/EmergencyBand.tsx';
 import { Icon, KolamMark } from './components/Icons.tsx';
 import { Screen } from './components/Screen.tsx';
-import { guessLang, langById, ui, words, type LangId } from './i18n.ts';
+import { about, guessLang, langById, ui, words, type LangId } from './i18n.ts';
 import { canListen, useListener, useOnline } from './speech.ts';
 import { Questions, questionText } from './screens/Questions.tsx';
 import { Review } from './screens/Review.tsx';
@@ -303,6 +303,18 @@ export default function App() {
         <span lang={L.tag} className={`glass-pill hidden rounded-full px-2.5 py-0.5 text-sm whitespace-nowrap min-[420px]:inline ${online ? 'text-muted' : 'text-haldi'}`}>
           {online ? (useAI ? u.aiMode : u.basicMode) : u.offline}
         </span>
+        {/* A quiet way to the landing page, only where leaving loses nothing: the start and the saved list. */}
+        {(screen === 'start' || screen === 'complaints') && (
+          <a
+            href="/about"
+            lang={L.tag}
+            aria-label={about(lang).aboutLink}
+            className="inline-grid size-10 shrink-0 place-items-center rounded-full text-sm whitespace-nowrap text-muted underline-offset-4 hover:text-chalk hover:underline sm:inline sm:size-auto sm:px-1"
+          >
+            <Icon name="info" size={22} className="sm:hidden" />
+            <span className="max-sm:hidden" aria-hidden="true">{about(lang).aboutLink}</span>
+          </a>
+        )}
         {screen !== 'complaints' && (
           <button
             type="button"

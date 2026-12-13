@@ -1751,3 +1751,85 @@ const UI: Record<LangId, Ui> = {
 };
 
 export const ui = (id: LangId) => UI[id];
+
+// The /about landing page. Every claim here is a feature that exists in the app; keep it that way when editing.
+// Pairs are [title, text]. Draft translations, like the rest of this file.
+const aboutEn = {
+  metaTitle: 'About SpeakFIR: speak your police complaint in your language',
+  metaDesc: 'SpeakFIR is a voice-first helper that prepares a clear police complaint in 12 Indian languages, including Hinglish. Speak your story, answer only what is missing, and leave with a complete letter and your rights.',
+  aboutLink: 'About SpeakFIR',
+  skip: 'Skip to main content',
+  heroSub: 'Voice-first police complaint preparation for India, in 12 languages including Hinglish.',
+  start: 'Start your complaint',
+  howLink: 'See how it works',
+  heroNote: 'Free, with no sign-up. It opens in your phone’s browser.',
+  phoneLabel: 'A preview of SpeakFIR on a phone: you speak, it asks what is missing, you check it, and your letter is ready.',
+  problemTitle: 'Getting help starts with a written complaint',
+  problemBody: 'At the police station you are asked for your complaint in writing, in formal language, with the date, the place and what happened in order. Many people are frightened, unsure what to include, or not at ease writing in the language they are asked to use. Some never report at all.',
+  stat1: '62.4 lakh',
+  stat1Text: 'cognizable crimes were registered across India in 2023.',
+  stat2: '77%',
+  stat2Text: 'of women who faced physical or sexual violence never sought help or told anyone.',
+  sources: 'Sources: National Crime Records Bureau, Crime in India 2023. National Family Health Survey (NFHS-5), 2019–21, ever-married women aged 15 to 49.',
+  howTitle: 'How it works',
+  steps: [
+    ['Speak your story', 'Tell it the way you would tell a friend, in your own language. You can type instead.'],
+    ['It asks only what is missing', 'Short questions, read aloud, about the details your story did not cover. Answer by voice.'],
+    ['Review and fix by voice', 'Hear the complaint read back. Say what to change, or tap any part to edit it.'],
+    ['Leave with a complete letter and your rights', 'A formal complaint letter to download as a PDF, your rights under the law, and what to do next.'],
+  ],
+  featuresTitle: 'What SpeakFIR does',
+  features: [
+    ['12 languages, 10 scripts', 'English, Hindi, Hinglish, Marathi, Tamil, Telugu, Bengali, Gujarati, Kannada, Malayalam, Punjabi and Urdu, each in its own script.'],
+    ['Understands Hinglish', 'Mixed Hindi and English is read the way people speak it: “kal”, “saade 8 baje shaam”, “bus stop ke paas”, “do hazaar”.'],
+    ['Asks only what is missing', 'Follow-up questions cover just the gaps in your story, one at a time.'],
+    ['Corrections by voice', 'Say “it was two men, not three” and the right part changes. In English, Hindi and Hinglish.'],
+    ['Hands-free mode', 'After one tap on the microphone, SpeakFIR listens, asks and reads back until your letter is ready.'],
+    ['Read aloud', 'Questions and the finished complaint are read out, wherever your phone has a voice for your language.'],
+    ['Every detail traces to your words', 'Tap any part of the complaint to see the words it came from.'],
+    ['AI that is checked', 'In AI mode, every detail the AI reads is checked against your own words. Anything it cannot trace is marked for you to check, never added quietly.'],
+    ['Law sections, carefully', 'Suggested BNS sections come only from a short list checked against the Gazette, and are marked for the police to confirm.'],
+    ['Tamper-proof fingerprint', 'Each letter carries a SHA-256 fingerprint and a QR code. “Show to officer” lets anyone check, even offline, that it has not been changed.'],
+    ['If the police refuse', 'SpeakFIR writes an email to the Superintendent of Police under BNSS section 173(4), with your complaint in your own words.'],
+    ['Danger words bring 112 forward', 'Words like “following me”, “right now” or “bachao” bring the emergency call to the front at once.'],
+    ['Works without AI', 'If the AI service fails or you are offline, basic mode carries on and your complaint is still prepared.'],
+    ['Private by design', 'Your story and your complaints stay on your device. In AI mode the story is sent to the AI to be read, and SpeakFIR’s server keeps no copy.'],
+  ],
+  builtTitle: 'What we built, and what we borrow',
+  builtIntro: 'Most of SpeakFIR is our own code, running in your browser. The AI is optional, and its work is checked.',
+  tagBrowser: 'Your browser',
+  tagOurs: 'Built by us',
+  tagAi: 'Optional AI',
+  nodes: [
+    ['Voice', 'Your browser’s speech recognition turns what you say into text.'],
+    ['Our story reader', 'Finds the date, time, place, people, amounts and injuries, in English, Hinglish and Hindi.'],
+    ['Our gap questions', 'Works out which details are missing and asks only for those.'],
+    ['AI reading', 'Reads the story more closely and translates the letter into your language. Cross-checked against your words.'],
+    ['Our letter and fingerprint', 'The formal letter, your rights, the fingerprint and the QR code.'],
+  ],
+  builtNote: 'In AI mode, the AI also writes the follow-up questions. Our checks still run on every detail it returns.',
+  rightsTitle: 'Know your rights',
+  rights: [
+    ['Any police station must take it', 'You can give your complaint at any police station, wherever it happened. This is often called a Zero FIR.'],
+    ['A free copy, straight away', 'You must be given a copy of the recorded information at once, free of cost.'],
+    ['If the police refuse', 'Send the substance of your complaint in writing, by post, to the Superintendent of Police. If that does not help, you can apply to the Magistrate.'],
+  ],
+  rightsNote: 'This is general information about the law, not legal advice for your case.',
+  trustTitle: 'What SpeakFIR is, and what it is not',
+  trust: [
+    'SpeakFIR prepares your complaint. It does not file it.',
+    'It is not legal advice. Suggested sections are for the police to confirm.',
+    'The police register the FIR. Take your letter to the police station, or send it as your state allows.',
+  ],
+  helpTitle: 'Need help now?',
+  help: ['Emergency: police, fire, ambulance', 'Women Helpline, in most states', 'Cyber fraud helpline'],
+  footerTitle: 'Tell it once, in your own words.',
+  footerText: 'It takes a few minutes. Nothing is filed until you take it to the police.',
+  github: 'Source code on GitHub',
+};
+type About = typeof aboutEn;
+
+// ponytail: Partial until every language is in; then Record, so a missing string fails the typecheck.
+const ABOUT: Partial<Record<LangId, About>> = { en: aboutEn };
+
+export const about = (id: LangId): About => ABOUT[id] ?? aboutEn;

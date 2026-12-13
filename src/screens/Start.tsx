@@ -73,7 +73,7 @@ function BackdropKolam({ lang, size }: { lang: LangId; size: number }) {
  * The promise rises in line by line (16 px, 80 ms apart, exponential ease-out). Words are measured after layout and
  * grouped by the line they landed on, so the stagger follows the real line breaks in every script.
  */
-function RisingLines({ text, ...rest }: { text: string } & HTMLAttributes<HTMLHeadingElement>) {
+export function RisingLines({ text, ...rest }: { text: string } & HTMLAttributes<HTMLHeadingElement>) {
   const ref = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     const spans = ref.current?.querySelectorAll<HTMLElement>('[data-w]');
