@@ -21,7 +21,7 @@ function Node({ i, final }: { i: number; final?: boolean }) {
 export function Timeline() {
   const reveal = useReveal();
   return (
-    <ol className="relative flex flex-col gap-8 before:absolute before:start-[25px] before:top-2 before:bottom-8 before:w-px before:bg-chalk/20">
+    <ol className="relative flex flex-col gap-8 before:absolute before:start-[25px] before:top-2 before:bottom-8 before:w-px before:bg-chalk/30">
       {TIMELINE.map((m, i) => (
         <motion.li key={m.when + m.what} className="relative grid grid-cols-[52px_minmax(0,1fr)] gap-4" {...reveal({ opacity: 0, y: 16 }, { opacity: 1, y: 0 })}>
           <span className="flex justify-center">

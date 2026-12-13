@@ -39,7 +39,8 @@ export function Frame({ title, label, table, sources, children, after, className
       <div role="img" aria-label={label}>
         {children}
       </div>
-      <table className="sr-only">
+      <div className="sr-only">
+      <table>
         <caption>{title}</caption>
         <thead>
           <tr>
@@ -56,6 +57,7 @@ export function Frame({ title, label, table, sources, children, after, className
           ))}
         </tbody>
       </table>
+      </div>
       {after}
       <SourceLine sources={sources} />
     </figure>

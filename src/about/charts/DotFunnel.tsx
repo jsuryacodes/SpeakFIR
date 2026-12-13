@@ -78,9 +78,9 @@ export function DotFunnel() {
             <p className="display text-lg">{r.name}: 100 crimes</p>
             <Grid reported={r.reported} fir={r.fir} />
             <ul className="flex flex-col gap-1.5">
-              <Key kind="never" delay={START.never + 0.6}>Never reported</Key>
-              <Key kind="reported" delay={START.reported + 0.6}>{`${r.reported} reported`}</Key>
               <Key kind="fir" delay={START.reported + 1}>{r.firEstimate ? `About ${r.fir} became an FIR (estimate)` : `${r.fir} became an FIR`}</Key>
+              <Key kind="reported" delay={START.reported + 0.6}>{`Reported, but no FIR (${r.reported} reported in all)`}</Key>
+              <Key kind="never" delay={START.never + 0.6}>Never reported</Key>
             </ul>
           </div>
         ))}
