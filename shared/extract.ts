@@ -340,6 +340,8 @@ const PERSON_EN: Record<string, string> = {
   aadmiyon: 'men', admiyon: 'men', auraton: 'women', bandon: 'men', 'लोगों': 'people', 'लड़कों': 'young men', 'आदमियों': 'men',
   'औरतों': 'women', 'व्यक्तियों': 'people', 'बदमाशों': 'men',
 };
+/** "aadmi" and "आदमी" are one man or several: one of them is singular in English. */
+const SINGULAR: Record<string, string> = { men: 'man', 'young men': 'young man', people: 'person', women: 'woman', girls: 'girl', boys: 'boy', persons: 'person' };
 const ENGLISH_COUNT: Record<number, string> = { 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten' };
 const SOMEONE = w('someone|somebody|some(?:one)? unknown|an unknown person|kisi ne|koi (?:aadmi|aaya|aake)|किसी ने|कोई');
 const COUNT = w(`(${NUM}|a|an|one|some|several|a few|a group of|a gang of|kuch|kai)\\s+(?:unknown |young |masked |strange |other )?(${PEOPLE})`);
@@ -471,7 +473,8 @@ const OTHERS_NUMBER = /\b(?:from|his|her|their|callers?|fraudsters?|scammers?|un
     const raw = count[1].toLowerCase();
     const num = /^(a|an|one|ek|एक)$/.test(raw) ? 1 : raw in NUMBER_WORDS ? NUMBER_WORDS[raw] : Number(raw);
     const n = ENGLISH_COUNT[num] ?? cap(count[1]);
-    const noun = PERSON_EN[count[2].toLowerCase()] ?? count[2].toLowerCase();
+    const plural = PERSON_EN[count[2].toLowerCase()] ?? count[2].toLowerCase();
+    const noun = num === 1 ? (SINGULAR[plural] ?? plural) : plural;
     parts.push(`${n} ${noun}${name && !known ? `, one named ${name}` : ''}.`);
   }
   if (known) {

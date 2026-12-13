@@ -7,6 +7,8 @@ import { onSilence, parseCommand, storySummary } from '../../shared/handsfree.ts
 import { canListen, type Listener } from '../speech.ts';
 import { voiceOf, type HandsFree } from '../useHandsFree.ts';
 import { fill } from '../i18n.ts';
+import { analyze } from '../../shared/extract.ts';
+import { MAX_STORY, robust } from '../i18n-robust.ts';
 
 export const appendText = (base: string, add: string) => (base.trim() ? `${base.replace(/\s+$/, '')} ${add}` : add);
 const micSize = () => (innerWidth >= 1024 ? 380 : 210);
@@ -34,7 +36,8 @@ export function Story({
   const u = ui(lang);
   const t = { lang: L.tag, dir: L.rtl ? ('rtl' as const) : undefined };
   const field = useRef<HTMLTextAreaElement>(null);
-  const [nudge, setNudge] = useState(false);
+  // Why the story needs another look before moving on: too short, or not about an incident at all.
+  const [nudge, setNudge] = useState<'short' | 'offTopic' | false>(false);
   const storyNow = useRef(story);
   storyNow.current = story;
   // The loop below outlives renders: it calls the latest onContinue, which reads the story as it is now.
@@ -86,10 +89,8 @@ export function Story({
 
   const submit = () => {
     listener.stop();
-    if (wordCount(story) < 8 && !nudge) {
-      setNudge(true);
-      return;
-    }
+    if (!nudge && analyze(story).offTopic) return setNudge('offTopic');
+    if (!nudge && wordCount(story) < 8) return setNudge('short');
     onContinue();
   };
 
@@ -132,9 +133,11 @@ export function Story({
             autoComplete="off"
             aria-describedby="story-hint"
             value={story}
+            maxLength={MAX_STORY}
             onChange={(e) => {
-              onStory(e.target.value);
-              if (nudge && wordCount(e.target.value) >= 8) setNudge(false);
+              onStory(e.target.value.slice(0, MAX_STORY));
+              if (nudge === 'short' && wordCount(e.target.value) >= 8) setNudge(false);
+              if (nudge === 'offTopic') setNudge(false);
             }}
             placeholder={u.storyPh}
             className="min-h-[9lh] w-full rounded-[var(--radius-field)] bg-neel-raised px-4 py-3 text-lg text-chalk placeholder:text-muted/80 focus-visible:outline-3 focus-visible:outline-haldi"
@@ -146,10 +149,16 @@ export function Story({
           )}
         </div>
 
+        {story.length >= MAX_STORY && (
+          <p aria-live="polite" lang={L.tag} dir={L.rtl ? 'rtl' : undefined} className="glass rounded-[var(--radius-field)] p-4">
+            {robust[lang].tooLong}
+          </p>
+        )}
+
         {nudge && (
           <div aria-live="polite" className="glass rounded-[var(--radius-field)] p-4">
             <p lang={L.tag} dir={L.rtl ? 'rtl' : undefined}>
-              {w.tooShort}
+              {nudge === 'offTopic' ? robust[lang].offTopic : w.tooShort}
             </p>
             <div className="mt-3 flex flex-wrap gap-3">
               <button

@@ -22,6 +22,7 @@ import { RefusalSheet } from './components/RefusalSheet.tsx';
 import { HandsFreeBar } from './components/HandsFreeBar.tsx';
 import { useHandsFree } from './useHandsFree.ts';
 import { UnderTheHood, type AiRun } from './components/UnderTheHood.tsx';
+import { robust } from './i18n-robust.ts';
 
 const ORDER: ScreenId[] = ['start', 'story', 'questions', 'review', 'confirm', 'complaints'];
 
@@ -170,7 +171,8 @@ export default function App() {
       const res = await fetch('/api/analyze', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ story: text, lang, answers: given, final }),
+        // Speech can run past the server's 20,000-character limit; the AI reads the first part, the reader reads all.
+        body: JSON.stringify({ story: text.slice(0, 20_000), lang, answers: given, final }),
         signal: AbortSignal.timeout(60_000),
       });
       const data = (await res.json()) as Analysis & { notice?: string };
@@ -182,6 +184,12 @@ export default function App() {
       return done;
     } catch (e) {
       setAiRun({ status: 'fallback', reason: reason ?? (e instanceof Error && e.name === 'TimeoutError' ? 'timeout' : 'error'), ms: performance.now() - t0 });
+      setRemote(null);
+      // Not a failure of AI mode: the story is not about an incident. Say so kindly, and keep AI mode for the next try.
+      if (reason === 'off-topic') {
+        setNotice(robust[lang].offTopic);
+        return false;
+      }
       setAiDown(true);
       setRemote(null);
       setNotice(e instanceof Error && e.message.startsWith('AI mode') ? e.message : AI_DOWN);
