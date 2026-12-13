@@ -13,7 +13,7 @@ import { Questions, questionText } from './screens/Questions.tsx';
 import { Review } from './screens/Review.tsx';
 import { Complaints } from './screens/Complaints.tsx';
 import { Confirm } from './screens/Confirm.tsx';
-import { loadSaved, saveComplaint, storeSaved, type Saved } from './letter.ts';
+import { loadSaved, saveComplaint, storeSaved, type Saved, isKept } from './letter.ts';
 import { FLOW_SCREENS, alertStep, newFlowId, parseDraft, readEntry, readLang, resolveEntry, type Draft, type Edits, type Entry, type Remote, type ScreenId } from './flow.ts';
 import { store } from './store.ts';
 import { DRAFT_KEY, EXIT_TAP_IGNORES, clearDrafts, draftArea, quickExit, readDraft, tripleCounter, voiceLevel } from './discreet.ts';
@@ -108,7 +108,7 @@ export default function App() {
   const reduce = useReducedMotion();
   const opened = list.find((s) => s.ref === openRef);
   // A complaint made in discreet mode is open on screen but is not one of "My complaints".
-  const kept = useMemo(() => list.filter((s) => !s.discreet), [list]);
+  const kept = useMemo(() => list.filter(isKept), [list]);
   const L = langById(lang);
   const w = words(lang);
   const u = ui(lang);
@@ -612,7 +612,7 @@ export default function App() {
             <Screen key={`confirm-${opened.ref}`} dir={dir} focus={false} still={sealing === opened.ref}>
               <Confirm
                 saved={opened}
-                notice={opened.discreet ? safe.discreetNotSaved : unsavedRef === opened.ref ? NOT_STORED : undefined}
+                notice={!isKept(opened) ? safe.discreetNotSaved : unsavedRef === opened.ref ? NOT_STORED : undefined}
                 ceremony={sealing === opened.ref}
                 onCeremonyEnd={() => setSealing(null)}
                 listener={listener}
@@ -623,7 +623,8 @@ export default function App() {
                   if (patch.cyber && opened.ref === savedAs.current) setCyberExtra(patch.cyber);
                   setList((prev) => {
                     const next = prev.map((s) => (s.ref === opened.ref ? { ...s, ...patch } : s));
-                    storeSaved(next);
+                    // "Save for later" must not claim a save the browser refused.
+                    if (!storeSaved(next) && patch.later) queueMicrotask(() => setUnsavedRef(opened.ref));
                     return next;
                   });
                 }}

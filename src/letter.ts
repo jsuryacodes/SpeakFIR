@@ -3,6 +3,7 @@ import { langById } from '../shared/langs.ts';
 import { readComplaint, type Complaint } from '../shared/schema.ts';
 import { fill, safe, type LangId } from './i18n.ts';
 import { store } from './store.ts';
+import { fingerprint } from '../shared/seal.ts';
 
 /** One saved complaint, kept only in this browser's storage. */
 export interface Saved {
@@ -14,8 +15,10 @@ export interface Saved {
   translation?: Block[];
   done?: string[];
   state?: string;
-  /** Made in discreet mode: it lives in memory only and is never written to this device. */
+  /** Made in discreet mode: it lives in memory only and is not written to this device, unless it is saved for later. */
   discreet?: boolean;
+  /** "Save for later": when the person chose to keep it, and the complaint's SHA-256 fingerprint at that moment. */
+  later?: { at: string; hash: string };
   /** The person's answers to the follow-up questions, in their own words: the cyber complaint reads IDs and numbers from them. */
   answers?: string[];
   /** Details added for the cyber complaint: transaction ID, bank, UPI ID. */
@@ -69,6 +72,8 @@ export function parseSaved(json: string | null): Saved[] {
         ...(typeof s.state === 'string' ? { state: s.state } : {}),
         ...(strings(s.answers)?.length ? { answers: strings(s.answers) } : {}),
         ...(Object.keys(cyber).length ? { cyber } : {}),
+        ...(s.discreet === true ? { discreet: true } : {}),
+        ...(readLater(s.later) ? { later: readLater(s.later) } : {}),
       },
     ];
   });
@@ -76,7 +81,22 @@ export function parseSaved(json: string | null): Saved[] {
 
 export const loadSaved = () => parseSaved(store.get(KEY));
 /** False when the browser would not keep the list (storage full or blocked). */
-export const storeSaved = (list: Saved[]) => store.set(KEY, JSON.stringify(list.filter((s) => !s.discreet)));
+export const storeSaved = (list: Saved[]) => store.set(KEY, JSON.stringify(list.filter(isKept)));
+/** On this device and in "My complaints": everything except a discreet-mode complaint that was not saved for later. */
+export const isKept = (s: Saved) => !s.discreet || !!s.later;
+
+function readLater(v: unknown): Saved['later'] {
+  const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  return typeof o.at === 'string' && !Number.isNaN(Date.parse(o.at)) && typeof o.hash === 'string' && /^[0-9a-f]{64}$/.test(o.hash) ? { at: o.at, hash: o.hash } : undefined;
+}
+
+/**
+ * "Save for later": the time, and the same SHA-256 fingerprint the letter and its QR code carry (shared/seal.ts).
+ * It is worked out on this device; nothing is sent anywhere.
+ */
+export async function laterRecord(saved: Pick<Saved, 'ref' | 'createdAt' | 'complaint'>, now = new Date()): Promise<NonNullable<Saved['later']>> {
+  return { at: now.toISOString(), hash: await fingerprint(saved) };
+}
 
 /** SFIR-2026-482915: six digits, easy to read out at a police station in any language. */
 export function newReference(now = new Date()) {
@@ -95,8 +115,8 @@ export function saveComplaint(list: Saved[], data: Pick<Saved, 'lang' | 'complai
     return { list: [record, ...list], ref: record.ref };
   }
   const same = old.lang === data.lang && JSON.stringify(old.complaint) === JSON.stringify(data.complaint);
-  // A changed complaint needs a fresh translation, and its next steps may differ.
-  const { translation: _t, done: _d, ...kept } = old;
+  // A changed complaint needs a fresh translation, its next steps may differ, and its saved fingerprint no longer fits.
+  const { translation: _t, done: _d, later: _l, ...kept } = old;
   const record: Saved = same ? { ...old, ...data } : { ...kept, ...data };
   return { list: list.map((s) => (s.ref === old.ref ? record : s)), ref: old.ref };
 }

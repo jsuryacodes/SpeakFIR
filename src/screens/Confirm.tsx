@@ -14,7 +14,7 @@ import { DirectHelp, Helplines, NextSteps, RightsCard, StatePortal, WomenRights,
 import { concernsWoman } from '../../shared/safe.ts';
 import { FIELDS } from '../../shared/schema.ts';
 import { fill, langById, safe, ui } from '../i18n.ts';
-import { letterBlocks, shareText, timestamp, type Saved } from '../letter.ts';
+import { laterRecord, letterBlocks, shareText, timestamp, type Saved } from '../letter.ts';
 import { renderSVG } from 'uqr';
 import { encodeSeal, fingerprint, fingerprintCode, sealOf, shortHash } from '../../shared/seal.ts';
 
@@ -451,6 +451,37 @@ export function Confirm({
               <motion.div {...rise(5)}>
                 <ShareTrusted saved={saved} hash={seal?.hash} />
               </motion.div>
+              {/* Prepare now, report later. Offered where a fingerprint can be made (a secure page). */}
+              {seal && (
+                <motion.div className="flex max-w-lg flex-col items-center gap-2 lg:items-start" {...rise(5)}>
+                  {saved.later && !notice ? (
+                    <>
+                      <p role="status" className="font-medium text-chalk">
+                        {fill(safe.laterSaved, { t: timestamp(saved.later.at) })}
+                      </p>
+                      <p className="tabular text-sm break-all text-muted" translate="no">
+                        SHA-256 {saved.later.hash}
+                      </p>
+                      <button type="button" onClick={download} className="glass-pill inline-flex min-h-12 items-center gap-2 rounded-full px-5 font-medium text-chalk hover:bg-neel-hover">
+                        <Icon name="download" size={20} className="shrink-0" />
+                        {safe.laterExport}
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => void laterRecord(saved).then((later) => onUpdate({ later }))}
+                        className="glass-pill inline-flex min-h-14 items-center gap-2 rounded-full px-5 text-lg font-medium text-chalk hover:bg-neel-hover"
+                      >
+                        <Icon name="lock" className="shrink-0" />
+                        {safe.laterButton}
+                      </button>
+                      <p className="text-sm text-muted">{safe.laterHint}</p>
+                    </>
+                  )}
+                </motion.div>
+              )}
             </div>
           </div>
 
@@ -500,6 +531,28 @@ export function Confirm({
               animate={{ opacity: 1, y: stamped ? [0, 2, 0] : 0 }}
               transition={stamped ? { duration: 0.26, ease: 'easeOut' } : { delay: T.ground + 0.2, duration: 0.7, ease: EXPO }}
             >
+              {/* Printed first when the complaint was saved for later: the record with the full fingerprint. */}
+              {saved.later && (
+                <article lang="en-IN" className="print-doc hidden print:block">
+                  <h2 className="display text-2xl">{safe.laterRecordTitle}</h2>
+                  <dl className="mt-4 flex flex-col gap-3">
+                    {[
+                      [safe.laterRecordRef, saved.ref],
+                      [safe.laterRecordPrepared, timestamp(saved.createdAt)],
+                      [safe.laterRecordSaved, timestamp(saved.later.at)],
+                      [safe.laterRecordHash, saved.later.hash],
+                    ].map(([k, v]) => (
+                      <div key={k}>
+                        <dt className="text-sm">{k}</dt>
+                        <dd className="tabular font-semibold break-all" translate="no">
+                          {v}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="mt-5 text-sm">{safe.laterRecordNote}</p>
+                </article>
+              )}
               <Letter
                 blocks={blocks}
                 lang="en-IN"
