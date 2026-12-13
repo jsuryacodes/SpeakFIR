@@ -21,6 +21,19 @@
 @import '@fontsource-variable/noto-sans-telugu';
 @import '@fontsource-variable/noto-nastaliq-urdu';
 
+/* The language picker names each language in its own script. These faces hold only the letters of those names
+   (about 19 KB for all nine), so the first screen no longer downloads every script's full font. scripts/picker-fonts.sh */
+@font-face { font-family: 'SpeakFIR Names'; font-weight: 100 900; font-display: swap; src: url('./assets/fonts/names-deva.woff2') format('woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC; }
+@font-face { font-family: 'SpeakFIR Names'; font-weight: 100 900; font-display: swap; src: url('./assets/fonts/names-beng.woff2') format('woff2'); unicode-range: U+0980-09FF; }
+@font-face { font-family: 'SpeakFIR Names'; font-weight: 100 900; font-display: swap; src: url('./assets/fonts/names-guru.woff2') format('woff2'); unicode-range: U+0A00-0A7F; }
+@font-face { font-family: 'SpeakFIR Names'; font-weight: 100 900; font-display: swap; src: url('./assets/fonts/names-gujr.woff2') format('woff2'); unicode-range: U+0A80-0AFF; }
+@font-face { font-family: 'SpeakFIR Names'; font-weight: 100 900; font-display: swap; src: url('./assets/fonts/names-taml.woff2') format('woff2'); unicode-range: U+0B80-0BFF; }
+@font-face { font-family: 'SpeakFIR Names'; font-weight: 100 900; font-display: swap; src: url('./assets/fonts/names-telu.woff2') format('woff2'); unicode-range: U+0C00-0C7F; }
+@font-face { font-family: 'SpeakFIR Names'; font-weight: 100 900; font-display: swap; src: url('./assets/fonts/names-knda.woff2') format('woff2'); unicode-range: U+0C80-0CFF; }
+@font-face { font-family: 'SpeakFIR Names'; font-weight: 100 900; font-display: swap; src: url('./assets/fonts/names-mlym.woff2') format('woff2'); unicode-range: U+0D00-0D7F; }
+/* Urdu gets its own family that includes the space, so Nastaliq's full Latin file is not fetched just for line metrics. */
+@font-face { font-family: 'SpeakFIR Names Urdu'; font-weight: 100 900; font-display: swap; src: url('./assets/fonts/names-arab.woff2') format('woff2'); unicode-range: U+0020, U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF; }
+
 @theme {
   --color-neel: #1d2366;
   --color-neel-raised: #272e7d;
@@ -253,6 +266,8 @@
 
   .display { font-family: var(--font-display); font-stretch: 115%; font-weight: 600; }
   .display:lang(ur) { font-weight: 500; font-size: 1.12em; }
+  .lang-name { font-family: 'SpeakFIR Names', var(--font-display); }
+  .lang-name:lang(ur) { font-family: 'SpeakFIR Names Urdu', var(--font-display); }
   .hero { font-size: clamp(2.4rem, 10vw, 4.25rem); line-height: 1.04; }
   .hero:not(:lang(en)) { line-height: 1.24; }
   .hero:lang(ur) { line-height: 1.9; font-size: clamp(2rem, 8.5vw, 3.6rem); }
