@@ -6,8 +6,8 @@ import type { Analysis, Fallback, Trace } from '../shared/schema.ts';
 import { EmergencyBand } from './components/EmergencyBand.tsx';
 import { Icon, KolamMark } from './components/Icons.tsx';
 import { Screen } from './components/Screen.tsx';
-import { guessLang, langById, ui, words, type LangId } from './i18n.ts';
-import { canListen, useListener, useOnline } from './speech.ts';
+import { TITLE, guessLang, langById, safe, ui, words, type LangId } from './i18n.ts';
+import { canListen, setVoiceLevel, useListener, useOnline } from './speech.ts';
 import { Questions, questionText } from './screens/Questions.tsx';
 import { Review } from './screens/Review.tsx';
 import { Complaints } from './screens/Complaints.tsx';
@@ -15,6 +15,8 @@ import { Confirm } from './screens/Confirm.tsx';
 import { loadSaved, saveComplaint, storeSaved, type Saved } from './letter.ts';
 import { FLOW_SCREENS, alertStep, newFlowId, parseDraft, readEntry, readLang, resolveEntry, type Draft, type Edits, type Entry, type Remote, type ScreenId } from './flow.ts';
 import { store } from './store.ts';
+import { DRAFT_KEY, EXIT_TAP_IGNORES, clearDrafts, draftArea, quickExit, readDraft, tripleCounter, voiceLevel } from './discreet.ts';
+import { suggestsDiscreet } from '../shared/safe.ts';
 import { Start } from './screens/Start.tsx';
 import { Story, appendText } from './screens/Story.tsx';
 import { RefusalSheet } from './components/RefusalSheet.tsx';
@@ -24,10 +26,9 @@ import { UnderTheHood, type AiRun } from './components/UnderTheHood.tsx';
 
 const ORDER: ScreenId[] = ['start', 'story', 'questions', 'review', 'confirm', 'complaints'];
 
-const DRAFT_KEY = 'speakfir:draft';
 const AI_DOWN = 'AI mode is not available right now, so SpeakFIR is using basic mode. Your complaint is still being prepared.';
 const NOT_STORED = 'This browser would not let SpeakFIR save the complaint on this device, so it is not in My complaints. Download the PDF to keep a copy.';
-const loadDraft = () => parseDraft(store.get(DRAFT_KEY));
+const loadDraft = () => parseDraft(readDraft());
 
 export default function App() {
   const [lang, setLang] = useState<LangId>(() => readLang(store.get('speakfir:lang')) ?? guessLang());
@@ -53,6 +54,31 @@ export default function App() {
   // Turning AI mode off keeps the story on this device; that choice must survive a reload.
   const [aiOn, setAiOn] = useState(() => store.get('speakfir:ai') !== 'off');
   useEffect(() => void store.set('speakfir:ai', aiOn ? 'on' : 'off'), [aiOn]);
+  // Discreet mode: a quiet voice, a tab named "Notes", a quick exit, and nothing written to this device.
+  const [discreet, setDiscreet] = useState(() => store.get('speakfir:discreet') === 'on');
+  const [whisper, setWhisper] = useState(() => (store.get('speakfir:whisper') === 'off' ? 'off' : 'quiet'));
+  // "Not now" to the offer of discreet mode, for this complaint.
+  const [declined, setDeclined] = useState(false);
+  useEffect(() => {
+    store.set('speakfir:discreet', discreet ? 'on' : 'off');
+    store.set('speakfir:whisper', whisper);
+    setVoiceLevel(voiceLevel(discreet, whisper));
+    document.title = discreet ? TITLE.discreet : TITLE.app;
+  }, [discreet, whisper]);
+  // Quick exit: Esc three times, or three quick taps on an empty part of the screen.
+  useEffect(() => {
+    if (!discreet) return;
+    const esc = tripleCounter(1500);
+    const taps = tripleCounter(700);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && esc(e.timeStamp) && quickExit();
+    const onTap = (e: PointerEvent) => !(e.target as Element | null)?.closest?.(EXIT_TAP_IGNORES) && taps(e.timeStamp) && quickExit();
+    addEventListener('keydown', onKey, true);
+    addEventListener('pointerdown', onTap, true);
+    return () => {
+      removeEventListener('keydown', onKey, true);
+      removeEventListener('pointerdown', onTap, true);
+    };
+  }, [discreet]);
   const [urgent, setUrgent] = useState(false);
   const [saved, setSaved] = useState<Draft | null>(boot.offer);
   const [story, setStory] = useState(boot.draft?.story ?? '');
@@ -76,6 +102,8 @@ export default function App() {
   const [epoch, setEpoch] = useState(0);
   const reduce = useReducedMotion();
   const opened = list.find((s) => s.ref === openRef);
+  // A complaint made in discreet mode is open on screen but is not one of "My complaints".
+  const kept = useMemo(() => list.filter((s) => !s.discreet), [list]);
   const L = langById(lang);
   const w = words(lang);
   const u = ui(lang);
@@ -157,6 +185,10 @@ export default function App() {
     if (next.safeAt !== safeAt) setSafeAt(next.safeAt);
   }, [danger, safeAt]);
 
+  // The story sounds private (harassment, stalking, cruelty, the husband or in-laws, home): offer discreet mode once.
+  const offerDiscreet =
+    !discreet && !declined && FLOW_SCREENS.includes(screen) && suggestsDiscreet([story, listener.interim, ...answers.map((a) => a.text)].join('\n'), complaint.offences);
+
   /** Asks the server to read the story (AI mode). On any failure the app carries on in basic mode. */
   const askAI = async (final: boolean, given: Answer[], text = story) => {
     setBusy(true);
@@ -225,10 +257,12 @@ export default function App() {
   useEffect(() => {
     if (!story.trim()) return;
     const draft: Draft = { story, answers, edits, flow: flow.current, ...(remote ? { remote } : {}), ...(savedAs.current ? { savedAs: savedAs.current } : {}) };
-    store.set(DRAFT_KEY, JSON.stringify(draft));
+    // Discreet mode keeps it only for as long as this tab is open.
+    draftArea(!discreet).remove(DRAFT_KEY);
+    draftArea(discreet).set(DRAFT_KEY, JSON.stringify(draft));
     // The story on screen is now the unfinished complaint; an older one on offer would bring back replaced text.
     setSaved(null);
-  }, [story, answers, edits, remote]);
+  }, [story, answers, edits, remote, discreet]);
 
   /** Brings an unfinished complaint back into memory. */
   const restore = (d: Draft) => {
@@ -293,7 +327,7 @@ export default function App() {
       }
     : undefined;
   const discard = () => {
-    store.remove(DRAFT_KEY);
+    clearDrafts();
     setSaved(null);
   };
 
@@ -307,12 +341,12 @@ export default function App() {
   /** Gives the complaint its reference number and saves it on this device. Confirming it again updates it. */
   const confirmComplaint = () => {
     if (!story.trim()) return;
-    const { list: next, ref } = saveComplaint(list, { lang, complaint, story }, savedAs.current);
+    const { list: next, ref } = saveComplaint(list, { lang, complaint, story, ...(discreet ? { discreet: true } : {}) }, savedAs.current);
     const commit = () =>
       flushSync(() => {
         savedAs.current = ref;
         if (!keep(next)) setUnsavedRef(ref);
-        store.remove(DRAFT_KEY);
+        clearDrafts();
         setSealing(ref);
         setEpoch((e) => e + 1);
         go('confirm', { ref });
@@ -335,6 +369,7 @@ export default function App() {
     setUrgent(false);
     setSafeAt(0);
     setTyping(0);
+    setDeclined(false);
     setAiRun(null);
     setVoiceMs(0);
     flow.current = newFlowId();
@@ -360,7 +395,7 @@ export default function App() {
       {/* The 112 band and the header stay pinned as one. Once the page scrolls, the header turns to glass, so what
           passes under it stays softly visible. The glass fades in by opacity; its blur is never animated. */}
       {/* Pinned only when there is room: at 200 % zoom or on a phone held sideways it scrolls away with the page. */}
-      <div className="relative z-40 print:hidden [@media(min-height:560px)]:sticky [@media(min-height:560px)]:top-0">
+      <div className={`relative z-40 print:hidden ${discreet ? 'sticky top-0' : '[@media(min-height:560px)]:sticky [@media(min-height:560px)]:top-0'}`}>
       <EmergencyBand text={w.emergency} langTag={L.tag} rtl={L.rtl} urgent={urgent}
         onSafe={() => {
           setUrgent(false);
@@ -385,10 +420,10 @@ export default function App() {
         )}
         <span translate="no" className="display mr-auto inline-flex shrink-0 items-center gap-2 text-xl tracking-tight sm:text-2xl">
           <KolamMark />
-          SpeakFIR
+          {discreet ? TITLE.discreet : 'SpeakFIR'}
         </span>
         {/* The mode is a quiet note, so the wordmark leads. */}
-        <span lang={L.tag} className={`glass-pill hidden rounded-full px-2.5 py-0.5 text-sm whitespace-nowrap min-[420px]:inline ${online ? 'text-muted' : 'text-haldi'}`}>
+        <span lang={L.tag} className={`glass-pill hidden rounded-full px-2.5 py-0.5 text-sm whitespace-nowrap ${discreet ? 'sm:inline' : 'min-[420px]:inline'} ${online ? 'text-muted' : 'text-haldi'}`}>
           {online ? (useAI ? u.aiMode : u.basicMode) : u.offline}
         </span>
         {/* A quiet way to the landing page, only where leaving loses nothing: the start and the saved list. */}
@@ -421,7 +456,20 @@ export default function App() {
             className="glass-pill -mr-1 inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-sm whitespace-nowrap text-chalk before:absolute before:inset-x-0 before:-inset-y-1.5 hover:bg-neel-hover"
           >
             {u.myComplaints}
-            {list.length > 0 && <span className="tabular ms-1">({list.length})</span>}
+            {kept.length > 0 && <span className="tabular ms-1">({kept.length})</span>}
+          </button>
+        )}
+        {/* Discreet mode: the way out is always on screen. */}
+        {discreet && (
+          <button
+            type="button"
+            onClick={() => quickExit()}
+            lang={L.tag}
+            title={u.exitHint}
+            className="-mr-1 inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-chalk px-3.5 text-sm font-semibold whitespace-nowrap text-neel hover:bg-white"
+          >
+            <Icon name="close" size={16} />
+            {u.exit}
           </button>
         )}
       </header>
@@ -432,6 +480,22 @@ export default function App() {
         </p>
       )}
       </div>
+      {offerDiscreet && (
+        <div data-hf-keep className="mx-auto max-w-6xl px-5 pb-3">
+          <div role="status" className="glass flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[1.375rem] px-4 py-2.5 sm:px-5">
+            <Icon name="lock" size={20} className="shrink-0 text-haldi" />
+            <p lang={L.tag} dir={L.rtl ? 'rtl' : undefined} className="mr-auto min-w-[12rem] flex-1 text-base">
+              {u.discreetSuggest}
+            </p>
+            <button type="button" onClick={() => setDiscreet(true)} lang={L.tag} className="min-h-11 rounded-full bg-chalk px-4 font-semibold text-neel hover:bg-white">
+              {u.turnOn}
+            </button>
+            <button type="button" onClick={() => setDeclined(true)} lang={L.tag} className="min-h-11 rounded-full px-3 text-muted underline underline-offset-4 hover:text-chalk">
+              {u.notNow}
+            </button>
+          </div>
+        </div>
+      )}
       {hf.mode !== 'off' && screen !== 'start' && screen !== 'complaints' && (
         <HandsFreeBar hf={hf} listener={listener} lang={lang} hint={screen === 'questions' ? u.hfCommands : undefined} />
       )}
@@ -457,6 +521,10 @@ export default function App() {
                 }}
                 auto={auto}
                 onAuto={setAuto}
+                discreet={discreet}
+                onDiscreet={setDiscreet}
+                whisper={whisper}
+                onWhisper={setWhisper}
                 onType={() => go('story')}
                 canListen={canListen}
                 provider={provider}
@@ -529,7 +597,7 @@ export default function App() {
             <Screen key={`confirm-${opened.ref}`} dir={dir} focus={false} still={sealing === opened.ref}>
               <Confirm
                 saved={opened}
-                notice={unsavedRef === opened.ref ? NOT_STORED : undefined}
+                notice={opened.discreet ? safe.discreetNotSaved : unsavedRef === opened.ref ? NOT_STORED : undefined}
                 ceremony={sealing === opened.ref}
                 onCeremonyEnd={() => setSealing(null)}
                 listener={listener}
@@ -549,7 +617,7 @@ export default function App() {
           {screen === 'complaints' && (
             <Screen key="complaints" dir={dir}>
               <Complaints
-                list={list}
+                list={kept}
                 onOpen={(ref) => {
                   setOpenRef(ref);
                   go('confirm');

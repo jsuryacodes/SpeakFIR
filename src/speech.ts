@@ -395,6 +395,11 @@ export function sentences(text: string) {
 // Each call to speak() gets a number; a newer call or stopSpeaking() silences the older one's queued sentences.
 let run = 0;
 let gapTimer: ReturnType<typeof setTimeout> | undefined;
+// 1 is the normal voice. Discreet mode lowers it, or sets 0: nothing is spoken and the words stay on screen.
+let level = 1;
+export const setVoiceLevel = (v: number) => {
+  level = v;
+};
 
 /**
  * Speaks `text` with a voice for `prefix`, sentence by sentence with a short breath between. Returns false when this
@@ -403,6 +408,13 @@ let gapTimer: ReturnType<typeof setTimeout> | undefined;
  */
 export function speak(text: string, prefix: string, onEnd?: () => void, onWord?: (fraction: number) => void) {
   if (typeof speechSynthesis === 'undefined') return false;
+  if (level === 0) {
+    // Silent: wait about as long as the line takes to read, so hands-free still gives time before it listens.
+    stopSpeaking();
+    const me = ++run;
+    gapTimer = setTimeout(() => me === run && onEnd?.(), Math.min(6000, 700 + text.length * 45));
+    return true;
+  }
   const voice = findVoice(prefix);
   // Voices not loaded yet: speak anyway and let the browser choose. Loaded but none for this language: say so.
   if (!voice && voices.length) return false;
@@ -429,6 +441,7 @@ export function speak(text: string, prefix: string, onEnd?: () => void, onWord?:
     u.lang = voice?.lang ?? `${prefix}-IN`;
     u.rate = 0.95;
     u.pitch = 1;
+    u.volume = level;
     let done = false;
     const after = () => {
       if (done) return;
