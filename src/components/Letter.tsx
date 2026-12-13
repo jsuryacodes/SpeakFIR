@@ -8,6 +8,7 @@ export function Letter({
   dir,
   refNo,
   seal,
+  fingerprint,
 }: {
   blocks: Block[];
   lang: string;
@@ -15,13 +16,20 @@ export function Letter({
   refNo: string;
   /** Stamp the seal on as part of the confirmation sequence. */
   seal?: { delay: number; onPressed: () => void };
+  /** The tamper check, shown under the reference: its label and the short fingerprint. */
+  fingerprint?: { label: string; value: string };
 }) {
   return (
     <article lang={lang} dir={dir} className="print-doc px-6 py-8 sm:px-12 sm:py-12 [&+&]:border-t [&+&]:border-ink/10 print:border-0">
       <h2 className="sr-only">{lang.startsWith('en') ? 'Complaint letter' : 'Complaint letter, translated'}</h2>
       <div className="mb-6 flex items-center justify-end gap-3">
-        <p className="tabular text-sm text-ink-2" translate="no">
+        <p className="tabular text-right text-sm text-ink-2" translate="no">
           {refNo}
+          {fingerprint && (
+            <span className="block">
+              {fingerprint.label} <span className="font-semibold text-ink">{fingerprint.value}</span>
+            </span>
+          )}
         </p>
         <KolamSeal seed={refNo} press={!!seal} delay={seal?.delay} onPressed={seal?.onPressed} />
       </div>

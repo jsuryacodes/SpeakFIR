@@ -11,6 +11,76 @@ import { appendText } from './Story.tsx';
 import { Helplines, NextSteps, RightsCard, StatePortal, nextSteps } from '../components/Rights.tsx';
 import { fill, langById, ui } from '../i18n.ts';
 import { letterBlocks, timestamp, type Saved } from '../letter.ts';
+import { renderSVG } from 'uqr';
+import { encodeSeal, fingerprint, fingerprintCode, sealOf, shortHash } from '../../shared/seal.ts';
+
+/** A QR code holds at most 2,953 bytes; past that the code carries only the fingerprint. */
+const QR_MAX = 2900;
+
+/**
+ * The complaint's fingerprint, and a QR code of a /verify link that carries the whole complaint. Both are made on this
+ * device; the complaint travels in the link's #fragment, which browsers never send to a server.
+ */
+function useSeal(saved: Saved) {
+  const [seal, setSeal] = useState<{ hash: string; qr: string } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const hash = await fingerprint(saved);
+      let url = `${location.origin}/verify#${await encodeSeal(sealOf(saved), hash)}`;
+      if (url.length > QR_MAX) url = `${location.origin}/verify#${fingerprintCode(saved.ref, hash)}`;
+      if (alive) setSeal({ hash, qr: renderSVG(url, { ecc: 'L', border: 2 }) });
+    })().catch(() => {}); // Web Crypto needs a secure page (https or localhost); without it the letter simply has no fingerprint.
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saved.ref]);
+  return seal;
+}
+
+/** Full screen, black on white, for an officer to scan with any phone camera. */
+function OfficerView({ open, onClose, refNo, hash, qr, lang }: { open: boolean; onClose: () => void; refNo: string; hash: string; qr: string; lang: Saved['lang'] }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const L = langById(lang);
+  const u = ui(lang);
+  useEffect(() => {
+    const d = dialog.current;
+    if (open && d && !d.open) d.showModal();
+    if (!open && d?.open) d.close();
+  }, [open]);
+  return (
+    <dialog
+      ref={dialog}
+      onClose={onClose}
+      aria-label={u.showOfficer}
+      className="m-0 h-dvh max-h-none w-dvw max-w-none bg-white p-0 text-black backdrop:bg-black print:hidden"
+    >
+      <div className="mx-auto flex min-h-full max-w-xl flex-col items-center justify-center gap-5 px-5 py-8 text-center">
+        <p className="tabular text-2xl font-semibold" translate="no">
+          {refNo}
+        </p>
+        <div className="aspect-square w-[min(88vw,62dvh)] [&>svg]:size-full" role="img" aria-label="QR code" dangerouslySetInnerHTML={{ __html: qr }} />
+        <p className="tabular text-lg" translate="no">
+          <span lang={L.tag}>{u.fingerprint}</span> <span className="font-semibold">{shortHash(hash)}</span>
+        </p>
+        <p lang={L.tag} dir={L.rtl ? 'rtl' : undefined} className="max-w-sm text-base text-neutral-700">
+          {u.officerScan}
+        </p>
+        <button
+          type="button"
+          onClick={onClose}
+          lang={L.tag}
+          autoFocus
+          className="inline-flex min-h-12 items-center gap-2 rounded-full bg-black px-6 text-lg font-semibold text-white focus-visible:outline-offset-4"
+        >
+          <Icon name="close" />
+          {u.close}
+        </button>
+      </div>
+    </dialog>
+  );
+}
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
 
@@ -70,6 +140,8 @@ export function Confirm({
   const [stamped, setStamped] = useState(false);
   const [printing, setPrinting] = useState<'idle' | 'drawing' | 'done'>('idle');
   const [refused, setRefused] = useState(false);
+  const [officer, setOfficer] = useState(false);
+  const seal = useSeal(saved);
   useEffect(() => {
     let back = 0;
     const opened = () => {
@@ -249,6 +321,16 @@ export function Confirm({
                   <DownloadMark state={printing} />
                   <span lang={L.tag}>{u.downloadPdf}</span>
                 </button>
+                {seal && (
+                  <button
+                    type="button"
+                    onClick={() => setOfficer(true)}
+                    className="glass-pill inline-flex min-h-14 items-center gap-2 rounded-full px-5 text-lg font-medium text-chalk hover:bg-neel-hover"
+                  >
+                    <Icon name="qr" />
+                    <span lang={L.tag}>{u.showOfficer}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onNew}
@@ -323,6 +405,7 @@ export function Confirm({
                 blocks={blocks}
                 lang="en-IN"
                 refNo={saved.ref}
+                fingerprint={seal ? { label: 'Fingerprint', value: shortHash(seal.hash) } : undefined}
                 seal={
                   still
                     ? undefined
@@ -332,12 +415,21 @@ export function Confirm({
                       }
                 }
               />
-              {saved.translation && <Letter blocks={saved.translation} lang={L.tag} dir={L.rtl ? 'rtl' : undefined} refNo={saved.ref} />}
+              {saved.translation && (
+                <Letter
+                  blocks={saved.translation}
+                  lang={L.tag}
+                  dir={L.rtl ? 'rtl' : undefined}
+                  refNo={saved.ref}
+                  fingerprint={seal ? { label: u.fingerprint, value: shortHash(seal.hash) } : undefined}
+                />
+              )}
               <RightsCard />
             </motion.div>
           </div>
         </div>
       </div>
+      {seal && <OfficerView open={officer} onClose={() => setOfficer(false)} refNo={saved.ref} hash={seal.hash} qr={seal.qr} lang={saved.lang} />}
       <RefusalSheet
         open={refused}
         onClose={() => setRefused(false)}
