@@ -2,7 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import type { Answer } from '../shared/extract.ts';
 import { langById } from '../shared/langs.ts';
 import { OFFENCES, OFFENCE_IDS, type OffenceId } from '../shared/offences.ts';
-import { FIELDS, emptyComplaint, type Analysis, type Field } from '../shared/schema.ts';
+import { FIELDS, emptyComplaint, type Analysis, type Fallback, type Field } from '../shared/schema.ts';
 
 export type Provider = 'anthropic' | 'openai';
 export interface AnalyzeInput {
@@ -232,4 +232,11 @@ export function describeError(e: unknown) {
   if (e instanceof Anthropic.APIError) return `${e.constructor.name}${e.status ? ` ${e.status}` : ''}`;
   if (e instanceof Error) return e.name === 'TimeoutError' ? 'timeout' : e.message.slice(0, 120);
   return 'unknown error';
+}
+
+/** Why an AI call failed, in one word the "Under the hood" view can show. */
+export function fallbackReason(e: unknown): Fallback {
+  if (e instanceof Anthropic.APIConnectionTimeoutError || describeError(e) === 'timeout') return 'timeout';
+  if (e instanceof SyntaxError || (e instanceof Error && /schema/.test(e.message))) return 'invalid-schema';
+  return 'error';
 }

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { analyze } from '../shared/extract.ts';
 import { LANGS } from '../shared/langs.ts';
 import { FIELDS, type Field } from '../shared/schema.ts';
-import { createAI, describeError, type AI, type AnalyzeInput, type Block, type Provider } from './ai.ts';
+import { createAI, describeError, fallbackReason, type AI, type AnalyzeInput, type Block, type Provider } from './ai.ts';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const FALLBACK = 'AI mode is not available right now, so SpeakFIR is using basic mode. Your complaint is still being prepared.';
@@ -86,15 +86,17 @@ export function createApp(env: NodeJS.ProcessEnv = process.env, ai: AI | null = 
   app.post('/api/analyze', limited, async (req, res) => {
     const input = readAnalyze(req.body);
     if (!input) return res.status(400).json({ error: 'Send a story of up to 20,000 characters.' });
-    const basic = () => analyze(input.story, input.answers);
-    if (!model) return res.json(basic());
+    const local = analyze(input.story, input.answers);
+    if (!model) return res.json({ ...local, fallback: 'no-key' });
+    // Nothing to read: the AI is not asked to answer a chatbot request, so it costs nothing and cannot be steered.
+    if (local.offTopic) return res.json({ ...local, fallback: 'off-topic' });
     try {
       const result = await model.analyze(input);
       if (!result) throw new Error('reply did not match the schema');
       res.json(input.final ? { ...result, questions: [] } : result);
     } catch (e) {
       console.warn(`AI analyze failed: ${describeError(e)}`);
-      res.json({ ...basic(), notice: FALLBACK });
+      res.json({ ...local, notice: FALLBACK, fallback: fallbackReason(e) });
     }
   });
 

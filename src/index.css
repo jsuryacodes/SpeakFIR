@@ -316,3 +316,13 @@
   dialog.sp-email[open] { position: static; display: block; max-height: none; overflow: visible; width: auto; margin: 0; padding: 0; background: #fff; color: #000; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   dialog.sp-email::backdrop { display: none; }
 }
+
+/* Under the hood: a step's dot rings once each time it runs again. */
+@keyframes hood-flash {
+  from { box-shadow: 0 0 0 5px rgb(242 184 75 / 0.55); }
+  to { box-shadow: 0 0 0 0 rgb(242 184 75 / 0); }
+}
+.hood-flash { animation: hood-flash 700ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .hood-flash { animation: none; } }
+body.hood-open { padding-bottom: 45dvh; }
+@media (min-width: 1280px) { body.hood-open { padding-bottom: 0; padding-right: 26rem; } }
