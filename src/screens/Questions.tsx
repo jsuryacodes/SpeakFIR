@@ -11,6 +11,8 @@ import { VoiceStatus } from '../components/VoiceStatus.tsx';
 import { fill, langById, spoken, ui, words, type LangId } from '../i18n.ts';
 import { canListen, findVoice, speak, stopSpeaking, type Listener } from '../speech.ts';
 import { appendText } from './Story.tsx';
+import { questionTurn } from '../../shared/handsfree.ts';
+import { voiceOf, type HandsFree } from '../useHandsFree.ts';
 
 export function questionText(lang: LangId, q: Question, forSpeech = false) {
   if (q.text) return q.text;
@@ -89,7 +91,12 @@ function Asking({
   onAnswer,
   busy,
   notice,
+  hf,
+  onBack,
 }: {
+  hf: HandsFree;
+  /** Hands-free "go back": the previous question again. */
+  onBack: () => void;
   lang: LangId;
   question: Question;
   complaint: Complaint;
@@ -137,7 +144,7 @@ function Asking({
   useEffect(() => {
     setAnswer('');
     setSpokenTo(null);
-    if (!sound) return;
+    if (!sound || hf.isOn()) return;
     let heard = false;
     const guard = setTimeout(() => !heard && setSpokenTo(null), 700);
     const started = speak(
@@ -156,6 +163,55 @@ function Asking({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [question.field, question.text, question.options?.join()]);
+
+  // The loop below outlives renders, so it calls the latest callbacks.
+  const latest = useRef({ onAnswer, onBack });
+  latest.current = { onAnswer, onBack };
+  // Hands-free: speak the question, open the microphone, and after an answer and a pause say "Got it" and go on.
+  // "skip", "repeat", "go back" and "stop" steer. Silence: ask once more, then skip; silence never answers.
+  useEffect(() => {
+    if (!hf.active) return;
+    let alive = true;
+    const live = () => alive && hf.isOn();
+    const own = voiceOf(lang);
+    void (async () => {
+      let tries = 0;
+      for (;;) {
+        setAnswer('');
+        await hf.say(questionText(lang, question, true), voice);
+        if (!live()) return;
+        let got = '';
+        await hf.listen((said) => {
+          got = appendText(got, said);
+          setAnswer(got);
+        }, 1800);
+        if (!live()) return;
+        const turn = questionTurn(got, tries);
+        if (turn.action === 'answer') {
+          await hf.say(u.hfGotIt, own);
+          if (live()) latest.current.onAnswer(turn.text);
+          return;
+        }
+        setAnswer('');
+        if (turn.action === 'skip') {
+          await hf.say(u.hfSkipping, own);
+          if (live()) latest.current.onAnswer('', true);
+          return;
+        }
+        if (turn.action === 'back') return latest.current.onBack();
+        if (turn.action === 'stop') return hf.pause();
+        if (turn.action === 'reask') {
+          tries++;
+          await hf.say(u.hfAgain, own);
+          if (!live()) return;
+        }
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hf.active, question]);
 
   const toggleSound = () => {
     const next = !sound;

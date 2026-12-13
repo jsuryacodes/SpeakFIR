@@ -3,7 +3,10 @@ import { GrowField } from '../components/GrowField.tsx';
 import { MicButton } from '../components/MicButton.tsx';
 import { VoiceStatus } from '../components/VoiceStatus.tsx';
 import { langById, ui, words, type LangId } from '../i18n.ts';
+import { onSilence, parseCommand, storySummary } from '../../shared/handsfree.ts';
 import { canListen, type Listener } from '../speech.ts';
+import { voiceOf, type HandsFree } from '../useHandsFree.ts';
+import { fill } from '../i18n.ts';
 
 export const appendText = (base: string, add: string) => (base.trim() ? `${base.replace(/\s+$/, '')} ${add}` : add);
 const micSize = () => (innerWidth >= 1024 ? 380 : 210);
@@ -16,7 +19,9 @@ export function Story({
   listener,
   onContinue,
   busy,
+  hf,
 }: {
+  hf: HandsFree;
   lang: LangId;
   story: string;
   onStory: (next: string | ((prev: string) => string)) => void;
@@ -30,6 +35,46 @@ export function Story({
   const t = { lang: L.tag, dir: L.rtl ? ('rtl' as const) : undefined };
   const field = useRef<HTMLTextAreaElement>(null);
   const [nudge, setNudge] = useState(false);
+  const storyNow = useRef(story);
+  storyNow.current = story;
+  // The loop below outlives renders: it calls the latest onContinue, which reads the story as it is now.
+  const continueNow = useRef(onContinue);
+  continueNow.current = onContinue;
+
+  // Hands-free: listen until a pause of about 2.5 s, read back a one-line summary, then move on by itself.
+  // Silence: ask once more, then pause and leave the buttons to it.
+  useEffect(() => {
+    if (!hf.active) return;
+    let alive = true;
+    const live = () => alive && hf.isOn();
+    const voice = voiceOf(lang);
+    void (async () => {
+      let all = storyNow.current;
+      for (let tries = 0; ; tries++) {
+        let turn = '';
+        await hf.listen((said) => {
+          turn = appendText(turn, said);
+          all = appendText(all, said);
+          onStory((prev) => appendText(prev, said));
+        }, 2500);
+        if (!live()) return;
+        if (parseCommand(turn) === 'stop') {
+          onStory((prev) => (prev.endsWith(turn) ? prev.slice(0, -turn.length).trimEnd() : prev));
+          return hf.pause();
+        }
+        if (all.trim()) break;
+        if (onSilence(tries) === 'skip') return hf.pause();
+        await hf.say(u.hfStoryAgain, voice);
+        if (!live()) return;
+      }
+      await hf.say(fill(u.hfHeard, { s: storySummary(all) }), voice);
+      if (live()) continueNow.current();
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hf.active]);
 
   useEffect(() => () => listener.stop(), [listener.stop]);
   useEffect(() => {

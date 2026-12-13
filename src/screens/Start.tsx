@@ -19,6 +19,8 @@ export interface StartProps {
   resume?: () => void;
   discard?: () => void;
   onRefused: () => void;
+  auto: boolean;
+  onAuto: (on: boolean) => void;
 }
 
 const ENGLISH_PROMISE = 'Speak your complaint. We’ll write it properly.';
@@ -101,7 +103,7 @@ function RisingLines({ text, ...rest }: { text: string } & HTMLAttributes<HTMLHe
   );
 }
 
-export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn, onAi, onDevice, resume, discard, onRefused }: StartProps) {
+export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn, onAi, onDevice, resume, discard, onRefused, auto, onAuto }: StartProps) {
   const L = langById(lang);
   const w = words(lang);
   const u = ui(lang);
@@ -168,6 +170,16 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
           <Icon name="keyboard" size={20} />
           <span {...t}>{canListen ? u.typeInstead : u.typeStory}</span>
         </button>
+        {canListen && (
+          <label className="flex max-w-sm cursor-pointer items-start gap-3 text-left">
+            <input type="checkbox" checked={auto} onChange={(e) => onAuto(e.target.checked)} className="mt-1 size-5 shrink-0 accent-haldi" />
+            <span {...t}>
+              <span className="font-medium text-chalk">{u.handsFree}</span>
+              <br />
+              <span className="text-base text-muted">{u.handsFreeHint}</span>
+            </span>
+          </label>
+        )}
         <button type="button" onClick={onRefused} {...t} className="min-h-12 px-2 text-base text-muted underline underline-offset-4 hover:text-chalk">
           {u.spStartLink}
         </button>

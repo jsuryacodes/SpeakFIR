@@ -1,18 +1,18 @@
 /**
- * The words that steer hands-free mode, in English, Hindi and Hinglish. A command counts only when it is the whole
+ * The words that steer hands-free mode, in English, Hindi and Hinglish (plus "yes" in every app language). A command counts only when it is the whole
  * utterance (give or take "please" or "okay"), so an answer that merely contains "next" or "back" stays an answer.
  */
 export type Command = 'skip' | 'repeat' | 'back' | 'stop' | 'yes' | 'no' | 'email' | 'download';
 
 const PHRASES: Record<Command, string[]> = {
-  skip: ['skip', 'skip this', 'skip it', 'skip this one', 'skip the question', 'next', 'next question', 'next one', 'agla', 'agla sawal', 'aage', 'aage badho', 'chhodo', 'अगला', 'अगला सवाल', 'आगे', 'आगे बढ़ो', 'छोड़ो'],
-  repeat: ['repeat', 'repeat that', 'repeat the question', 'say that again', 'say it again', 'again', 'pardon', 'come again', 'dobara', 'phir se', 'fir se', 'phir se bolo', 'dobara bolo', 'दोबारा', 'फिर से', 'फिर से बोलो', 'दोबारा बोलो'],
-  back: ['go back', 'back', 'previous', 'previous question', 'peeche', 'piche', 'peeche jao', 'pichla', 'pichhla', 'pichla sawal', 'पीछे', 'पीछे जाओ', 'पिछला', 'पिछला सवाल'],
-  stop: ['stop', 'stop listening', 'pause', 'wait', 'hold on', 'ruko', 'ruk jao', 'bas', 'band karo', 'रुको', 'रुक जाओ', 'बस', 'बंद करो'],
-  yes: ['yes', 'yeah', 'yep', 'yes please', 'correct', 'its correct', 'that is correct', 'thats correct', 'it is correct', 'everything is correct', 'all correct', 'all good', 'yes its correct', 'yes everything is correct', 'yes correct', 'right', 'thats right', 'haan', 'han', 'haa', 'haan ji', 'ha ji', 'ji haan', 'haan sahi hai', 'sahi hai', 'sab sahi hai', 'theek hai', 'thik hai', 'हाँ', 'हां', 'हाँ जी', 'जी हाँ', 'सही है', 'सब सही है', 'ठीक है'],
+  skip: ['skip', 'skip this', 'skip it', 'skip this one', 'skip the question', 'next', 'next question', 'next one', 'agla', 'agla sawal', 'aage', 'aage badho', 'chhodo', 'अगला', 'अगला सवाल', 'आगे', 'आगे बढ़ो', 'छोड़ो', 'स्किप', 'नेक्स्ट'],
+  repeat: ['repeat', 'repeat that', 'repeat the question', 'say that again', 'say it again', 'again', 'pardon', 'come again', 'dobara', 'phir se', 'fir se', 'phir se bolo', 'dobara bolo', 'दोबारा', 'फिर से', 'फिर से बोलो', 'दोबारा बोलो', 'रिपीट'],
+  back: ['go back', 'back', 'previous', 'previous question', 'peeche', 'piche', 'peeche jao', 'pichla', 'pichhla', 'pichla sawal', 'पीछे', 'पीछे जाओ', 'पिछला', 'पिछला सवाल', 'गो बैक', 'बैक'],
+  stop: ['stop', 'stop listening', 'pause', 'wait', 'hold on', 'ruko', 'ruk jao', 'bas', 'band karo', 'रुको', 'रुक जाओ', 'बस', 'बंद करो', 'स्टॉप', 'पॉज़'],
+  yes: ['yes', 'yeah', 'yep', 'yes please', 'correct', 'its correct', 'that is correct', 'thats correct', 'it is correct', 'everything is correct', 'all correct', 'all good', 'yes its correct', 'yes everything is correct', 'yes correct', 'right', 'thats right', 'haan', 'han', 'haa', 'haan ji', 'ha ji', 'ji haan', 'haan sahi hai', 'sahi hai', 'sab sahi hai', 'theek hai', 'thik hai', 'हाँ', 'हां', 'हाँ जी', 'जी हाँ', 'सही है', 'सब सही है', 'ठीक है', 'येस', 'हो', 'होय', 'बरोबर आहे', 'हो बरोबर आहे', 'ஆம்', 'ஆமாம்', 'అవును', 'হ্যাঁ', 'ঠিক আছে', 'હા', 'બરાબર છે', 'ಹೌದು', 'അതെ', 'ഉവ്വ്', 'ਹਾਂ', 'ਹਾਂ ਜੀ', 'ਠੀਕ ਹੈ', 'ہاں', 'جی ہاں', 'ہاں جی', 'صحیح ہے'],
   no: ['no', 'nope', 'not correct', 'its not correct', 'wrong', 'nahi', 'nahin', 'galat', 'galat hai', 'नहीं', 'गलत', 'गलत है'],
-  email: ['email the sp', 'email sp', 'email the s p', 'email s p', 'email the superintendent', 'email the superintendent of police', 'email', 'police refused', 'the police refused', 'sp ko email', 'sp ko email karo', 'एसपी को ईमेल'],
-  download: ['download', 'download it', 'download the pdf', 'download pdf', 'pdf', 'the pdf', 'print', 'print it', 'save as pdf'],
+  email: ['email the sp', 'email sp', 'email the s p', 'email s p', 'email the superintendent', 'email the superintendent of police', 'email', 'police refused', 'the police refused', 'sp ko email', 'sp ko email karo', 'एसपी को ईमेल', 'ईमेल द एसपी', 'ईमेल एसपी', 'एसपी को ईमेल करो', 'ईमेल'],
+  download: ['download', 'download it', 'download the pdf', 'download pdf', 'pdf', 'the pdf', 'print', 'print it', 'save as pdf', 'डाउनलोड', 'पीडीएफ'],
 };
 
 /** Lower case, no punctuation, no filler at either end. */

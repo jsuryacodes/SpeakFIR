@@ -16,6 +16,8 @@ import { loadSaved, newReference, storeSaved, type Saved } from './letter.ts';
 import { Start } from './screens/Start.tsx';
 import { Story, appendText } from './screens/Story.tsx';
 import { RefusalSheet } from './components/RefusalSheet.tsx';
+import { HandsFreeBar } from './components/HandsFreeBar.tsx';
+import { useHandsFree } from './useHandsFree.ts';
 
 type ScreenId = 'start' | 'story' | 'questions' | 'review' | 'confirm' | 'complaints';
 const ORDER: ScreenId[] = ['start', 'story', 'questions', 'review', 'confirm', 'complaints'];
@@ -70,6 +72,13 @@ export default function App() {
   const w = words(lang);
   const u = ui(lang);
   const listener = useListener(L.listen);
+  // Hands-free ("Auto"): on by default. It starts with the tap on the big microphone and runs until the final letter.
+  const hf = useHandsFree(listener);
+  const [auto, setAuto] = useState(() => localStorage.getItem('speakfir:auto') !== 'off');
+  useEffect(() => localStorage.setItem('speakfir:auto', auto ? 'on' : 'off'), [auto]);
+  useEffect(() => {
+    if (screen === 'start' || screen === 'complaints') hf.setMode('off');
+  }, [screen, hf.setMode]);
   // AI mode: the server's reading of the story. `final` once it has merged every answer.
   const [remote, setRemote] = useState<{ analysis: Analysis; final: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -234,6 +243,7 @@ export default function App() {
     setAiDown(false);
     setUrgent(false);
     setSafeAt(0);
+    hf.setMode('off');
     go('start');
   };
 
@@ -289,6 +299,9 @@ export default function App() {
         )}
       </header>
       </div>
+      {hf.mode !== 'off' && screen !== 'start' && screen !== 'complaints' && (
+        <HandsFreeBar hf={hf} listener={listener} lang={lang} hint={screen === 'questions' ? u.hfCommands : undefined} />
+      )}
       </div>
       {/* The surface lives on <main>, not on each screen, so moving between indigo and paper cross-fades its colour after the outgoing screen has gone,
           instead of fading the paper through an empty indigo frame. */}
@@ -304,9 +317,13 @@ export default function App() {
                 lang={lang}
                 onLang={setLang}
                 onSpeak={() => {
-                  void listener.start((t) => setStory((prev) => appendText(prev, t)));
+                  // Hands-free: the story screen starts listening itself and moves on when the person pauses.
+                  if (auto) hf.setMode('on');
+                  else void listener.start((t) => setStory((prev) => appendText(prev, t)));
                   go('story');
                 }}
+                auto={auto}
+                onAuto={setAuto}
                 onType={() => go('story')}
                 canListen={canListen}
                 provider={provider}
@@ -328,6 +345,7 @@ export default function App() {
                 listener={listener}
                 onContinue={() => void continueStory()}
                 busy={busy}
+                hf={hf}
               />
             </Screen>
           )}
@@ -342,6 +360,8 @@ export default function App() {
                 busy={busy}
                 notice={notice}
                 onAnswer={answer}
+                hf={hf}
+                onBack={() => (answers.length ? setAnswers((a) => a.slice(0, -1)) : history.back())}
               />
             </Screen>
           )}
@@ -364,6 +384,7 @@ export default function App() {
                   setEditsBefore(null);
                 }}
                 onConfirm={confirmComplaint}
+                hf={hf}
               />
             </Screen>
           )}
@@ -374,6 +395,7 @@ export default function App() {
                 ceremony={sealing === opened.ref}
                 onCeremonyEnd={() => setSealing(null)}
                 listener={listener}
+                hf={hf}
                 useAI={!!provider && aiOn}
                 onUpdate={(patch) =>
                   setList((prev) => {

@@ -110,6 +110,17 @@ When the model declines a request for safety reasons, the Anthropic path asks th
    - "Your rights", with BNSS sections, and a next-steps checklist.
    - Links to state police websites (marked "verify before use") and the helplines 112, 181 and 1930.
    - Everything is saved in "My complaints" on this device.
+6. **Police refused my FIR?** On the complaint screen, or from a small link on the start screen without a complaint: say or type the police station, the date and time of the visit, the officer's name and what they said. SpeakFIR writes a formal email to the Superintendent of Police / DCP under BNSS 173(4), with the incident in the person's own words. **Open in email app** (the To field is left for the district SP's address), **Copy email** or **Download PDF**. It works offline; in AI mode only the reported words of the police are tidied into English.
+
+### Hands-free ("Auto", on by default)
+
+After one tap on the big microphone, nothing needs a touch until the final letter:
+- **Story:** stops when you pause for about 2.5 seconds, reads back a one-line summary, then moves on.
+- **Questions:** each one is spoken, then the microphone opens. After an answer and a pause it says "Got it" and goes on. Say "skip / next / agla", "repeat / dobara", "go back / peeche" or "stop / ruko". Eight seconds of silence asks once more, then skips. Silence never counts as an answer.
+- **Review:** reads the complaint section by section, then asks "Is everything correct? Say yes, or tell me what to change." Corrections name their section ("place, near the temple"; "the accused were two men, not three"). Only an explicit "yes / haan / correct" goes on.
+- **Confirm:** reads the reference number and offers "email the SP" or "download".
+
+A large bar shows Listening, Speaking or Thinking. Any tap or key press pauses hands-free, and every button keeps working. SpeakFIR never listens while it speaks, so it cannot hear itself. With no speech recognition in the browser, or a microphone error, it falls back to the buttons with a message.
 
 ### Wispr Flow tip
 
@@ -271,6 +282,7 @@ docs/     DESIGN.md, LEGAL_NOTES.md, screenshots
 - **Voice typing** works in Chrome, Edge and Safari; Firefox has no speech recognition, so people type or use Wispr Flow there. Recognition quality depends on the browser's service for each language.
 - **Basic mode** understands English, Hinglish and some Hindi. In the other languages it keeps the person's answers as they were said.
 - **Translations** of the app's questions are drafts and need native-speaker review.
+- **Hands-free commands** are understood in English, Hindi and Hinglish (plus "yes" in every app language). Spoken corrections on the review screen name a section in English, Hindi or Hinglish; in other languages the review asks for a yes or a tap on the pencil.
 - **State police links** change often and must be verified before use.
 - **SpeakFIR does not file** anything or contact the police, and it keeps no data on a server.
 

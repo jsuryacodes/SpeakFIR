@@ -8,6 +8,9 @@ import { Icon } from '../components/Icons.tsx';
 import { OFFENCES_LABEL, SECTIONS, Sheet, isUnsure, sectionText, type Section } from '../components/Sheet.tsx';
 import { langById, ui, words, type LangId } from '../i18n.ts';
 import { canListen, findVoice, speak, stopSpeaking, type Listener } from '../speech.ts';
+import { onSilence, reviewReply } from '../../shared/handsfree.ts';
+import { voiceOf, type HandsFree } from '../useHandsFree.ts';
+import { appendText } from './Story.tsx';
 
 const PHONE = /(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}/;
 /** The field a spoken or typed change goes to, for each section. */
@@ -24,6 +27,16 @@ function voiceFor(text: string) {
   return hit && findVoice(hit) ? hit : 'en';
 }
 
+/** The complaint as lines to read aloud, one per section, then the suggested sections. */
+function readItems(complaint: Complaint) {
+  const items = SECTIONS.map((s) => ({ id: s.id, text: `${s.label}. ${sectionText(complaint, s) || 'Not given.'}` }));
+  items.push({
+    id: 'offences',
+    text: `${OFFENCES_LABEL.replace('–', ',')}. ${complaint.offences.map((o) => `${o.title}, ${o.section.replace('BNS', 'B N S section')}`).join('. ') || 'None suggested.'}`,
+  });
+  return items;
+}
+
 export function Review({
   lang,
   complaint,
@@ -35,7 +48,9 @@ export function Review({
   onEdit,
   onUndo,
   onConfirm,
+  hf,
 }: {
+  hf: HandsFree;
   lang: LangId;
   complaint: Complaint;
   story: string;
@@ -93,11 +108,7 @@ export function Review({
       setReading(null);
       return;
     }
-    const items = SECTIONS.map((s) => ({ id: s.id, text: `${s.label}. ${sectionText(complaint, s) || 'Not given.'}` }));
-    items.push({
-      id: 'offences',
-      text: `${OFFENCES_LABEL.replace('–', ',')}. ${complaint.offences.map((o) => `${o.title}, ${o.section.replace('BNS', 'B N S section')}`).join('. ') || 'None suggested.'}`,
-    });
+    const items = readItems(complaint);
     stopped.current = false;
     let i = 0;
     const next = () => {
@@ -109,6 +120,92 @@ export function Review({
     };
     next();
   };
+
+  const confirmNow = () => {
+    if (lifting) return;
+    stopSpeaking();
+    listener.stop();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return onConfirm();
+    setLifting(true);
+    setTimeout(onConfirm, 220);
+  };
+
+  // Hands-free: read the complaint section by section, then ask "Is everything correct?". A spoken correction that
+  // names its section ("place, near the temple") is made and read back; only an explicit yes moves on. Silence is
+  // asked about once more, then hands-free pauses: it never counts as a yes.
+  const complaintNow = useRef(complaint);
+  complaintNow.current = complaint;
+  // The loop below outlives renders, so it calls the latest callbacks (which read the complaint as it is now).
+  const latest = useRef({ confirmNow, change: (s: string, c: Partial<Record<Field, string>>) => change(s, c) });
+  latest.current = { confirmNow, change: (s, c) => change(s, c) };
+  const readOnce = useRef(false);
+  useEffect(() => {
+    if (!hf.active) return;
+    let alive = true;
+    const live = () => alive && hf.isOn();
+    const own = voiceOf(lang);
+    const readAll = async () => {
+      await hf.say(u.hfReview, own);
+      for (const item of readItems(complaintNow.current)) {
+        if (!live()) return;
+        setReading(item.id);
+        scrollTo(item.id);
+        await hf.say(item.text, voiceFor(item.text));
+      }
+      setReading(null);
+    };
+    void (async () => {
+      if (!readOnce.current) {
+        await readAll();
+        if (!live()) return;
+        readOnce.current = true;
+      }
+      let ask = u.hfAsk;
+      let tries = 0;
+      while (live()) {
+        await hf.say(ask, own);
+        if (!live()) return;
+        let got = '';
+        await hf.listen((said) => (got = appendText(got, said)), 2000);
+        if (!live()) return;
+        ask = u.hfAsk;
+        if (!got.trim()) {
+          if (onSilence(tries++) === 'skip') return hf.pause();
+          continue;
+        }
+        tries = 0;
+        const reply = reviewReply(got);
+        if (reply.kind === 'yes') {
+          await hf.say(u.hfThanks, own);
+          if (live()) latest.current.confirmNow();
+          return;
+        }
+        if (reply.kind === 'edit') {
+          const s = SECTIONS.find((x) => x.id === reply.section)!;
+          const field = s.id === 'complainant' && PHONE.test(reply.said) ? 'contact' : mainField(s);
+          const value =
+            field === 'name' || field === 'contact' ? reply.said.replace(/[.!?।]+$/u, '') : applyVoiceEdit(complaintNow.current[field], reply.said);
+          latest.current.change(s.id, { [field]: value });
+          scrollTo(s.id);
+          await hf.say(u.changed, own);
+          if (live()) await hf.say(`${s.label}: ${value}`, voiceFor(value));
+          continue;
+        }
+        if (reply.kind === 'command') {
+          if (reply.command === 'stop') return hf.pause();
+          if (reply.command === 'back') return history.back();
+          if (reply.command === 'repeat') await readAll();
+          continue;
+        }
+        ask = u.hfWhich;
+      }
+    })();
+    return () => {
+      alive = false;
+      setReading(null);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hf.active]);
 
   // "Changed. Undo" steps aside on its own after a while; the change stays.
   useEffect(() => {
@@ -398,14 +495,7 @@ export function Review({
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <button
             type="button"
-            onClick={() => {
-              if (lifting) return;
-              stopSpeaking();
-              listener.stop();
-              if (matchMedia('(prefers-reduced-motion: reduce)').matches) return onConfirm();
-              setLifting(true);
-              setTimeout(onConfirm, 220);
-            }}
+            onClick={confirmNow}
             lang={L.tag}
             dir={L.rtl ? 'rtl' : undefined}
             className="sheen relative min-h-14 w-full rounded-full bg-chalk px-6 text-lg font-semibold text-neel transition-[background-color] duration-150 hover:bg-white"

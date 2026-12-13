@@ -37,6 +37,17 @@ const phraseByPhrase = typeof navigator !== 'undefined' && /Android/i.test(navig
 
 export type ListenError = 'denied' | 'no-speech' | 'no-mic' | 'network' | 'language' | 'other';
 
+/**
+ * Hands-free timing. `pause`: stop this long after the last word (default 12 s). `silence`: stop this long when
+ * nothing at all is said (default 6 s). `onEnd` is called once whenever listening stops, for any reason, with whether
+ * anything was heard; with it, silence is not shown as an error, because the caller decides what silence means.
+ */
+export interface ListenOptions {
+  pause?: number;
+  silence?: number;
+  onEnd?: (heard: boolean) => void;
+}
+
 interface Meter {
   track?: MediaStreamTrack;
   bands: () => Float32Array;
@@ -94,6 +105,9 @@ export function useListener(locales: string[]) {
   const timer = useRef<number | undefined>(undefined);
   const restarts = useRef<number[]>([]);
   const localeAt = useRef(0);
+  const opts = useRef<ListenOptions>({});
+  // The phrase still being spoken, so stopping on a pause keeps it.
+  const live = useRef('');
   const key = locales.join(',');
 
   useEffect(() => {
@@ -109,6 +123,9 @@ export function useListener(locales: string[]) {
   }, [key]);
 
   const halt = useCallback((err: ListenError | null) => {
+    const end = opts.current.onEnd;
+    opts.current = {};
+    live.current = '';
     wanted.current = false;
     clearTimeout(timer.current);
     rec.current?.abort();
@@ -117,15 +134,24 @@ export function useListener(locales: string[]) {
     meter.current = null;
     setListening(false);
     setInterim('');
-    setError(err);
+    setError(end && err === 'no-speech' ? null : err);
+    end?.(heard.current);
   }, []);
 
-  // Stop when nothing is recognised for a while: 6 seconds before any words, 12 seconds after.
+  // Stop when nothing is recognised for a while: 6 seconds before any words, 12 seconds after (or the caller's timing).
   const arm = useCallback(() => {
     clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => halt(heard.current ? null : 'no-speech'), heard.current ? 12000 : 6000);
+    const o = opts.current;
+    timer.current = window.setTimeout(
+      () => {
+        if (live.current.trim()) sink.current(live.current.trim());
+        halt(heard.current ? null : 'no-speech');
+      },
+      heard.current ? (o.pause ?? 12000) : (o.silence ?? 6000),
+    );
   }, [halt]);
 
+  const liveRef = (text: string) => (live.current = text);
   const run = useCallback(() => {
     const now = Date.now();
     restarts.current = restarts.current.filter((t) => now - t < 3000).concat(now);
@@ -153,6 +179,7 @@ export function useListener(locales: string[]) {
         }
       }
       if (live.trim()) heard.current = true;
+      liveRef(live);
       setInterim(live);
       arm();
     };
@@ -189,10 +216,12 @@ export function useListener(locales: string[]) {
   }, [locales, onDevice, arm, halt]);
 
   const start = useCallback(
-    async (onText: (text: string) => void) => {
-      if (!Ctor) return;
+    async (onText: (text: string) => void, options: ListenOptions = {}) => {
+      if (!Ctor) return options.onEnd?.(false);
+      if (wanted.current) halt(null);
       stopSpeaking();
       sink.current = onText;
+      opts.current = options;
       wanted.current = true;
       heard.current = false;
       localeAt.current = 0;

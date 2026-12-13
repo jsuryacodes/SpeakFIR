@@ -5,8 +5,11 @@ import { Icon } from '../components/Icons.tsx';
 import { Letter } from '../components/Letter.tsx';
 import { RefusalSheet } from '../components/RefusalSheet.tsx';
 import type { Listener } from '../speech.ts';
+import { onSilence, parseCommand, spokenRef } from '../../shared/handsfree.ts';
+import { voiceOf, type HandsFree } from '../useHandsFree.ts';
+import { appendText } from './Story.tsx';
 import { Helplines, NextSteps, RightsCard, StatePortal, nextSteps } from '../components/Rights.tsx';
-import { langById, ui } from '../i18n.ts';
+import { fill, langById, ui } from '../i18n.ts';
 import { letterBlocks, timestamp, type Saved } from '../letter.ts';
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
@@ -45,8 +48,10 @@ export function Confirm({
   ceremony = false,
   onCeremonyEnd,
   listener,
+  hf,
 }: {
   listener: Listener;
+  hf: HandsFree;
   saved: Saved;
   useAI: boolean;
   onUpdate: (patch: Partial<Saved>) => void;
@@ -152,6 +157,38 @@ export function Confirm({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [saved.ref]);
+
+  // Hands-free, the last step: announce the reference number, then offer the email to the SP or the PDF.
+  // Either one, or silence asked about once more, ends hands-free.
+  useEffect(() => {
+    if (!ready || !hf.active) return;
+    let alive = true;
+    const live = () => alive && hf.isOn();
+    const own = voiceOf(saved.lang);
+    void (async () => {
+      await hf.say(fill(u.hfReady, { r: spokenRef(saved.ref) }), own);
+      for (let tries = 0; live(); ) {
+        await hf.say(u.hfOffer, own);
+        if (!live()) return;
+        let got = '';
+        await hf.listen((said) => (got = appendText(got, said)), 1800);
+        if (!live()) return;
+        const cmd = parseCommand(got);
+        if (cmd === 'email' || cmd === 'download') {
+          hf.setMode('off');
+          if (cmd === 'email') setRefused(true);
+          else download();
+          return;
+        }
+        if (cmd === 'stop') return hf.pause();
+        if (cmd !== 'repeat' && onSilence(tries++) === 'skip') return hf.setMode('off');
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, hf.active]);
 
   // Words fade up at the end, one after another.
   const rise = (i: number) =>
