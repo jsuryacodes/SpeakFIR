@@ -1,8 +1,8 @@
 import { AnimatePresence, MotionConfig, useReducedMotion } from 'motion/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { analyze, crossCheck, emergencyCount, progress as measure, type Answer } from '../shared/extract.ts';
-import type { Analysis, Trace } from '../shared/schema.ts';
+import type { Analysis, Fallback, Trace } from '../shared/schema.ts';
 import { EmergencyBand } from './components/EmergencyBand.tsx';
 import { Icon, KolamMark } from './components/Icons.tsx';
 import { Screen } from './components/Screen.tsx';
@@ -22,6 +22,7 @@ import { Story, appendText } from './screens/Story.tsx';
 import { RefusalSheet } from './components/RefusalSheet.tsx';
 import { HandsFreeBar } from './components/HandsFreeBar.tsx';
 import { useHandsFree } from './useHandsFree.ts';
+import { UnderTheHood, type AiRun } from './components/UnderTheHood.tsx';
 
 const ORDER: ScreenId[] = ['start', 'story', 'questions', 'review', 'confirm', 'complaints'];
 
@@ -34,13 +35,14 @@ export default function App() {
   // A reload lands where the person was: the unfinished complaint comes back when this history entry belongs to it.
   const [boot] = useState(() => {
     const draft = loadDraft();
+    const list = loadSaved();
     const entry = resolveEntry(readEntry(history.state) ?? { screen: 'start' }, {
       flow: draft?.flow ?? '',
       hasStory: !!draft,
       hasRef: (ref) => list.some((s) => s.ref === ref),
     });
     const restore = !!draft && FLOW_SCREENS.includes(entry.screen);
-    return { entry, draft: restore ? draft : null, offer: restore ? null : draft };
+    return { entry, draft: restore ? draft : null, offer: restore ? null : draft, list };
   });
   // Which complaint the story, questions and review entries in history belong to (see Entry in flow.ts).
   const flow = useRef(boot.draft?.flow || newFlowId());
@@ -85,7 +87,7 @@ export default function App() {
   const [edits, setEdits] = useState<Edits>(boot.draft?.edits ?? {});
   // The edits as they were before the last change on the review screen, for its Undo.
   const [editsBefore, setEditsBefore] = useState<Edits | null>(null);
-  const [list, setList] = useState<Saved[]>(loadSaved);
+  const [list, setList] = useState<Saved[]>(boot.list);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(scrollY > 4);
@@ -120,6 +122,21 @@ export default function App() {
   const [aiDown, setAiDown] = useState(false);
   const online = useOnline();
   const useAI = !!provider && aiOn && !aiDown && online;
+  // "Under the hood" (the </> button, or ?debug=1): how the story is read, step by step. Off by default.
+  const [hood, setHood] = useState(() => new URLSearchParams(location.search).get('debug') === '1');
+  const [aiRun, setAiRun] = useState<AiRun | null>(null);
+  const aiSkip: Fallback | null = !online ? 'offline' : !provider ? 'no-key' : !aiOn ? 'off' : null;
+  // How long the microphone has listened, in total, for the hood's Voice step.
+  const voiceSince = useRef(0);
+  const [voiceMs, setVoiceMs] = useState(0);
+  useEffect(() => {
+    if (listener.listening) voiceSince.current = performance.now();
+    else if (voiceSince.current) {
+      const add = performance.now() - voiceSince.current;
+      setVoiceMs((m) => m + add);
+      voiceSince.current = 0;
+    }
+  }, [listener.listening]);
 
   const local = useMemo(() => analyze(story, answers), [story, answers]);
   const analysis = useMemo<Analysis>(() => {
@@ -175,6 +192,8 @@ export default function App() {
   /** Asks the server to read the story (AI mode). On any failure the app carries on in basic mode. */
   const askAI = async (final: boolean, given: Answer[], text = story) => {
     setBusy(true);
+    const t0 = performance.now();
+    let reason: Fallback | undefined;
     try {
       const res = await fetch('/api/analyze', {
         method: 'POST',
@@ -183,11 +202,14 @@ export default function App() {
         signal: AbortSignal.timeout(60_000),
       });
       const data = (await res.json()) as Analysis & { notice?: string };
+      reason = data.fallback;
       if (!res.ok || data.mode !== 'ai') throw new Error(data.notice ?? AI_DOWN);
       const done = final || !data.questions.length;
       setRemote({ analysis: data, final: done });
+      setAiRun({ status: 'used', ms: performance.now() - t0 });
       return done;
     } catch (e) {
+      setAiRun({ status: 'fallback', reason: reason ?? (e instanceof Error && e.name === 'TimeoutError' ? 'timeout' : 'error'), ms: performance.now() - t0 });
       setAiDown(true);
       setRemote(null);
       setNotice(e instanceof Error && e.message.startsWith('AI mode') ? e.message : AI_DOWN);
@@ -335,6 +357,8 @@ export default function App() {
     else commit();
   };
 
+  const closeHood = useCallback(() => setHood(false), []);
+
   const startNew = () => {
     setStory('');
     setAnswers([]);
@@ -346,6 +370,8 @@ export default function App() {
     setSafeAt(0);
     setTyping(0);
     setDeclined(false);
+    setAiRun(null);
+    setVoiceMs(0);
     flow.current = newFlowId();
     savedAs.current = null;
     hf.setMode('off');
@@ -412,6 +438,16 @@ export default function App() {
             <span className="max-sm:hidden" aria-hidden="true">{u.aboutLink}</span>
           </a>
         )}
+        <button
+          type="button"
+          onClick={() => setHood((h) => !h)}
+          aria-pressed={hood}
+          aria-label="Under the hood"
+          title="Under the hood"
+          className={`grid size-10 shrink-0 place-items-center rounded-full font-mono text-sm hover:bg-neel-raised ${hood ? 'text-haldi' : 'text-muted'}`}
+        >
+          {'</>'}
+        </button>
         {screen !== 'complaints' && (
           <button
             type="button"
@@ -593,6 +629,22 @@ export default function App() {
           )}
         </AnimatePresence>
       </main>
+      {hood && (
+        <UnderTheHood
+          story={story}
+          answers={answers}
+          analysis={analysis}
+          remote={remote}
+          useAI={useAI}
+          aiRun={aiRun}
+          aiSkip={aiSkip}
+          busy={busy}
+          listening={listener.listening}
+          voiceMs={voiceMs}
+          opened={screen === 'confirm' ? opened : undefined}
+          onClose={closeHood}
+        />
+      )}
       {screen === 'start' && (
         <RefusalSheet open={refused} onClose={() => setRefused(false)} lang={lang} listener={listener} useAI={useAI} />
       )}
