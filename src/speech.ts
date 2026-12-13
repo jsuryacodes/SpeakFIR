@@ -261,51 +261,180 @@ export type Listener = ReturnType<typeof useListener>;
 
 /* ---------- Speaking aloud ---------- */
 
+type VoiceLike = Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'localService' | 'default' | 'voiceURI'>;
+const norm = (lang: string) => lang.toLowerCase().replace('_', '-');
+// macOS ships joke voices (Albert, Bubbles, Zarvox…) that must never read a complaint.
+const NOVELTY = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+
+/** How natural a voice sounds: neural (Edge "Natural"/"Online", Apple Premium/Enhanced), then Google, then Indian, then any. */
+function score(v: VoiceLike) {
+  if (NOVELTY.test(v.name)) return 0;
+  const tier = /natural|online|premium|enhanced/i.test(v.name) ? 4 : /google/i.test(v.name) ? 3 : norm(v.lang).endsWith('-in') ? 2 : 1;
+  // Within a tier, an Indian voice wins (an en-IN neural voice beats en-US), then the system default.
+  return tier * 4 + (norm(v.lang).endsWith('-in') ? 2 : 0) + (v.default ? 1 : 0);
+}
+
+/** Voices for a language prefix ("en", "hi"), most natural first. */
+export function rankVoices<V extends VoiceLike>(all: V[], prefix: string): V[] {
+  return all
+    .filter((v) => norm(v.lang).split('-')[0] === prefix && score(v) > 0)
+    .sort((a, b) => score(b) - score(a));
+}
+
 let voices: SpeechSynthesisVoice[] = [];
+const best = new Map<string, SpeechSynthesisVoice | undefined>();
+const listeners = new Set<() => void>();
 if (typeof speechSynthesis !== 'undefined') {
-  const load = () => (voices = speechSynthesis.getVoices());
+  // Voices load asynchronously (Chrome fills the list after the first `voiceschanged`).
+  const load = () => {
+    voices = speechSynthesis.getVoices();
+    best.clear();
+    listeners.forEach((f) => f());
+  };
   load();
   speechSynthesis.addEventListener?.('voiceschanged', load);
 }
 
-/** The best installed voice for a language: Indian region first, then on-device. */
+const pickKey = (prefix: string) => `speakfir:voice:${prefix}`;
+
+/** The voice for a language: the one the person picked, else the most natural one installed. Cached. */
 export function findVoice(prefix: string) {
-  const norm = (lang: string) => lang.toLowerCase().replace('_', '-');
-  const list = voices.filter((v) => norm(v.lang).split('-')[0] === prefix);
-  return (
-    list.find((v) => norm(v.lang).endsWith('-in') && v.localService) ??
-    list.find((v) => norm(v.lang).endsWith('-in')) ??
-    list[0]
-  );
+  if (!best.has(prefix)) {
+    const list = rankVoices(voices, prefix);
+    const chosen = safeGet(pickKey(prefix));
+    best.set(prefix, list.find((v) => v.voiceURI === chosen) ?? list[0]);
+  }
+  return best.get(prefix);
+}
+
+/** Remembers the person's voice for a language; null goes back to automatic. */
+export function chooseVoice(prefix: string, voiceURI: string | null) {
+  if (voiceURI) localStorage.setItem(pickKey(prefix), voiceURI);
+  else localStorage.removeItem(pickKey(prefix));
+  best.delete(prefix);
+  listeners.forEach((f) => f());
+}
+
+/** The voices for a language, most natural first, and the one in use; updates when voices load or the choice changes. */
+export function useVoices(prefix: string) {
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const f = () => bump((n) => n + 1);
+    listeners.add(f);
+    return () => void listeners.delete(f);
+  }, []);
+  return { list: rankVoices(voices, prefix), current: findVoice(prefix), picked: !!safeGet(pickKey(prefix)) };
+}
+function safeGet(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
 }
 
 /**
- * Speaks `text` with a voice for `prefix`. Returns false when no such voice exists on this device.
- * `onWord` gets how far through the text the voice is (0 to 1), on voices that report word boundaries.
+ * Text as a voice should hear it: no web addresses, no [labels], no stray symbols; dashes become commas so the voice
+ * pauses there (voices already pause at commas).
+ */
+export function speakable(text: string) {
+  return text
+    .replace(/\bhttps?:\/\/\S+|\bwww\.\S+/gi, '')
+    .replace(/\[[^\]]*\]/g, '')
+    .replace(/\s*[–—]\s*/g, ', ')
+    .replace(/&/g, ' and ')
+    .replace(/(\D)\/|\/(\D)/g, '$1 $2')
+    .replace(/[*#_|~^<>{}()•·→=+\\"“”«»]/g, ' ')
+    .replace(/\s+([,.;:!?।])/g, '$1')
+    .replace(/([,;:])(?:\s*[,;:])+/g, '$1')
+    .replace(/^[\s,;:]+/, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+// Chrome stops an utterance after about 15 seconds, so no piece is longer than this.
+const MAX_PIECE = 180;
+
+/** Splits text into sentences (long ones at commas), each short enough to be spoken whole. */
+export function sentences(text: string) {
+  const out: string[] = [];
+  for (const s of text.split(/(?<=[.!?।؟])\s+/)) {
+    if (s.length <= MAX_PIECE) {
+      if (s.trim()) out.push(s.trim());
+      continue;
+    }
+    let cur = '';
+    for (const part of s.split(/(?<=[,;:])\s+|\s+/)) {
+      if (cur && cur.length + part.length + 1 > MAX_PIECE) {
+        out.push(cur);
+        cur = part;
+      } else cur = cur ? `${cur} ${part}` : part;
+    }
+    if (cur) out.push(cur);
+  }
+  return out;
+}
+
+// Each call to speak() gets a number; a newer call or stopSpeaking() silences the older one's queued sentences.
+let run = 0;
+let gapTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * Speaks `text` with a voice for `prefix`, sentence by sentence with a short breath between. Returns false when this
+ * device has voices but none for the language. `onWord` gets how far through the text the voice is (0 to 1), on
+ * voices that report word boundaries.
  */
 export function speak(text: string, prefix: string, onEnd?: () => void, onWord?: (fraction: number) => void) {
   if (typeof speechSynthesis === 'undefined') return false;
   const voice = findVoice(prefix);
-  if (!voice) return false;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.voice = voice;
-  u.lang = voice.lang;
-  u.rate = 0.95;
+  // Voices not loaded yet: speak anyway and let the browser choose. Loaded but none for this language: say so.
+  if (!voice && voices.length) return false;
+  stopSpeaking();
+  const me = ++run;
+  const clean = speakable(text);
+  const pieces = sentences(clean);
+  let at = 0;
+  let pos = 0;
   let ended = false;
-  const end = () => {
+  const finish = () => {
     if (ended) return;
     ended = true;
-    clearTimeout(guard);
     onEnd?.();
   };
-  u.onend = end;
-  u.onerror = end;
-  if (onWord) u.onboundary = (e) => e.name === 'word' && onWord((e.charIndex + (e.charLength || 1)) / text.length);
-  // Some phones never fire `end`; do not leave the person waiting.
-  const guard = setTimeout(end, 2500 + text.length * 110);
-  speechSynthesis.speak(u);
+  const next = () => {
+    if (me !== run) return finish();
+    const piece = pieces[at++];
+    if (piece === undefined) return finish();
+    const offset = Math.max(0, clean.indexOf(piece, pos));
+    pos = offset + piece.length;
+    const u = new SpeechSynthesisUtterance(piece);
+    if (voice) u.voice = voice;
+    u.lang = voice?.lang ?? `${prefix}-IN`;
+    u.rate = 0.95;
+    u.pitch = 1;
+    let done = false;
+    const after = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(guard);
+      if (me !== run) return finish();
+      gapTimer = setTimeout(next, at < pieces.length ? 220 : 0);
+    };
+    u.onend = after;
+    u.onerror = after;
+    if (onWord)
+      u.onboundary = (e) =>
+        e.name === 'word' && onWord(Math.min(1, (offset + e.charIndex + (e.charLength || 1)) / clean.length));
+    // Some phones never fire `end`; do not leave the person waiting.
+    const guard = setTimeout(after, 2500 + piece.length * 110);
+    speechSynthesis.speak(u);
+  };
+  next();
   return true;
 }
 
-export const stopSpeaking = () => typeof speechSynthesis !== 'undefined' && speechSynthesis.cancel();
+export const stopSpeaking = () => {
+  run++;
+  clearTimeout(gapTimer);
+  if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+};
