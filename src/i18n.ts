@@ -1878,5 +1878,35 @@ export const TITLE = { app: 'SpeakFIR: speak your complaint', discreet: 'Notes' 
 // Words for the safety features on the complaint screen, which is written in English like the letter itself.
 export const safe = {
   discreetNotSaved: 'Discreet mode is on, so this complaint is not saved on this device. Download the PDF before you leave this page.',
+  womenTitle: 'Your rights as a woman',
+  // `law` is given only where docs/LEGAL_NOTES.md records the section (test/safe.test.ts checks this).
+  womenRights: [
+    {
+      title: 'Any police station must take your complaint',
+      text: 'You can report at any police station, wherever it happened. This is called a Zero FIR.',
+      law: 'BNSS section 173(1)',
+    },
+    {
+      title: 'A free copy of the FIR',
+      text: 'You must be given a copy of the FIR straight away, free of cost.',
+      law: 'BNSS section 173(2)',
+    },
+    {
+      title: 'A woman officer records your statement',
+      text: 'When a woman reports a sexual offence, sexual harassment, stalking or an assault on her modesty, a woman police officer or another woman officer records what she says.',
+      law: 'BNSS section 173(1), first proviso',
+    },
+    {
+      title: 'At your home, or a place you choose',
+      text: 'In certain cases, your statement can be recorded at your home or at a place of your choice.',
+      law: '',
+    },
+    {
+      title: 'The police must register it',
+      text: 'When you report a cognizable offence, the police must register an FIR. If they refuse, you can write to the Superintendent of Police.',
+      law: 'BNSS section 173; if they refuse, section 173(4)',
+    },
+  ],
+  womenNote: 'This is general information about the law, not legal advice for your case.',
 };
 

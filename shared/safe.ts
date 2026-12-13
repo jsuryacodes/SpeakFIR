@@ -11,3 +11,16 @@ const AT_HOME = word('at home|at my (?:house|home)|ghar (?:par|pe|mein|me)|घ�
 export function suggestsDiscreet(text: string, offences: { id: string }[] = []) {
   return [...offences, ...detectOffences(text)].some((o) => PRIVATE.includes(o.id)) || FAMILY.test(text) || AT_HOME.test(text);
 }
+
+const WOMAN = word(
+  'woman|women|girl|lady|female|wife|daughter|sister|mother|mahila|aurat|ladki|beti|behen|bahen|patni|biwi|' +
+    'महिला|औरत|लड़की|बेटी|बहन|पत्नी',
+);
+
+/**
+ * Whether to show the women's rights card: the complaint involves a woman, or a sexual offence, harassment,
+ * stalking or cruelty by the husband or his family.
+ */
+export function concernsWoman(text: string, offences: { id: string }[] = []) {
+  return [...offences, ...detectOffences(text)].some((o) => PRIVATE.includes(o.id)) || WOMAN.test(text) || FAMILY.test(text);
+}
