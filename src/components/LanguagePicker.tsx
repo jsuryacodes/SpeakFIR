@@ -19,7 +19,7 @@ export function LanguagePicker({ value, onChange }: { value: LangId; onChange: (
         {LANGS.map((l) => (
           <label
             key={l.id}
-            className="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-[var(--radius-field)] bg-neel-raised px-2 py-2 text-center hover:bg-neel-hover has-checked:bg-chalk has-checked:text-neel has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-haldi"
+            className="flex min-h-16 cursor-pointer flex-col items-center justify-center glass-pill rounded-[var(--radius-field)] px-2 py-2 text-center hover:bg-neel-hover/80 has-checked:bg-chalk has-checked:text-neel has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-haldi"
           >
             <input
               type="radio"
@@ -29,7 +29,12 @@ export function LanguagePicker({ value, onChange }: { value: LangId; onChange: (
               onChange={() => onChange(l.id)}
               className="sr-only"
             />
-            <span lang={l.tag} dir={l.rtl ? 'rtl' : undefined} className="display text-xl leading-tight">
+            {/* A type specimen: the chosen script swells into a heavier (and, for Latin, wider) cut of Anek. */}
+            <span
+              lang={l.tag}
+              dir={l.rtl ? 'rtl' : undefined}
+              className={`display text-xl leading-tight transition-[font-weight,font-stretch,scale] duration-500 ease-out-expo motion-reduce:transition-none ${value === l.id ? 'scale-[1.06] font-[700] [font-stretch:125%]' : ''}`}
+            >
               {l.native}
             </span>
             {/* The chosen language gets a turmeric loop tied under its script, the same mark as a collected detail. */}

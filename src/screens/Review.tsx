@@ -59,6 +59,8 @@ export function Review({
   const [spokeTo, setSpokeTo] = useState<string | null>(null);
   // One live region for the whole screen, always mounted, so screen readers hear each change.
   const [announce, setAnnounce] = useState('');
+  // "Get my complaint": the sheet lifts off the desk (220 ms) while everything around it fades, then it is sealed.
+  const [lifting, setLifting] = useState(false);
   const w = words(lang);
   const voiceError = listener.error ? (listener.error === 'no-speech' ? w.cantHear : 'Voice typing stopped. Please try again, or tap the pencil to type.') : '';
   useEffect(() => {
@@ -108,6 +110,14 @@ export function Review({
     next();
   };
 
+  // "Changed. Undo" steps aside on its own after a while; the change stays.
+  useEffect(() => {
+    if (!undo) return;
+    // Never while the keyboard is on it.
+    const t = setTimeout(() => !document.activeElement?.closest('[data-undo]') && setUndo(null), 8000);
+    return () => clearTimeout(t);
+  }, [undo]);
+
   const change = (section: string, changes: Partial<Record<Field, string>>, confirmed = false) => {
     setUndo({ section, confirmed });
     setAnnounce(confirmed ? u.markedRight : u.changed);
@@ -136,7 +146,7 @@ export function Review({
     if (editing) {
       document.querySelector<HTMLElement>(`[data-section="${editing}"] form :is(input, textarea)`)?.focus();
     } else if (closedFrom.current) {
-      document.querySelector<HTMLElement>(`[data-section="${closedFrom.current}"] [data-edit]`)?.focus();
+      document.querySelector<HTMLElement>(`[data-section="${closedFrom.current}"] [data-edit]:not([data-ghost] *)`)?.focus();
       closedFrom.current = null;
     }
   }, [editing]);
@@ -192,7 +202,15 @@ export function Review({
             </motion.p>
           )}
           {undo?.section === s.id && (
-            <motion.p key="undo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-2 flex items-center gap-2 text-base text-ink-2">
+            <motion.p
+              key="undo"
+              data-undo
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 12 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-2 flex items-center gap-2 text-base text-ink-2"
+            >
               <span lang={L.tag}>{undo.confirmed ? u.markedRight : u.changed}</span>
               <button
                 type="button"
@@ -202,7 +220,7 @@ export function Review({
                   setUndo(null);
                   setAnnounce('');
                   // The Undo button goes away; keep the keyboard on this section.
-                  requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-section="${s.id}"] [data-edit]`)?.focus());
+                  requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-section="${s.id}"] [data-edit]:not([data-ghost] *)`)?.focus());
                 }}
                 className="inline-flex min-h-12 items-center gap-1 rounded-full px-2 font-medium text-link underline underline-offset-4"
               >
@@ -232,7 +250,11 @@ export function Review({
     // Focus shows as a thicker indigo rule and a highlighter wash, instead of a box around a field that has no box.
     const field = 'w-full rounded-none border-b-2 border-ink-2 bg-transparent px-0 text-lg text-ink focus-visible:border-b-[3px] focus-visible:border-link focus-visible:bg-highlight/45 focus-visible:outline-none';
     return (
-      <form
+      // The editor unfolds downward from the line the words sat on.
+      <motion.form
+        initial={{ opacity: 0, clipPath: 'inset(-2% -4% 100% -4%)' }}
+        animate={{ opacity: 1, clipPath: 'inset(-12% -4% -12% -4%)' }}
+        transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
         className="mt-1 flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
@@ -288,12 +310,14 @@ export function Review({
             {u.cancel}
           </button>
         </div>
-      </form>
+      </motion.form>
     );
   };
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 pt-8 pb-12 text-ink sm:px-6">
+    <div
+      className={`mx-auto flex max-w-3xl flex-col gap-6 px-4 pt-8 pb-12 text-ink sm:px-6 [&>*]:transition-opacity [&>*]:duration-200 ${lifting ? '[&>*:not(.lift-keep)]:opacity-0' : ''}`}
+    >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-xl">
           <h1 tabIndex={-1} className="display text-[clamp(1.9rem,6vw,2.6rem)] leading-tight focus:outline-none">
@@ -330,6 +354,9 @@ export function Review({
         {announce}
       </p>
 
+      <div
+        className={`lift-keep rounded-[var(--radius-sheet)] [view-transition-name:complaint-paper] transition-[translate,box-shadow] duration-200 ease-out ${lifting ? '-translate-y-[3px] shadow-[0_30px_60px_-18px_rgb(23_27_69/0.45)]' : ''}`}
+      >
       <Sheet
         complaint={complaint}
         lang={L.tag}
@@ -340,6 +367,7 @@ export function Review({
         heading="Your complaint"
         letterhead={`Prepared on ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}`}
       />
+      </div>
 
       {/* Their words stay theirs: kept beside the formal version, quiet but one tap away. */}
       <details className="group border-t border-ink/15 px-1">
@@ -365,18 +393,22 @@ export function Review({
       </details>
 
       {/* Full width, so the bar has no edge floating in the middle of the desk. */}
-      <div className="bottom-bar sticky bottom-0 ml-[calc(50%-50vw)] w-screen border-t border-ink/10 bg-desk pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      {/* The app's chrome floats over your paper as indigo glass: the sheet stays softly visible as it scrolls beneath. */}
+      <div className="bottom-bar glass-strong shadow-[inset_0_1px_0_rgb(243_244_251/0.16),0_-14px_32px_-16px_rgb(13_16_58/0.75)] sticky bottom-0 ml-[calc(50%-50vw)] w-screen pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <button
             type="button"
             onClick={() => {
+              if (lifting) return;
               stopSpeaking();
               listener.stop();
-              onConfirm();
+              if (matchMedia('(prefers-reduced-motion: reduce)').matches) return onConfirm();
+              setLifting(true);
+              setTimeout(onConfirm, 220);
             }}
             lang={L.tag}
             dir={L.rtl ? 'rtl' : undefined}
-            className="min-h-14 w-full rounded-full bg-neel px-6 text-lg font-semibold text-chalk transition-[background-color] duration-150 hover:bg-neel-deep"
+            className="sheen relative min-h-14 w-full rounded-full bg-chalk px-6 text-lg font-semibold text-neel transition-[background-color] duration-150 hover:bg-white"
           >
             {u.getComplaint}
           </button>

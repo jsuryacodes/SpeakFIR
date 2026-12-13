@@ -16,7 +16,7 @@ export function EmergencyBand({
   onSafe: () => void;
 }) {
   return (
-    <div className="sticky top-0 z-40 bg-sindoor text-white print:hidden">
+    <div className="bg-sindoor text-white print:hidden">
       <a
         href="tel:112"
         dir={rtl ? 'rtl' : undefined}

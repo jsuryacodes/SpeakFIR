@@ -18,6 +18,32 @@ export function questionText(lang: LangId, q: Question, forSpeech = false) {
   return q.options ? fill(w.clarify, { a: q.options[0], b: q.options[1] }) : w.q[q.field];
 }
 
+/**
+ * The question, word by word. `spokenTo` (0 to 1) follows the voice reading it; null means no voice is leading, so
+ * the words arrive 40 ms apart. With reduced motion they are all there at once. The heading's text stays whole for
+ * screen readers either way.
+ */
+function SpokenWords({ text, spokenTo }: { text: string; spokenTo: number | null }) {
+  const parts = text.split(/(\s+)/);
+  const words = parts.filter((p) => !/^\s+$/.test(p));
+  let n = -1;
+  return parts.map((p, k) => {
+    if (/^\s+$/.test(p)) return p;
+    n++;
+    const lead = spokenTo != null;
+    const shown = !lead || n / words.length < spokenTo + 0.001 || n === 0;
+    return (
+      <span
+        key={k}
+        className={`[line-height:inherit] ${lead ? `transition-opacity duration-200 ${shown ? 'opacity-100' : 'opacity-0'}` : 'word-in'}`}
+        style={lead ? undefined : { animationDelay: `${n * 40}ms` }}
+      >
+        {p}
+      </span>
+    );
+  });
+}
+
 export function Questions(props: Omit<Parameters<typeof Asking>[0], 'question'> & { question?: Question }) {
   const { question, busy } = props;
   if (!question || busy) return <Writing complaint={props.complaint} lang={props.lang} />;
@@ -26,6 +52,12 @@ export function Questions(props: Omit<Parameters<typeof Asking>[0], 'question'> 
 
 /** The final AI pass: the line keeps moving while the complaint is written up. */
 function Writing({ complaint, lang }: { complaint: Complaint; lang: LangId }) {
+  // After 12 seconds, a kind word about the wait.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), 12000);
+    return () => clearTimeout(t);
+  }, []);
   return (
     <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-6 pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
       <div className="flex flex-col items-center gap-6 pt-6 text-center">
@@ -34,6 +66,12 @@ function Writing({ complaint, lang }: { complaint: Complaint; lang: LangId }) {
           Writing your complaint properly…
         </h1>
         <p className="max-w-md text-muted">This takes a few seconds. Your answers are being put together in clear English.</p>
+        {slow && (
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="max-w-md text-chalk" aria-live="polite">
+            Still writing. A slow connection can take a little longer. Your answers are safe on this phone, and if it does not
+            finish, SpeakFIR carries on in basic mode.
+          </motion.p>
+        )}
       </div>
       <aside className="hidden lg:block">
         <Sheet complaint={complaint} lang={langById(lang).tag} preview heading="Your complaint so far" />
@@ -90,13 +128,30 @@ function Asking({
     if (!el) return;
     el.focus({ preventScroll: true });
     const top = el.getBoundingClientRect().top;
-    if (top < 64 || top > innerHeight - 120)
+    if (top < 128 || top > innerHeight - 120)
       scrollTo({ top: scrollY + top - 80, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, [text]);
+  // The question arrives as if spoken: word by word. When it is read aloud, the words follow the voice (on voices
+  // that report word boundaries); otherwise, or if the voice is silent for 700 ms, they arrive 40 ms apart.
+  const [spokenTo, setSpokenTo] = useState<number | null>(null);
   useEffect(() => {
     setAnswer('');
-    if (sound) speak(questionText(lang, question, true), voice);
+    setSpokenTo(null);
+    if (!sound) return;
+    let heard = false;
+    const guard = setTimeout(() => !heard && setSpokenTo(null), 700);
+    const started = speak(
+      questionText(lang, question, true),
+      voice,
+      () => setSpokenTo(null),
+      (f) => {
+        heard = true;
+        setSpokenTo(f);
+      },
+    );
+    if (started) setSpokenTo(0);
     return () => {
+      clearTimeout(guard);
       stopSpeaking();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -130,7 +185,9 @@ function Asking({
 
         {/* Every built-in question for this language sits invisibly in the same grid cell, so the block is as tall as the
             tallest one (up to 4 lines on phones, 5 on desktop) and the answer box and buttons stay put between questions. */}
-        <div className="flex items-start gap-3">
+        {/* The question sits at the foot of its reserved block: the spare room falls above the heading, next to the
+            progress line, and the question stays close to its microphone and answer. */}
+        <div className="flex items-end gap-3">
           <div className="grid flex-1">
             <div
               aria-hidden="true"
@@ -157,9 +214,9 @@ function Asking({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, transition: { duration: 0.14 } }}
                 transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                className="display question self-start focus:outline-none [grid-area:1/1]"
+                className="display question self-end focus:outline-none [grid-area:1/1]"
               >
-                {text}
+                <SpokenWords text={text} spokenTo={spokenTo} />
               </motion.h1>
             </AnimatePresence>
           </div>
@@ -168,7 +225,7 @@ function Asking({
               type="button"
               onClick={() => speak(questionText(lang, question, true), voice)}
               aria-label="Hear the question again"
-              className="mt-1 grid size-12 shrink-0 place-items-center rounded-full bg-neel-raised hover:bg-neel-hover"
+              className="glass-pill mb-1 grid size-12 shrink-0 place-items-center rounded-full hover:bg-neel-hover"
             >
               <Icon name="speaker" />
             </button>
@@ -193,7 +250,7 @@ function Asking({
         {canListen && (
           <div className="flex flex-col items-center gap-1">
             <MicButton
-              size={150}
+              size={innerWidth >= 1024 ? 184 : 150}
               listening={listener.listening}
               onPress={toggleMic}
               label={listener.listening ? w.listening : w.tapToSpeak}
@@ -214,6 +271,8 @@ function Asking({
           <label htmlFor="answer" className="sr-only">
             Your answer
           </label>
+          {/* The answer box and its buttons float as one pane of glass over the kolam ground. */}
+          <div className="glass flex flex-col gap-3 rounded-[1.375rem] p-2.5 sm:p-3">
           <GrowField
             ref={field}
             id="answer"
@@ -232,14 +291,14 @@ function Asking({
               }
             }}
             placeholder={canListen ? u.answerPh : u.answerPhNoMic}
-            className="min-h-[3lh] w-full rounded-[var(--radius-field)] bg-neel-raised px-4 py-3 text-lg text-chalk placeholder:text-muted/80 focus-visible:outline-3 focus-visible:outline-haldi"
+            className="min-h-[3lh] w-full rounded-[var(--radius-field)] bg-neel-deep/45 px-4 py-3 text-lg text-chalk shadow-[inset_0_1px_3px_rgb(13_16_58/0.5)] placeholder:text-muted focus-visible:outline-3 focus-visible:outline-haldi"
           />
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="submit"
               disabled={!answer.trim() || busy}
               lang={L.tag}
-              className="min-h-14 flex-1 rounded-full bg-chalk px-6 text-lg font-semibold text-neel transition-colors hover:bg-white disabled:cursor-not-allowed disabled:bg-transparent disabled:text-muted disabled:ring-1 disabled:ring-muted/40"
+              className="sheen relative min-h-14 flex-1 rounded-full bg-chalk px-6 text-lg font-semibold text-neel transition-colors hover:bg-white disabled:cursor-not-allowed disabled:bg-transparent disabled:text-muted disabled:ring-1 disabled:ring-muted/40"
             >
               {w.next}
             </button>
@@ -252,10 +311,11 @@ function Asking({
               }}
               disabled={busy}
               lang={L.tag}
-              className="min-h-14 rounded-full px-5 text-lg text-chalk ring-1 ring-muted/50 hover:bg-neel-raised"
+              className="glass-pill min-h-14 rounded-full px-5 text-lg text-chalk hover:bg-neel-hover"
             >
               {w.skip}
             </button>
+          </div>
           </div>
           <button
             type="button"
@@ -277,7 +337,7 @@ function Asking({
 
       {/* The complaint builds up as you answer: beside the questions on wide screens, in a drawer on phones. */}
       <aside className="hidden lg:block">
-        <div className="sticky top-20">
+        <div className="under-paper sticky top-32">
           <Sheet complaint={complaint} lang={L.tag} preview heading="Your complaint so far" />
         </div>
       </aside>
@@ -290,7 +350,7 @@ function Asking({
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-              className="max-h-[70vh] overflow-y-auto overscroll-contain bg-desk px-3 pt-3"
+              className="glass-strong max-h-[70vh] overflow-y-auto overscroll-contain rounded-t-[1.375rem] px-3 pt-3"
             >
               <Sheet complaint={complaint} lang={L.tag} preview heading="Your complaint so far" />
             </motion.div>
@@ -301,10 +361,10 @@ function Asking({
           aria-expanded={open}
           aria-controls="preview-drawer"
           onClick={() => setOpen(!open)}
-          className="flex min-h-14 w-full items-center justify-between gap-3 bg-paper px-5 pb-[env(safe-area-inset-bottom)] text-left text-base font-medium text-ink shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.4)]"
+          className={`glass-strong no-press shadow-[inset_0_1px_0_rgb(243_244_251/0.16),0_-14px_32px_-16px_rgb(13_16_58/0.75)] flex min-h-14 w-full items-center justify-between gap-3 px-5 pb-[env(safe-area-inset-bottom)] text-left text-base font-medium text-chalk ${open ? '' : 'rounded-t-[1.375rem]'}`}
         >
           <span {...t}>{open ? u.hideSoFar : u.seeSoFar}</span>
-          <span className="tabular text-ink-2">
+          <span className="tabular text-muted">
             {progress.done} of {progress.total}
           </span>
         </button>

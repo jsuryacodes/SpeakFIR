@@ -2,7 +2,20 @@ import type { Block } from '../letter.ts';
 import { KolamSeal } from './ClosingKolam.tsx';
 
 /** The complaint as a formal letter on a sheet of paper. This is what prints on A4. */
-export function Letter({ blocks, lang, dir, refNo }: { blocks: Block[]; lang: string; dir?: 'rtl'; refNo: string }) {
+export function Letter({
+  blocks,
+  lang,
+  dir,
+  refNo,
+  seal,
+}: {
+  blocks: Block[];
+  lang: string;
+  dir?: 'rtl';
+  refNo: string;
+  /** Stamp the seal on as part of the confirmation sequence. */
+  seal?: { delay: number; onPressed: () => void };
+}) {
   return (
     <article lang={lang} dir={dir} className="print-doc px-6 py-8 sm:px-12 sm:py-12 [&+&]:border-t [&+&]:border-ink/10 print:border-0">
       <h2 className="sr-only">{lang.startsWith('en') ? 'Complaint letter' : 'Complaint letter, translated'}</h2>
@@ -10,7 +23,7 @@ export function Letter({ blocks, lang, dir, refNo }: { blocks: Block[]; lang: st
         <p className="tabular text-sm text-ink-2" translate="no">
           {refNo}
         </p>
-        <KolamSeal seed={refNo} />
+        <KolamSeal seed={refNo} press={!!seal} delay={seal?.delay} onPressed={seal?.onPressed} />
       </div>
       {blocks.map((b) => {
         if (b.id === 'to')

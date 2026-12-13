@@ -1,5 +1,6 @@
-import { AnimatePresence, MotionConfig } from 'motion/react';
+import { AnimatePresence, MotionConfig, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { analyze, emergencyCount, progress as measure, type Answer } from '../shared/extract.ts';
 import type { Analysis, Field } from '../shared/schema.ts';
 import { EmergencyBand } from './components/EmergencyBand.tsx';
@@ -50,7 +51,18 @@ export default function App() {
   // The edits as they were before the last change on the review screen, for its Undo.
   const [editsBefore, setEditsBefore] = useState<Edits | null>(null);
   const [list, setList] = useState<Saved[]>(loadSaved);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(scrollY > 4);
+    addEventListener('scroll', onScroll, { passive: true });
+    return () => removeEventListener('scroll', onScroll);
+  }, []);
   const [openRef, setOpenRef] = useState<string | null>(null);
+  // The complaint whose sealing sequence should play (it was just made), and a key that swaps screens without an
+  // exit animation, so the review sheet can turn straight into the letter.
+  const [sealing, setSealing] = useState<string | null>(null);
+  const [epoch, setEpoch] = useState(0);
+  const reduce = useReducedMotion();
   const opened = list.find((s) => s.ref === openRef);
   const L = langById(lang);
   const w = words(lang);
@@ -196,10 +208,19 @@ export default function App() {
   /** Gives the complaint its reference number and saves it on this device. */
   const confirmComplaint = () => {
     const record: Saved = { ref: newReference(), createdAt: new Date().toISOString(), lang, complaint, story };
-    keep([record, ...list]);
-    localStorage.removeItem(DRAFT_KEY);
-    setOpenRef(record.ref);
-    go('confirm');
+    const commit = () =>
+      flushSync(() => {
+        keep([record, ...list]);
+        localStorage.removeItem(DRAFT_KEY);
+        setOpenRef(record.ref);
+        setSealing(record.ref);
+        setEpoch((e) => e + 1);
+        go('confirm');
+      });
+    // On desktop the paper is in view on both screens: the browser morphs the review sheet into the letter (the two
+    // share a view-transition name). Elsewhere, or with reduced motion, the screens simply swap.
+    if (!reduce && innerWidth >= 1024 && document.startViewTransition) document.startViewTransition(commit);
+    else commit();
   };
 
   const startNew = () => {
@@ -219,13 +240,22 @@ export default function App() {
       <a href="#main" className="sr-only z-50 bg-chalk px-4 py-3 text-neel focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to main content
       </a>
+      {/* The 112 band and the header stay pinned as one. Once the page scrolls, the header turns to glass, so what
+          passes under it stays softly visible. The glass fades in by opacity; its blur is never animated. */}
+      {/* Pinned only when there is room: at 200 % zoom or on a phone held sideways it scrolls away with the page. */}
+      <div className="relative z-40 print:hidden [@media(min-height:560px)]:sticky [@media(min-height:560px)]:top-0">
       <EmergencyBand text={w.emergency} langTag={L.tag} rtl={L.rtl} urgent={urgent}
         onSafe={() => {
           setUrgent(false);
           setSafeAt(danger);
         }}
       />
-      <header className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-5 print:hidden sm:gap-3">
+      <div className="relative">
+      <span
+        aria-hidden="true"
+        className={`glass-strong absolute inset-0 shadow-[inset_0_-1px_0_rgb(243_244_251/0.1),0_14px_28px_-18px_rgb(13_16_58/0.9)] transition-opacity duration-300 motion-reduce:transition-none ${scrolled ? 'opacity-100' : 'opacity-0'}`}
+      />
+      <header className="relative mx-auto flex h-16 max-w-6xl items-center gap-2 px-5 sm:gap-3">
         {screen !== 'start' && (
           <button
             type="button"
@@ -241,7 +271,7 @@ export default function App() {
           SpeakFIR
         </span>
         {/* The mode is a quiet note, so the wordmark leads. */}
-        <span lang={L.tag} className="hidden rounded-full px-2.5 py-0.5 text-sm whitespace-nowrap text-muted ring-1 ring-muted/30 min-[420px]:inline">
+        <span lang={L.tag} className="glass-pill hidden rounded-full px-2.5 py-0.5 text-sm whitespace-nowrap text-muted min-[420px]:inline">
           {useAI ? u.aiMode : u.basicMode}
         </span>
         {screen !== 'complaints' && (
@@ -249,21 +279,23 @@ export default function App() {
             type="button"
             onClick={() => go('complaints')}
             lang={L.tag}
-            className="relative -mr-1 inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-sm whitespace-nowrap text-chalk ring-1 ring-muted/50 before:absolute before:inset-x-0 before:-inset-y-1.5 hover:bg-neel-raised"
+            className="glass-pill -mr-1 inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-sm whitespace-nowrap text-chalk before:absolute before:inset-x-0 before:-inset-y-1.5 hover:bg-neel-hover"
           >
             {u.myComplaints}
             {list.length > 0 && <span className="tabular ms-1">({list.length})</span>}
           </button>
         )}
       </header>
+      </div>
+      </div>
       {/* The surface lives on <main>, not on each screen, so moving between indigo and paper cross-fades its colour after the outgoing screen has gone,
           instead of fading the paper through an empty indigo frame. */}
       <main
         id="main"
         tabIndex={-1}
-        className={`min-h-[calc(100dvh-7rem)] overflow-x-clip transition-colors delay-[280ms] duration-300 ease-out-expo focus:outline-none motion-reduce:transition-none print:bg-white ${screen === 'review' ? 'bg-desk' : 'bg-transparent'}`}
+        className={`min-h-[calc(100dvh-7rem)] overflow-x-clip transition-colors delay-[280ms] duration-300 ease-out-expo focus:outline-none motion-reduce:transition-none print:bg-white ${screen === 'review' ? 'bg-desk' : 'bg-transparent'} ${screen === 'confirm' ? 'transition-none' : ''}`}
       >
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence key={epoch} mode="wait" initial={epoch > 0}>
           {screen === 'start' && (
             <Screen key="start" dir={dir}>
               <Start
@@ -333,9 +365,11 @@ export default function App() {
             </Screen>
           )}
           {screen === 'confirm' && opened && (
-            <Screen key={`confirm-${opened.ref}`} dir={dir}>
+            <Screen key={`confirm-${opened.ref}`} dir={dir} focus={false} still={sealing === opened.ref}>
               <Confirm
                 saved={opened}
+                ceremony={sealing === opened.ref}
+                onCeremonyEnd={() => setSealing(null)}
                 useAI={!!provider && aiOn}
                 onUpdate={(patch) =>
                   setList((prev) => {

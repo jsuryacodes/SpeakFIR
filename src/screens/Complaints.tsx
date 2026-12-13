@@ -1,3 +1,4 @@
+import { QuietKolam } from '../components/ClosingKolam.tsx';
 import { Icon } from '../components/Icons.tsx';
 import { timestamp, type Saved } from '../letter.ts';
 
@@ -22,16 +23,22 @@ export function Complaints({
         <p className="mt-2 text-muted">Saved only on this device. If others use this phone, you can delete them.</p>
       </div>
       {list.length === 0 ? (
-        <div className="flex flex-col items-start gap-4 rounded-[var(--radius-field)] bg-neel-raised p-5">
-          <p>No complaints yet. When you finish one, it appears here with its reference number.</p>
-          <button type="button" onClick={onNew} className="min-h-12 rounded-full bg-chalk px-5 font-semibold text-neel hover:bg-white">
+        <div className="glass flex flex-col items-start gap-5 rounded-[1.375rem] p-6 sm:flex-row sm:items-center">
+          <QuietKolam size={88} />
+          <div className="flex flex-col items-start gap-4">
+          <p>
+            Nothing here yet, and that is fine. When you finish a complaint, it stays here on this device with its reference
+            number, so you can print it again.
+          </p>
+          <button type="button" onClick={onNew} className="sheen relative min-h-12 rounded-full bg-chalk px-5 font-semibold text-neel hover:bg-white">
             Start a complaint
           </button>
+          </div>
         </div>
       ) : (
         <ul className="flex flex-col gap-3">
           {list.map((s) => (
-            <li key={s.ref} className="flex items-stretch gap-2 rounded-[var(--radius-field)] bg-neel-raised">
+            <li key={s.ref} className="glass-pill flex items-stretch gap-2 overflow-hidden rounded-[var(--radius-field)]">
               <button type="button" onClick={() => onOpen(s.ref)} className="flex min-h-16 flex-1 flex-col items-start gap-0.5 px-4 py-3 text-left hover:bg-neel-hover">
                 <span className="tabular display text-lg" style={{ fontStretch: '100%' }} translate="no">
                   {s.ref}

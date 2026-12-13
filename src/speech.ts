@@ -250,8 +250,11 @@ export function findVoice(prefix: string) {
   );
 }
 
-/** Speaks `text` with a voice for `prefix`. Returns false when no such voice exists on this device. */
-export function speak(text: string, prefix: string, onEnd?: () => void) {
+/**
+ * Speaks `text` with a voice for `prefix`. Returns false when no such voice exists on this device.
+ * `onWord` gets how far through the text the voice is (0 to 1), on voices that report word boundaries.
+ */
+export function speak(text: string, prefix: string, onEnd?: () => void, onWord?: (fraction: number) => void) {
   if (typeof speechSynthesis === 'undefined') return false;
   const voice = findVoice(prefix);
   if (!voice) return false;
@@ -269,6 +272,7 @@ export function speak(text: string, prefix: string, onEnd?: () => void) {
   };
   u.onend = end;
   u.onerror = end;
+  if (onWord) u.onboundary = (e) => e.name === 'word' && onWord((e.charIndex + (e.charLength || 1)) / text.length);
   // Some phones never fire `end`; do not leave the person waiting.
   const guard = setTimeout(end, 2500 + text.length * 110);
   speechSynthesis.speak(u);

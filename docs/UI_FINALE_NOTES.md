@@ -115,3 +115,22 @@ The Phase column is the plan; the final status of each row is in the summary at 
 Phase 6's own critique (Review and Sheet) added: Undo returns a confirmed guess to pencil, voice errors now show on Review, one live region announces changes, and focus moves into and back out of the editor.
 
 Final audit (Impeccable, before its fixes): 15/20. Its high and medium findings are fixed: focus hidden under bottom bars, sideways movement with reduced motion, Bengali, Punjabi and Urdu body fonts, and the RTL 112 band. The remaining low ones: sizes read from `innerWidth` once per screen, and the canvas colours duplicate the token hex values.
+
+## Bold pass (`ui-bold`)
+
+A second pass on top of the finale: liquid glass on indigo chrome, a living kolam, a layered hero, questions that arrive as speech, the seal on confirmation, and micro-interactions. DESIGN.md records each pattern ("Glass", "The idea", "Motion"). Screenshots and frame sequences are in `docs/screenshots/bold/`: `before-*` is the finale, `p0-*` to `p6-*` the phases, `after-*` the final Hindi run (with an edit), `reduced-*` every screen with reduced motion, `after-seal-sequence-*` the confirmation.
+
+Measured (headless Chrome, 4x CPU throttling):
+
+| | Before | After |
+|---|---|---|
+| JS gzip | 178.06 kB | 182.93 kB |
+| CSS gzip | 11.65 kB | 13.72 kB |
+| Start idle, listening; Questions idle, listening (390x844) | 60 fps | 60 fps |
+| Confirm sequence (390 and 1440) | n/a | 56.8 fps, 4 to 5 long frames at the screen swap |
+
+Text on glass is measured against the real pixels behind it: lowest 4.59:1 ("Basic mode" over the review sheet).
+
+Found and fixed during the pass: the ink layer blocked the Review edit pill; Hindi headline and question words took the 1.75 Indic line-height; the pinned band and header took half the screen at 200 % zoom (now pinned only when the viewport is 560 px or taller).
+
+Left as is: on Questions, the space reserved for the longest question (so the answer box never moves) now sits above the question rather than below it; "Your complaint is ready" and its sentence are still English in other languages (as before this pass).

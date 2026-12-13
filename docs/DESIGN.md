@@ -16,8 +16,8 @@ The line does four jobs:
 
 | Moment | What the line does |
 |---|---|
-| Start | It loops around the microphone, which sits where the kolam's central dot would be. It draws itself once, then rests. |
-| Listening | The loops swell and settle with the level of your voice (Web Audio `AnalyserNode`). Your voice draws the line. |
+| Start | It loops around the microphone, which sits where the kolam's central dot would be. The dots are placed faintly, the line draws itself in one stroke (1.4 s) and each dot lights in turmeric as the line passes it. Then it breathes (6 s, 1.5 %) while one turmeric dot at a time brightens, like a lamp-lit doorway at dusk. |
+| Listening | The loops swell and settle with the level of your voice (Web Audio `AnalyserNode`), and a turmeric pen travels the line at a speed set by your voice's energy, redrawing the kolam in turmeric over chalk, lap after lap. When you stop, it finishes its lap and settles. Your voice draws the line. A press sends one haldi ripple out along the loops. |
 | Follow-up questions | Progress is a row of dots, one for each detail. When you give a detail, the line loops around its dot in turmeric. A skipped detail keeps a bare dot. |
 | Confirmation | The line closes into a complete figure around your reference number. The reference number seeds the figure (6, 8, 10 or 12 loops, their size and turn), so every complaint gets its own drawing. |
 
@@ -82,7 +82,7 @@ Red means emergency only. Turmeric means "your detail is here" or "I'm listening
   - The complaint sheet uses 3 px, because paper has crisp corners.
   - Nothing uses one radius for everything.
 - **Depth:**
-  - Indigo screens are flat. They use tone (`neel-raised`), not shadows.
+  - Indigo screens use tone (`neel-raised`) and, for chrome that floats, glass (see "Glass"). Panels on indigo cast a soft shadow tinted toward `neel-deep`, never grey.
   - The paper sheet casts a real shadow onto the desk: `0 1px 2px rgb(23 27 69 / .08), 0 18px 40px -12px rgb(23 27 69 / .28)`.
 
 ## Layout
@@ -91,7 +91,7 @@ Red means emergency only. Turmeric means "your detail is here" or "I'm listening
 - **Questions on desktop** (≥ 1024 px): the indigo question column is on the left, and the paper sheet builds up on the right as you answer.
 - **Questions on phones:** the sheet is a drawer that peeks from the bottom and opens on tap.
 - **Review** shows the sheet centred on the desk, max 46 rem, close to A4 proportions. On wide sheets the section labels hang in an 11 rem column on the left (a container query on the sheet, so the narrow preview and zoomed pages keep labels above).
-- **Confirm on desktop:** the sheet (letter, translation and rights as one piece of paper) on the left, max 46 rem, and a rail on the right with next steps, helplines and the state police website. The rail sticks under the header when it fits; when it is taller than the screen it sticks by its bottom edge. **On phones:** next steps first, then the sheet, then helplines and the state website.
+- **Confirm on desktop:** a masthead (the closing kolam beside "Your complaint is ready" and its actions) above the sheet (letter, translation and rights as one piece of paper) on the left, max 46 rem, all on the indigo ground, and a glass rail on the right with next steps, helplines and the state police website. The rail sticks under the header when it fits; when it is taller than the screen it sticks by its bottom edge. **On phones:** next steps first, then the sheet, then helplines and the state website.
 - **Start and Story on desktop** (≥ 1024 px) are a stage: the kolam microphone (420 px on Start, 380 px on Story) anchors one column and the words sit in the other. Start's privacy, mode and legal lines sit in a quiet footer row under a hairline.
 - **Alignment:** text is left-aligned. Only the microphone composition is centred.
 
@@ -100,15 +100,47 @@ Red means emergency only. Turmeric means "your detail is here" or "I'm listening
 Motion explains what changed. It never decorates. Everything runs through Motion's `MotionConfig reducedMotion="user"`.
 
 - **Screen change:** 280 ms, `cubic-bezier(0.16, 1, 0.3, 1)` (exponential ease-out). Content moves 24 px in the direction of travel and fades in. With reduced motion it only fades.
-- **A detail arriving on the sheet** starts in pencil grey and settles to ink as it rises 4 px (400 ms). Sections reflow with `layout` animation, so you can see the complaint assembling.
+- **A detail arriving on the sheet** writes itself in: pencil grey, then ink drawn across it from where reading starts (a `clip-path` sweep, 750 ms; never gradient text) as it settles 4 px. The section it lands in glows with `highlight` and fades over 1.2 s. New sections grow open, so you can see the complaint assembling.
+- **A question arrives word by word,** 40 ms apart, as if spoken. With read-aloud on, the words follow the voice's word boundaries; if the voice reports none within 700 ms, they arrive 40 ms apart. With reduced motion they are all there at once.
+- **Progress is one thread** strung through every dot, sagging slightly between them. When every detail is in, it closes with a flourish: a last loop around a turmeric dot.
 - **Collected-detail loop:** the path draws in, 600 ms, ease-out.
-- **The orchestrated moment** is the closing figure on confirmation: 1.6 s, drawn once.
+- **The orchestrated moment** is the seal on confirmation (below): drawn once, never repeated for the same complaint.
 - **Presses:** buttons, chips and pills scale to 0.97 on press (150 ms). There are no hover-only effects and nothing moves on hover, because touch comes first.
 - **The chosen language** gets a turmeric loop drawn under its script (400 ms), the same mark as a collected detail.
 - **While AI mode writes the complaint,** the kolam draws itself loop by loop, rests complete, fades, and starts again.
-- **Confirmation sequence:** the closing figure draws around the reference number (about 1.1 s), then the paper rises beneath it (to 1.6 s). With reduced motion both are simply there.
+- **Confirmation sequence (the seal), about 2.5 s, skippable by any tap or key:**
+  1. "Get my complaint": the review sheet lifts 3 px off the desk, its shadow deepening, while everything around it fades (220 ms).
+  2. On desktop the same paper turns into the formal letter: a same-document view transition between the review sheet and the letter, which share `view-transition-name: complaint-paper`. On phones, where the letter sits below the next steps, the screens swap.
+  3. The indigo ground rises around the paper from the bottom edge (the desk recedes upward by `clip-path`, 750 ms).
+  4. The closing kolam draws around the reference number in one continuous stroke at a pen's steady pace (1.6 s), each dot lighting in turmeric as the line passes it.
+  5. The seal is pressed onto the letter: it lands from 1.15 to 1 as its ink spreads and settles, and the paper takes the stamp with a single 2 px settle. On phones it is pressed when the letter scrolls into view.
+  6. "Your complaint is ready", the date and the Download PDF button fade up, then the rail. Focus moves to the heading and "Your complaint is ready" is announced politely.
+  With reduced motion, or for a complaint opened from "My complaints", everything is simply there.
 - **Reduced motion** keeps every colour and state change but removes all movement: screens only fade.
 - **Springs** are damped with no overshoot, except the microphone ring, which follows the voice directly.
+
+## Glass
+
+Rice-flour glass over the threshold. Chrome that floats over the indigo ground is frosted glass, so the dot grid and the kolam stay softly visible through it. Paper is never glass. That contrast is the story: glass is the app, paper is your document.
+
+**Where glass is used**
+- The header bar, once the page has scrolled (strong glass).
+- The microphone: a glass lens around the chalk-white core and its icon.
+- Language chips, the mode label and the "My complaints" pill (glass pills: the glass edge and sheen only, no blur of their own).
+- The unfinished-complaint panel on Start.
+- The answer panel on Questions (answer box, Next and Skip).
+- Bottom bars: the phone drawer ("See your complaint so far") and its open panel, the sticky Continue bar, and the sticky "Get my complaint" bar (strong glass).
+- The Confirm rail (next steps, helplines, state website), on the indigo ground around the letter.
+
+**Where glass is never used:** the complaint sheet, the letter, the review sheet, the printed A4 output and the 112 sindoor band. They stay crisp, opaque paper and sindoor.
+
+**Recipe** (`.glass`, `.glass-strong`, `.glass-pill` in `src/index.css`)
+- `.glass`: `backdrop-filter: blur(20px) saturate(160%)` over `neel-raised` at 55 %; a 1 px inner highlight on the top edge (chalk 16 %); a 1 px chalk border at 10 %; a soft radial sheen in an `::after` layer that never sits over text; a shadow tinted toward `neel-deep`.
+- `.glass-strong`: `neel` at 85 % with `blur(24px)`, for bars and the header, which can pass over white paper. At 85 % even pure white behind it keeps `muted` text above 4.5:1.
+- `.glass-pill`: the glass edge (two inset rings) and a sheen, on a translucent tint, with no backdrop blur. Pills and the microphone lens move their highlight a few pixels with the pointer on desktop, and with device tilt on phones where the browser allows it. This is decoration only and is off with reduced motion.
+- Below 768 px the blur is 12 px with no saturation. The blur radius is never animated: the header fades its glass layer in with opacity.
+- No more than four glass layers are visible at once, and nothing inside a scrolling list is glass.
+- `prefers-reduced-transparency: reduce` swaps glass for solid `neel-raised`. Browsers without `backdrop-filter` get `neel-raised` at 92 % with the same borders.
 
 ## Pencil and ink
 
@@ -187,7 +219,7 @@ These are refused for this app:
 - Cream-and-serif "trust" styling
 - Neon-on-black "AI" styling
 - Gradient text
-- Glassmorphism
+- Glass on paper: the complaint, the letter and the 112 band are never glass (see "Glass")
 - Identical icon cards
 - Eyebrow labels
 - Numbered section markers
