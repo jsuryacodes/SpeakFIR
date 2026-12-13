@@ -63,7 +63,14 @@ export interface Analysis {
   verified?: boolean;
   /** AI mode only: suggested-section text that could not be traced (for example a section not in the curated list). */
   unverifiedOffences?: string[];
+  /** The story reads as a request to a chatbot, not an incident ("how to reverse a linked list"). */
+  offTopic?: boolean;
+  /** Why the server answered in basic mode although AI mode was asked for. */
+  fallback?: Fallback;
 }
+
+/** no-key: no API key on the server. off/offline: the person turned AI off, or has no connection. */
+export type Fallback = 'no-key' | 'timeout' | 'invalid-schema' | 'off-topic' | 'error' | 'off' | 'offline';
 
 const isField = (v: unknown): v is Field => typeof v === 'string' && (FIELDS as readonly string[]).includes(v);
 const text = (v: unknown) => (typeof v === 'string' ? v : '');

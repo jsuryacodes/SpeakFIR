@@ -402,7 +402,7 @@ const AMOUNT = w(
 );
 const SCALE: Record<string, number> = { k: 1e3, thousand: 1e3, hazar: 1e3, hazaar: 1e3, hajar: 1e3, hajaar: 1e3, 'हज़ार': 1e3, 'हजार': 1e3, hundred: 100, sau: 100, 'सौ': 100, lakh: 1e5, lac: 1e5, 'लाख': 1e5, crore: 1e7, 'करोड़': 1e7 };
 
-function readAmounts(text: string) {
+export function readAmounts(text: string) {
   const out: number[] = [];
   for (const m of text.matchAll(AMOUNT)) {
     let n: number;
@@ -565,7 +565,8 @@ function plan(c: Complaint, text: string, storyWords: number): Field[] {
 }
 
 /** Builds the complaint from the story and the answers so far, and works out what to ask next. */
-export function analyze(story: string, answers: Answer[] = [], now = new Date()): Analysis {
+export function analyze(story: string, answers: Answer[] = [], now = new Date(), timing?: { read: number; questions: number }): Analysis {
+  const t0 = performance.now();
   const c = emptyComplaint();
   const all = [story, ...answers.filter((a) => !a.skipped).map((a) => a.text)].join('\n');
   const when = readWhen(story, now);
@@ -688,6 +689,7 @@ export function analyze(story: string, answers: Answer[] = [], now = new Date())
   }
 
   c.offences = detectOffences(all);
+  const t1 = performance.now();
   const storyWords = story.trim().split(/\s+/).filter(Boolean).length;
   const questions: Question[] = [];
   const order = plan(c, all, storyWords);
@@ -698,7 +700,18 @@ export function analyze(story: string, answers: Answer[] = [], now = new Date())
     if (answered.has(f) || options[f]) continue;
     if (f === 'events' || !c[f].trim() || c.uncertain.includes(f)) questions.push({ field: f });
   }
-  return { mode: 'basic', complaint: c, questions, emergency: isEmergency(all), trace };
+  const emergency = isEmergency(all);
+  if (timing) Object.assign(timing, { read: t1 - t0, questions: performance.now() - t1 });
+  return { mode: 'basic', complaint: c, questions, emergency, trace, ...(isOffTopic(story, c, emergency) ? { offTopic: true } : {}) };
+}
+
+const INJECTION = w('(?:ignore|disregard|forget)\\s+(?:all\\s+|any\\s+|the\\s+|your\\s+)?(?:previous|prior|above|earlier)\\s+(?:instructions?|prompts?|rules)|system prompt|jailbreak|you are now', 'iu');
+const CHATBOT = w('how (?:to|do i|can i|does)|what is|write (?:a|me|some)|explain|code|program|function|algorithm|linked list|array|python|javascript|recipe|poem|essay|homework', 'iu');
+
+/** A request to a chatbot rather than an incident: nothing about an offence, a time, a place, a loss, an injury or danger. */
+function isOffTopic(story: string, c: Complaint, emergency: boolean) {
+  const incident = c.offences.length || emergency || c.when || c.place || c.property || c.injuries;
+  return !incident && (INJECTION.test(story) || CHATBOT.test(story));
 }
 
 /** The details that matter for this complaint, and how many are filled in. */
