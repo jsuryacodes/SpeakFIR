@@ -481,6 +481,11 @@ export function About() {
               <Icon name="external" size={14} />
             </a>
           </p>
+          <p lang="en" dir="ltr" className="mt-3 text-sm">
+            <a href="/benchmark" className="text-chalk underline underline-offset-4 hover:text-white">
+              Benchmark: how accurate is the offline reader?
+            </a>
+          </p>
           <p className="mt-5 max-w-2xl border-t border-chalk/10 pt-5 text-base">{u.legal}</p>
         </footer>
       </div>
