@@ -1,7 +1,7 @@
 import { ASK_KEYS, type CyberExtra } from '../shared/cyber.ts';
 import { langById } from '../shared/langs.ts';
 import { readComplaint, type Complaint } from '../shared/schema.ts';
-import type { LangId } from './i18n.ts';
+import { fill, safe, type LangId } from './i18n.ts';
 import { store } from './store.ts';
 
 /** One saved complaint, kept only in this browser's storage. */
@@ -163,4 +163,19 @@ export function letterBlocks(c: Complaint, saved: Pick<Saved, 'ref' | 'createdAt
     },
   );
   return blocks;
+}
+
+/** The letter as plain text, for sharing or copying. */
+export const letterText = (blocks: Block[]) => blocks.map((b) => (b.label ? `${b.label}: ${b.text}` : b.text)).join('\n\n');
+
+/** What "Share with someone I trust" sends: a short summary, then the whole complaint, and its fingerprint when there is one. */
+export function shareText(saved: Pick<Saved, 'ref' | 'createdAt' | 'complaint'>, fingerprint?: string) {
+  const blocks = letterBlocks(saved.complaint, saved);
+  const subject = blocks.find((b) => b.id === 'subject')?.text ?? '';
+  return [
+    safe.shareIntro,
+    fill(safe.shareSummary, { s: subject, r: saved.ref, t: timestamp(saved.createdAt) }),
+    letterText(blocks),
+    ...(fingerprint ? [fill(safe.shareFingerprint, { h: fingerprint })] : []),
+  ].join('\n\n');
 }
