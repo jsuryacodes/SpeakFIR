@@ -1,7 +1,8 @@
 import { motion, useReducedMotion } from 'motion/react';
 import type { Complaint } from '../../shared/schema.ts';
-import { CYBER_PORTAL, NATIONAL_PORTAL, PORTALS } from '../portals.ts';
-import { safe } from '../i18n.ts';
+import { CYBER_PORTAL, NATIONAL_PORTAL, OSC_SEARCH, PORTALS } from '../portals.ts';
+import { fill, safe } from '../i18n.ts';
+import { helpNumbers } from '../../shared/safe.ts';
 import { Icon } from './Icons.tsx';
 
 /** Checked against the Bharatiya Nagarik Suraksha Sanhita, 2023 as published in the Gazette (Act 46 of 2023). */
@@ -74,6 +75,44 @@ export function WomenRights() {
         ))}
       </ul>
       <p className="mt-4 border-t border-chalk/10 pt-3 text-sm text-muted">{safe.womenNote}</p>
+    </section>
+  );
+}
+
+/** One-tap calls for this complaint, and the way to a One Stop Centre. Shown with the women's rights card. */
+export function DirectHelp({ cyber }: { cyber: boolean }) {
+  return (
+    <section aria-labelledby="help-now" className="glass rounded-[1.375rem] px-5 py-6 print:hidden">
+      <h2 id="help-now" className="display text-xl">
+        {safe.helpTitle}
+      </h2>
+      <ul className="mt-3 flex flex-col gap-2.5">
+        {helpNumbers(true, cyber).map((n) => (
+          <li key={n}>
+            <a
+              href={`tel:${n}`}
+              aria-label={`${fill(safe.helpCall, { n })}: ${safe.helpLines[n]}`}
+              className={`flex min-h-14 items-center gap-3 rounded-full px-5 py-2 ${n === '112' ? 'bg-sindoor text-white hover:brightness-110' : 'bg-chalk text-neel hover:bg-white'}`}
+            >
+              <Icon name="phone" size={22} className="shrink-0" />
+              <span className="tabular display text-2xl" style={{ fontStretch: '100%' }}>
+                {n}
+              </span>
+              <span className="text-base leading-tight font-medium">{safe.helpLines[n]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a
+        href={OSC_SEARCH}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 inline-flex min-h-12 items-center gap-2 font-semibold text-chalk underline underline-offset-4"
+      >
+        {safe.oscLink}
+        <Icon name="external" size={18} className="shrink-0" />
+      </a>
+      <p className="text-sm text-muted">{safe.oscHint}</p>
     </section>
   );
 }

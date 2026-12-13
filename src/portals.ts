@@ -44,3 +44,6 @@ export const PORTALS: [string, string][] = [
 
 export const NATIONAL_PORTAL = 'https://digitalpolice.gov.in/';
 export const CYBER_PORTAL = 'https://cybercrime.gov.in/';
+
+// No official One Stop Centre address is recorded in the docs, so this is a web search for the official page, not a guessed URL.
+export const OSC_SEARCH = `https://www.google.com/search?q=${encodeURIComponent('One Stop Centre Sakhi Ministry of Women and Child Development official')}`;

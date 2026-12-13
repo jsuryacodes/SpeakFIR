@@ -24,3 +24,6 @@ const WOMAN = word(
 export function concernsWoman(text: string, offences: { id: string }[] = []) {
   return [...offences, ...detectOffences(text)].some((o) => PRIVATE.includes(o.id)) || WOMAN.test(text) || FAMILY.test(text);
 }
+
+/** The helplines worth one tap for this complaint: 112 always, 181 for a woman, 1930 for cyber crime. */
+export const helpNumbers = (woman: boolean, cyber: boolean) => [...(woman ? ['181'] : []), '112', ...(cyber ? ['1930'] : [])];
