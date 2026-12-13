@@ -22,6 +22,11 @@ export interface StartProps {
   onRefused: () => void;
   auto: boolean;
   onAuto: (on: boolean) => void;
+  discreet: boolean;
+  onDiscreet: (on: boolean) => void;
+  /** Discreet mode's voice: 'quiet' or 'off'. */
+  whisper: string;
+  onWhisper: (w: string) => void;
 }
 
 const ENGLISH_PROMISE = 'Speak your complaint. We’ll write it properly.';
@@ -104,7 +109,7 @@ export function RisingLines({ text, ...rest }: { text: string } & HTMLAttributes
   );
 }
 
-export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn, onAi, onDevice, resume, discard, onRefused, auto, onAuto }: StartProps) {
+export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn, onAi, onDevice, resume, discard, onRefused, auto, onAuto, discreet, onDiscreet, whisper, onWhisper }: StartProps) {
   const L = langById(lang);
   const w = words(lang);
   const u = ui(lang);
@@ -181,6 +186,31 @@ export function Start({ lang, onLang, onSpeak, onType, canListen, provider, aiOn
             </span>
           </label>
         )}
+        <div className="flex max-w-sm flex-col gap-2 text-left">
+          <label className="flex cursor-pointer items-start gap-3">
+            <input type="checkbox" checked={discreet} onChange={(e) => onDiscreet(e.target.checked)} className="mt-1 size-5 shrink-0 accent-haldi" />
+            <span {...t}>
+              <span className="font-medium text-chalk">{u.discreet}</span>
+              <br />
+              <span className="text-base text-muted">{u.discreetHint}</span>
+            </span>
+          </label>
+          {discreet && (
+            <div className="ms-8 flex flex-col gap-2">
+              <div role="radiogroup" aria-label={u.voice} className="flex flex-wrap gap-x-5 gap-y-1">
+                {(['quiet', 'off'] as const).map((v) => (
+                  <label key={v} className="flex min-h-11 cursor-pointer items-center gap-2">
+                    <input type="radio" name="whisper" checked={whisper === v} onChange={() => onWhisper(v)} className="size-5 accent-haldi" />
+                    <span {...t}>{v === 'quiet' ? u.voiceQuiet : u.voiceOff}</span>
+                  </label>
+                ))}
+              </div>
+              <p {...t} className="text-sm text-muted">
+                {u.exitHint}
+              </p>
+            </div>
+          )}
+        </div>
         <button type="button" onClick={onRefused} {...t} className="min-h-12 px-2 text-base text-muted underline underline-offset-4 hover:text-chalk">
           {u.spStartLink}
         </button>

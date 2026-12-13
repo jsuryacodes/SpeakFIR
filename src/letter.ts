@@ -13,6 +13,8 @@ export interface Saved {
   translation?: Block[];
   done?: string[];
   state?: string;
+  /** Made in discreet mode: it lives in memory only and is never written to this device. */
+  discreet?: boolean;
 }
 
 export interface Block {
@@ -65,7 +67,7 @@ export function parseSaved(json: string | null): Saved[] {
 
 export const loadSaved = () => parseSaved(store.get(KEY));
 /** False when the browser would not keep the list (storage full or blocked). */
-export const storeSaved = (list: Saved[]) => store.set(KEY, JSON.stringify(list));
+export const storeSaved = (list: Saved[]) => store.set(KEY, JSON.stringify(list.filter((s) => !s.discreet)));
 
 /** SFIR-2026-482915: six digits, easy to read out at a police station in any language. */
 export function newReference(now = new Date()) {
@@ -77,7 +79,7 @@ export function newReference(now = new Date()) {
  * Saves a confirmed complaint. Confirming the same complaint again, after going back to fix something,
  * updates the saved one instead of adding a copy with a second reference number.
  */
-export function saveComplaint(list: Saved[], data: Pick<Saved, 'lang' | 'complaint' | 'story'>, savedAs: string | null, now = new Date()) {
+export function saveComplaint(list: Saved[], data: Pick<Saved, 'lang' | 'complaint' | 'story' | 'discreet'>, savedAs: string | null, now = new Date()) {
   const old = savedAs ? list.find((s) => s.ref === savedAs) : undefined;
   if (!old) {
     const record: Saved = { ref: newReference(now), createdAt: now.toISOString(), ...data };

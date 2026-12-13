@@ -51,7 +51,7 @@ export type OffenceId = keyof typeof OFFENCES;
 export const OFFENCE_IDS = Object.keys(OFFENCES) as OffenceId[];
 
 /** Letters, vowel signs and digits of any script count as part of a word (JavaScript's \b only knows ASCII). */
-const word = (src: string) => new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(?:${src})(?![\\p{L}\\p{M}\\p{N}])`, 'iu');
+export const word = (src: string) => new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(?:${src})(?![\\p{L}\\p{M}\\p{N}])`, 'iu');
 
 /** Keywords in English, Hinglish (romanised Hindi) and Hindi. */
 const CUES: Record<OffenceId, RegExp> = {
@@ -120,7 +120,7 @@ const CUES: Record<OffenceId, RegExp> = {
   ),
 };
 
-const FAMILY = word(
+export const FAMILY = word(
   'husband|in-?laws?|mother-in-law|father-in-law|sister-in-law|brother-in-law|sasural|pati|saas|sasur|nanad|devar|jeth|' +
     'पति|सास|ससुर|ननद|देवर|जेठ|ससुराल',
 );
