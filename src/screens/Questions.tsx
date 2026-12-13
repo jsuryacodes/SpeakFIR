@@ -35,7 +35,7 @@ function SpokenWords({ text, spokenTo }: { text: string; spokenTo: number | null
     return (
       <span
         key={k}
-        className={lead ? `transition-opacity duration-200 ${shown ? 'opacity-100' : 'opacity-20'}` : 'word-in'}
+        className={`[line-height:inherit] ${lead ? `transition-opacity duration-200 ${shown ? 'opacity-100' : 'opacity-0'}` : 'word-in'}`}
         style={lead ? undefined : { animationDelay: `${n * 40}ms` }}
       >
         {p}

@@ -91,7 +91,7 @@ function RisingLines({ text, ...rest }: { text: string } & HTMLAttributes<HTMLHe
         /^\s+$/.test(p) ? (
           p
         ) : (
-          <span key={k} data-w className="rise-line inline-block">
+          <span key={k} data-w className="rise-line inline-block align-top [line-height:inherit]">
             {p}
           </span>
         ),

@@ -242,7 +242,8 @@ export default function App() {
       </a>
       {/* The 112 band and the header stay pinned as one. Once the page scrolls, the header turns to glass, so what
           passes under it stays softly visible. The glass fades in by opacity; its blur is never animated. */}
-      <div className="sticky top-0 z-40 print:hidden">
+      {/* Pinned only when there is room: at 200 % zoom or on a phone held sideways it scrolls away with the page. */}
+      <div className="relative z-40 print:hidden [@media(min-height:560px)]:sticky [@media(min-height:560px)]:top-0">
       <EmergencyBand text={w.emergency} langTag={L.tag} rtl={L.rtl} urgent={urgent}
         onSafe={() => {
           setUrgent(false);

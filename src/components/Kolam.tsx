@@ -72,6 +72,7 @@ export function KolamRing({
     const pen = { head: 0, lap: 0, active: false, finishing: false, settleAt: 0 };
     const twinkle = { dot: -1, at: 0, order: [3, 6, 1, 4, 7, 2, 5, 0], i: 0 };
     let last = started;
+    let drawnAt = 0;
     let raf = 0;
     let visible = true;
 
@@ -121,6 +122,13 @@ export function KolamRing({
     const LOOP_MS = 420;
     const frame = (now: number) => {
       raf = 0;
+      // At rest only the slow breath and twinkle move: about 30 frames a second is plenty, and kinder to a phone's battery.
+      const resting = !live.current.listening && !pen.active && !pen.settleAt && !thinking && now - started > drawMs && now - live.current.rippleAt > 700;
+      if (resting && !reduce && now - drawnAt < 30) {
+        if (visible) raf = requestAnimationFrame(frame);
+        return;
+      }
+      drawnAt = now;
       const { listening, levels, rippleAt } = live.current;
       // The first frame's timestamp can precede the effect's clock: never step backwards.
       const dt = Math.max(0, Math.min(64, now - last)) / 1000;
