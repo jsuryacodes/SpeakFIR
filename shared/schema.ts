@@ -36,6 +36,20 @@ export interface Question {
   options?: string[];
 }
 
+/** found: said outright. inferred: worked out from what was said (a date from "yesterday"), or a guess. missing: not given. */
+export type Confidence = 'found' | 'inferred' | 'missing';
+
+/** Where a detail came from in the person's own words. */
+export interface Trace {
+  confidence: Confidence;
+  /** The story, an answer (its index in the answers list), or a change typed or said on the review screen. */
+  source: 'story' | 'edit' | number;
+  /** Character ranges [start, end) in that text. */
+  spans: [number, number][];
+  /** AI details (names, amounts, dates, places, sections) that could not be found in the person's words. */
+  unverified?: string[];
+}
+
 export interface Analysis {
   mode: 'basic' | 'ai';
   complaint: Complaint;
@@ -43,6 +57,12 @@ export interface Analysis {
   emergency: boolean;
   /** Shown to the person, for example when AI mode fell back to basic mode. */
   notice?: string;
+  /** Where each detail came from. Basic mode always fills it; for AI mode the browser adds it with crossCheck. */
+  trace?: Record<Field, Trace>;
+  /** AI mode only: true when every detail was found in the person's words. */
+  verified?: boolean;
+  /** AI mode only: suggested-section text that could not be traced (for example a section not in the curated list). */
+  unverifiedOffences?: string[];
 }
 
 export const emptyComplaint = (): Complaint => ({
