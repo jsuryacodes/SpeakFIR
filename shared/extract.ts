@@ -350,7 +350,7 @@ const RELATION_EN: Record<string, string> = {
   'मालिक': 'employer', 'मकान मालिक': 'landlord', 'देवर': 'brother-in-law', 'जेठ': 'brother-in-law', 'सास': 'mother-in-law',
   'ससुर': 'father-in-law', 'ननद': 'sister-in-law', 'रिश्तेदार': 'relative', 'दोस्त': 'friend', neighbor: 'neighbour',
 };
-const NAMED = /(?<!(?:my|mera|meri)\s+)(?:named|called|name is|naam (?:hai|tha)?)\s+([A-Z][\p{L}]+(?:\s+[A-Z][\p{L}]+)?)|([A-Z][\p{L}]+(?:\s+[A-Z][\p{L}]+)?)\s+naam (?:ka|ki|ke)/u;
+const NAMED = /(?<!(?:[Mm]y|[Mm]era|[Mm]eri)\s+)(?:named|called|name is|naam (?:hai|tha)?)\s+([A-Z][\p{L}]+(?:\s+[A-Z][\p{L}]+)?)|([A-Z][\p{L}]+(?:\s+[A-Z][\p{L}]+)?)\s+naam (?:ka|ki|ke)/u;
 const COLOUR = 'black|white|red|blue|green|yellow|grey|gray|brown|silver|kaal[aie]|kal[aie]|laal|lal|safed|neel[aie]|hare|peel[aie]|काल[ाीे]|लाल|सफ़ेद|सफेद|नील[ाीे]';
 const VEHICLE = 'bike|motorcycle|motorbike|scooter|scooty|activa|pulsar|splendor|car|auto|van|gaadi|gadi|बाइक|स्कूटी|गाड़ी';
 /** Short descriptive phrases: what the person wore, looked like or rode. */

@@ -39,6 +39,8 @@
   --color-check-bg: #fff0c7;
   --color-check-ink: #7a4d00;
   --color-highlight: #ffe8a8;
+  /* Evidence colours on the review sheet: found in your words, worked out, not in your words. */
+  --color-found: #1f7a4d;
 
   --font-display: 'Anek Latin Variable', 'Anek Devanagari Variable', 'Anek Bangla Variable', 'Anek Gujarati Variable',
     'Anek Gurmukhi Variable', 'Anek Kannada Variable', 'Anek Malayalam Variable', 'Anek Tamil Variable',

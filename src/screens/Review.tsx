@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { applyVoiceEdit } from '../../shared/edit.ts';
 import type { Answer } from '../../shared/extract.ts';
-import type { Complaint, Field } from '../../shared/schema.ts';
+import type { Complaint, Field, Trace } from '../../shared/schema.ts';
 import { GrowField } from '../components/GrowField.tsx';
 import { Icon } from '../components/Icons.tsx';
 import { OFFENCES_LABEL, SECTIONS, Sheet, isUnsure, sectionText, type Section } from '../components/Sheet.tsx';
@@ -37,6 +37,32 @@ function readItems(complaint: Complaint) {
   return items;
 }
 
+type Status = 'found' | 'inferred' | 'missing' | 'flag';
+const TONE: Record<Status, string> = { found: 'bg-found', inferred: 'bg-haldi', missing: 'bg-ink/20', flag: 'bg-sindoor' };
+
+/** A section's evidence: flagged if any AI detail is not in the person's words, else the weakest detail it has. */
+function statusOf(trace: Partial<Record<Field, Trace>> | undefined, s: Section): Status | null {
+  const ts = s.fields.flatMap((f) => (trace?.[f] ? [trace[f]] : []));
+  if (!ts.length) return null;
+  if (ts.some((t) => t.unverified?.length)) return 'flag';
+  const given = ts.filter((t) => t.confidence !== 'missing');
+  return !given.length ? 'missing' : given.some((t) => t.confidence === 'inferred') ? 'inferred' : 'found';
+}
+
+/** Text with the given ranges marked, as the highlighter would. */
+function Marked({ text, spans }: { text: string; spans: [number, number][] }) {
+  const out: React.ReactNode[] = [];
+  let i = 0;
+  for (const [a0, b] of [...spans].sort((x, y) => x[0] - y[0])) {
+    const a = Math.max(a0, i);
+    if (b <= a) continue;
+    out.push(text.slice(i, a), <mark key={a} className="rounded-sm bg-highlight px-0.5 text-ink">{text.slice(a, b)}</mark>);
+    i = b;
+  }
+  out.push(text.slice(i));
+  return <>{out}</>;
+}
+
 export function Review({
   lang,
   complaint,
@@ -44,6 +70,8 @@ export function Review({
   answers,
   mode,
   notice,
+  trace,
+  unverifiedOffences = [],
   listener,
   onEdit,
   onUndo,
@@ -57,6 +85,9 @@ export function Review({
   answers: Answer[];
   mode: 'basic' | 'ai';
   notice?: string;
+  /** Where each detail came from (with changes made here marked as the person's own). */
+  trace?: Partial<Record<Field, Trace>>;
+  unverifiedOffences?: string[];
   listener: Listener;
   onEdit: (changes: Partial<Record<Field, string>>) => void;
   /** Puts back the edits as they were before the last change, so a guessed detail returns to pencil. */
@@ -76,6 +107,20 @@ export function Review({
   const [announce, setAnnounce] = useState('');
   // "Get my complaint": the sheet lifts off the desk (220 ms) while everything around it fades, then it is sealed.
   const [lifting, setLifting] = useState(false);
+  // The section whose source words are highlighted in "Your own words".
+  const [picked, setPicked] = useState<string | null>(null);
+  const LABEL: Record<Status, string> = { found: u.srcFound, inferred: u.srcInferred, missing: u.srcMissing, flag: u.notInWords };
+  const verified = mode === 'ai' && !!trace && !unverifiedOffences.length && Object.values(trace).every((t) => !t?.unverified?.length);
+  const pick = (s: Section) => {
+    setPicked(s.id);
+    requestAnimationFrame(() =>
+      document.querySelector('[data-words] mark')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }),
+    );
+  };
+  const pickedSection = SECTIONS.find((x) => x.id === picked);
+  const pickedTraces = pickedSection ? pickedSection.fields.flatMap((f) => (trace?.[f] ? [trace[f]] : [])) : [];
+  const spansIn = (source: Trace['source']) => pickedTraces.filter((t) => t.source === source).flatMap((t) => t.spans);
+  const pickedStatus = pickedSection && statusOf(trace, pickedSection);
   const w = words(lang);
   const voiceError = listener.error ? (listener.error === 'no-speech' ? w.cantHear : 'Voice typing stopped. Please try again, or tap the pencil to type.') : '';
   useEffect(() => {
@@ -264,6 +309,21 @@ export function Review({
   const toolButton = 'relative grid h-9 w-12 place-items-center rounded-full transition-[color,background-color] duration-150 before:absolute before:inset-x-0 before:-inset-y-1.5 hover:text-link focus-visible:text-link';
   const tools = (s: Section) => (
     <span className="inline-flex items-center rounded-full bg-paper ring-1 ring-ink/15">
+      {trace && (
+        <>
+          <button
+            type="button"
+            onClick={() => pick(s)}
+            aria-pressed={picked === s.id}
+            aria-label={`${u.showWords}: ${s.label}`}
+            title={u.showWords}
+            className={`${toolButton} ${picked === s.id ? 'bg-highlight text-ink' : 'text-ink-2'}`}
+          >
+            <Icon name="eye" size={18} />
+          </button>
+          <span aria-hidden="true" className="h-5 w-px bg-ink/15" />
+        </>
+      )}
       <button type="button" data-edit onClick={() => openEditor(s)} aria-label={`Edit ${s.label}`} className={`${toolButton} text-ink-2`}>
         <Icon name="pencil" size={18} />
       </button>
@@ -285,8 +345,15 @@ export function Review({
   );
 
   const editor = (s: Section) => {
+    const flagged = s.fields.flatMap((f) => trace?.[f]?.unverified ?? []);
     if (editing !== s.id) {
       return (
+        <>
+        {flagged.length > 0 && (
+          <p className="mt-2 text-base font-medium text-sindoor">
+            <span lang={L.tag}>{u.notInWords}</span>: <span translate="no">{flagged.join(', ')}</span>
+          </p>
+        )}
         <AnimatePresence initial={false}>
           {voiceFor_ === s.id && listener.listening && (
             <motion.p key="listen" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-2 text-base text-ink-2">
@@ -340,6 +407,7 @@ export function Review({
             </motion.div>
           )}
         </AnimatePresence>
+        </>
       );
     }
     // Writing on the paper itself: a ruled line under the words, no grey box, and the section's own heading as the
@@ -413,7 +481,7 @@ export function Review({
 
   return (
     <div
-      className={`mx-auto flex max-w-3xl flex-col gap-6 px-4 pt-8 pb-12 text-ink sm:px-6 [&>*]:transition-opacity [&>*]:duration-200 ${lifting ? '[&>*:not(.lift-keep)]:opacity-0' : ''}`}
+      className={`mx-auto flex max-w-3xl flex-col gap-6 px-4 pt-8 pb-12 lg:max-w-6xl text-ink sm:px-6 [&>*]:transition-opacity [&>*]:duration-200 ${lifting ? '[&>*:not(.lift-keep)]:opacity-0' : ''}`}
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-xl">
@@ -426,6 +494,12 @@ export function Review({
               : 'Change anything that is wrong: tap the pencil to type it.'}{' '}
             Parts marked “Please check” are SpeakFIR’s best guess.
           </p>
+          {verified && (
+            <p lang={L.tag} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-base font-medium text-found ring-1 ring-found/40">
+              <Icon name="check" size={18} />
+              {u.verified}
+            </p>
+          )}
         </div>
         {canRead && (
           <button
@@ -441,6 +515,22 @@ export function Review({
       </div>
 
       {notice && <p className="rounded-[var(--radius-field)] bg-paper p-4 text-ink-2 ring-1 ring-desk">{notice}</p>}
+      {unverifiedOffences.length > 0 && (
+        <p className="rounded-[var(--radius-field)] bg-paper p-4 font-medium text-sindoor ring-1 ring-sindoor/30">
+          <span lang={L.tag}>{u.notInWords}</span>: <span translate="no">{unverifiedOffences.join(', ')}</span>
+        </p>
+      )}
+      {trace && (
+        <ul lang={L.tag} aria-label={u.tapToSee} className="flex flex-wrap gap-x-5 gap-y-1 text-base text-ink-2">
+          {(['found', 'inferred', 'missing'] as Status[]).concat(Object.values(trace).some((t) => t?.unverified?.length) || unverifiedOffences.length ? ['flag'] : []).map((k) => (
+            <li key={k} className="inline-flex items-center gap-2">
+              <span aria-hidden="true" className={`h-3.5 w-1 rounded-full ${TONE[k]}`} />
+              {LABEL[k]}
+            </li>
+          ))}
+          <li className="basis-full">{u.tapToSee}</li>
+        </ul>
+      )}
       {mode === 'basic' && lang !== 'en' && (
         <p className="text-base text-ink-2">
           In basic mode, “What happened” keeps your own words. With an AI key, SpeakFIR writes it in formal English and translates the complaint for you.
@@ -451,6 +541,7 @@ export function Review({
         {announce}
       </p>
 
+      <div className="lift-keep flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,48rem)_minmax(0,1fr)] lg:items-start">
       <div
         className={`lift-keep rounded-[var(--radius-sheet)] [view-transition-name:complaint-paper] transition-[translate,box-shadow] duration-200 ease-out ${lifting ? '-translate-y-[3px] shadow-[0_30px_60px_-18px_rgb(23_27_69/0.45)]' : ''}`}
       >
@@ -463,31 +554,44 @@ export function Review({
         editing={editing}
         heading="Your complaint"
         letterhead={`Prepared on ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}`}
+        status={trace ? (x) => ({ tone: TONE[statusOf(trace, x) ?? 'missing'], label: LABEL[statusOf(trace, x) ?? 'missing'] }) : undefined}
+        picked={picked}
+        onPick={trace ? pick : undefined}
       />
       </div>
 
-      {/* Their words stay theirs: kept beside the formal version, quiet but one tap away. */}
-      <details className="group border-t border-ink/15 px-1">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 font-semibold text-link underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
-          Your own words
-          <span className="text-base font-normal text-ink-2 group-open:hidden">(show)</span>
-        </summary>
+      {/* Their words stay theirs: kept beside the formal version. Tapping a part of the complaint highlights the
+          words it came from. */}
+      <aside
+        data-words
+        aria-labelledby="own-words"
+        className={`rounded-[var(--radius-field)] bg-paper/70 p-5 ring-1 ring-ink/10 transition-opacity duration-200 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-12rem)] lg:overflow-y-auto ${lifting ? 'opacity-0' : ''}`}
+      >
+        <h2 id="own-words" lang={L.tag} className="display text-xl text-ink">
+          {u.yourWords}
+        </h2>
+        {pickedSection && (
+          <p lang={L.tag} aria-live="polite" className="mt-1 text-base text-ink-2">
+            {pickedSection.label}: {pickedStatus ? LABEL[pickedStatus] : ''}
+          </p>
+        )}
         <p lang={L.tag} dir="auto" className="mt-3 whitespace-pre-line text-ink-2">
-          {story}
+          <Marked text={story} spans={spansIn('story')} />
         </p>
         {answers.some((a) => !a.skipped) && (
           <ul className="mt-3 flex flex-col gap-2 text-ink-2">
-            {answers
-              .filter((a) => !a.skipped)
-              .map((a, i) => (
+            {answers.map((a, i) =>
+              a.skipped ? null : (
                 <li key={i} lang={L.tag} dir="auto">
                   {a.question && <span className="block text-sm">{a.question}</span>}
-                  {a.text}
+                  <Marked text={a.text} spans={spansIn(i)} />
                 </li>
-              ))}
+              ),
+            )}
           </ul>
         )}
-      </details>
+      </aside>
+      </div>
 
       {/* Full width, so the bar has no edge floating in the middle of the desk. */}
       {/* The app's chrome floats over your paper as indigo glass: the sheet stays softly visible as it scrolls beneath. */}

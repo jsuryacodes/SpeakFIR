@@ -17,6 +17,8 @@ describe('spans and confidence', () => {
     assert.ok(words('property').includes('5000 rupees'), String(words('property')));
     assert.ok(words('property').some((x) => /phone/.test(x)));
     assert.ok(words('accused').some((x) => /two men/.test(x)));
+    // "My name is …" names the complainant, never the accused.
+    assert.doesNotMatch(local.complaint.accused, /Priya/);
     for (const f of ['name', 'when', 'place', 'property', 'accused'] as Field[]) assert.equal(local.trace![f].confidence, 'found', f);
   });
 

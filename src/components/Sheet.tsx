@@ -62,6 +62,9 @@ export function Sheet({
   editing,
   heading = 'Your complaint',
   letterhead,
+  status,
+  picked,
+  onPick,
 }: {
   complaint: Complaint;
   lang: string;
@@ -74,6 +77,11 @@ export function Sheet({
   heading?: string;
   /** The letterhead's date line ("Prepared on …"). With it, the sheet opens with a letterhead strip instead of a plain heading. */
   letterhead?: string;
+  /** Where each section's words came from: a bar in the margin, and its name for screen readers. */
+  status?: (s: Section) => { tone: string; label: string };
+  /** The section whose source words are shown; tapping a section's text picks it. */
+  picked?: string | null;
+  onPick?: (s: Section) => void;
 }) {
   // Wide sheets hang their labels in a column on the left; narrow ones (phones, the preview beside the questions)
   // keep them above. Measured on the sheet itself, so zoom and the narrow preview both fall back to stacked labels.
@@ -104,6 +112,7 @@ export function Sheet({
           {SECTIONS.map((s) => {
             const text = sectionText(complaint, s);
             const unsure = isUnsure(complaint, s);
+            const st = status?.(s);
             if (preview && !text) return null;
             return (
               <motion.div
@@ -112,8 +121,10 @@ export function Sheet({
                 animate={{ height: 'auto', opacity: 1, paddingTop: 14, paddingBottom: 14 }}
                 transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                 data-section={s.id}
-                className={`relative isolate -mx-3 border-t border-ink/15 px-3 transition-colors duration-300 first:border-t-0 ${hang} ${preview ? 'overflow-hidden' : ''} ${active === s.id ? 'bg-highlight' : ''}`}
+                onClick={onPick && ((e) => !(e.target as Element).closest('button, a, input, textarea, form') && onPick(s))}
+                className={`relative isolate -mx-3 border-t border-ink/15 px-3 transition-colors duration-300 first:border-t-0 ${hang} ${preview ? 'overflow-hidden' : ''} ${active === s.id ? 'bg-highlight' : picked === s.id ? 'bg-highlight/40' : ''} ${onPick ? 'cursor-pointer' : ''}`}
               >
+                {st && <span aria-hidden="true" className={`absolute inset-y-3.5 left-0 w-1 rounded-full ${st.tone}`} />}
                 {/* The section a detail lands in glows with the highlighter, then fades over 1.2 s. */}
                 <motion.span
                   key={text}
@@ -125,6 +136,7 @@ export function Sheet({
                 />
                 <dt id={`sec-${s.id}`} className="display flex flex-wrap items-center gap-x-2 gap-y-1 self-start text-[1.0625rem] text-ink @xl:pt-0.5" style={{ fontStretch: '105%' }}>
                   <span className="text-balance">{s.label}</span>
+                  {st && <span className="sr-only">({st.label})</span>}
                   {unsure && <CheckTag />}
                 </dt>
                 <dd className="mt-1 @xl:mt-0">

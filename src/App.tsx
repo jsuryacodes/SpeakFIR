@@ -1,8 +1,8 @@
 import { AnimatePresence, MotionConfig, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { analyze, emergencyCount, progress as measure, type Answer } from '../shared/extract.ts';
-import type { Analysis, Field } from '../shared/schema.ts';
+import { analyze, crossCheck, emergencyCount, progress as measure, type Answer } from '../shared/extract.ts';
+import type { Analysis, Field, Trace } from '../shared/schema.ts';
 import { EmergencyBand } from './components/EmergencyBand.tsx';
 import { Icon, KolamMark } from './components/Icons.tsx';
 import { Screen } from './components/Screen.tsx';
@@ -89,13 +89,14 @@ export default function App() {
   const local = useMemo(() => analyze(story, answers), [story, answers]);
   const analysis = useMemo<Analysis>(() => {
     if (!remote || !useAI) return local;
-    if (remote.final) return remote.analysis;
+    // Every AI reading is checked against the person's own words: what cannot be traced is flagged, never accepted.
+    if (remote.final) return crossCheck(remote.analysis, local, story, answers);
     // Until the final AI pass, show each answer as given.
     const answered = new Set(answers.map((a) => a.field));
     const complaint = { ...remote.analysis.complaint, uncertain: remote.analysis.complaint.uncertain.filter((f) => !answered.has(f)) };
     for (const a of answers) if (!a.skipped && a.text.trim()) complaint[a.field] = a.text.trim();
-    return { ...remote.analysis, complaint, questions: remote.analysis.questions.filter((q) => !answered.has(q.field)) };
-  }, [remote, useAI, local, answers]);
+    return crossCheck({ ...remote.analysis, complaint, questions: remote.analysis.questions.filter((q) => !answered.has(q.field)) }, local, story, answers);
+  }, [remote, useAI, local, answers, story]);
   const complaint = useMemo(
     () => ({
       ...analysis.complaint,
@@ -105,6 +106,17 @@ export default function App() {
     [analysis, edits],
   );
   const question = analysis.questions[0];
+  // A change made on the review screen is the person's own word, so it no longer needs checking.
+  const trace = useMemo(
+    () =>
+      analysis.trace && {
+        ...analysis.trace,
+        ...Object.fromEntries(
+          Object.entries(edits).map(([f, v]): [string, Trace] => [f, { confidence: v?.trim() ? 'found' : 'missing', source: 'edit', spans: [] }]),
+        ),
+      },
+    [analysis, edits],
+  );
 
   // Danger words ("right now", "following me", "bachao", "abhi") bring the 112 band forward at once,
   // while the person is still speaking or typing. "I'm safe" tucks it away until new danger words appear.
@@ -374,6 +386,8 @@ export default function App() {
                 answers={answers}
                 mode={useAI && remote ? 'ai' : 'basic'}
                 notice={notice}
+                trace={trace}
+                unverifiedOffences={analysis.unverifiedOffences}
                 listener={listener}
                 onEdit={(changes) => {
                   setEditsBefore(edits);
