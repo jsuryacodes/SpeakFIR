@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { describe, test } from 'node:test';
+import { analyze } from '../shared/extract.ts';
+import { concernsWoman } from '../shared/safe.ts';
+import { safe } from '../src/i18n.ts';
+
+describe('when the women’s rights card is shown', () => {
+  test('sexual offences, harassment, stalking and cruelty, read from the story in basic mode', () => {
+    for (const story of [
+      'A man on the bus groped me yesterday evening',
+      'My manager sends me obscene messages every night',
+      'He keeps following me to college',
+      'My in-laws beat me and demand dowry',
+    ]) {
+      const { complaint } = analyze(story, []);
+      assert.equal(concernsWoman(story, complaint.offences), true, story);
+    }
+  });
+
+  test('a complaint that involves a woman, in English, Hinglish and Hindi', () => {
+    for (const t of ['Someone snatched my wife’s chain', 'I am a woman living alone and my shop was robbed', 'meri beti ka phone chori ho gaya', 'मेरी पत्नी का पर्स चोरी हो गया'])
+      assert.equal(concernsWoman(t), true, t);
+  });
+
+  test('AI mode: the offences the model picked decide, whatever the language of the story', () => {
+    assert.equal(concernsWoman('…', [{ id: 'modesty' }]), true);
+    assert.equal(concernsWoman('…', [{ id: 'cruelty' }]), true);
+    assert.equal(concernsWoman('…', [{ id: 'cheating' }]), false);
+  });
+
+  test('not for an ordinary theft, fraud or fight', () => {
+    for (const t of ['Two men on a bike snatched my phone near the bus stop', 'I lost Rs 20,000 to a fake KYC call', 'My neighbour hit me with a rod over parking'])
+      assert.equal(concernsWoman(t), false, t);
+  });
+});
+
+describe('the women’s rights card never invents a section', () => {
+  const notes = readFileSync(new URL('../docs/LEGAL_NOTES.md', import.meta.url), 'utf8');
+
+  test('it covers Zero FIR, the free copy, a woman officer, a place of her choice and the duty to register', () => {
+    const all = safe.womenRights.map((r) => `${r.title} ${r.text}`).join(' ');
+    for (const point of [/Zero FIR/, /free of cost/, /woman police officer/, /place of your choice/, /must register/]) assert.match(all, point);
+  });
+
+  test('every section it cites is recorded in docs/LEGAL_NOTES.md', () => {
+    for (const r of safe.womenRights) {
+      const cited = r.law.match(/\d+(?:\(\d+\))?/g) ?? [];
+      if (r.law) assert.ok(cited.length, r.law);
+      for (const section of cited) assert.ok(notes.includes(section), `${section} (${r.title}) is not in LEGAL_NOTES.md`);
+      if (/proviso/.test(r.law)) assert.ok(notes.includes('173(1), first proviso'));
+    }
+  });
+
+  test('the point that LEGAL_NOTES.md does not cover is shown without a section number', () => {
+    const home = safe.womenRights.find((r) => /your home/.test(r.text));
+    assert.equal(home?.law, '');
+    assert.doesNotMatch(home?.text ?? '', /\d/);
+  });
+});

@@ -8,7 +8,9 @@ import type { Listener } from '../speech.ts';
 import { onSilence, parseCommand, spokenRef } from '../../shared/handsfree.ts';
 import { voiceOf, type HandsFree } from '../useHandsFree.ts';
 import { appendText } from './Story.tsx';
-import { Helplines, NextSteps, RightsCard, StatePortal, nextSteps } from '../components/Rights.tsx';
+import { Helplines, NextSteps, RightsCard, StatePortal, WomenRights, nextSteps } from '../components/Rights.tsx';
+import { concernsWoman } from '../../shared/safe.ts';
+import { FIELDS } from '../../shared/schema.ts';
 import { fill, langById, ui } from '../i18n.ts';
 import { letterBlocks, timestamp, type Saved } from '../letter.ts';
 import { renderSVG } from 'uqr';
@@ -205,6 +207,8 @@ export function Confirm({
   }, []);
   const u = ui(saved.lang);
   const blocks = letterBlocks(saved.complaint, saved);
+  // The women's rights card: for a complaint that involves a woman, and always in discreet mode.
+  const women = !!saved.discreet || concernsWoman([saved.story, ...FIELDS.map((f) => saved.complaint[f])].join('\n'), saved.complaint.offences);
   const wantsTranslation = useAI && saved.lang !== 'en' && !saved.translation;
   const [translating, setTranslating] = useState(wantsTranslation);
   const [translateNote, setTranslateNote] = useState<string>();
@@ -382,6 +386,11 @@ export function Confirm({
                 }}
               />
             </div>
+            {women && (
+              <div className="order-1">
+                <WomenRights />
+              </div>
+            )}
             <div className="order-3">
               <Helplines cyber={saved.complaint.offences.some((o) => o.id === 'cheating')} />
             </div>

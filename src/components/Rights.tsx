@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react';
 import type { Complaint } from '../../shared/schema.ts';
 import { CYBER_PORTAL, NATIONAL_PORTAL, PORTALS } from '../portals.ts';
+import { safe } from '../i18n.ts';
 import { Icon } from './Icons.tsx';
 
 /** Checked against the Bharatiya Nagarik Suraksha Sanhita, 2023 as published in the Gazette (Act 46 of 2023). */
@@ -51,6 +52,28 @@ export function RightsCard() {
       <p className="mt-5 border-t border-desk pt-4 text-sm text-ink-2">
         This is general information about the law, not legal advice for your case.
       </p>
+    </section>
+  );
+}
+
+/** Shown when the complaint involves a woman, or was made in discreet mode. */
+export function WomenRights() {
+  return (
+    <section aria-labelledby="women-rights" className="glass rounded-[1.375rem] px-5 py-6 print:hidden">
+      <h2 id="women-rights" className="display flex items-center gap-2 text-xl">
+        <Icon name="shield" className="shrink-0 text-haldi" />
+        {safe.womenTitle}
+      </h2>
+      <ul className="mt-3 flex flex-col gap-3.5">
+        {safe.womenRights.map((r) => (
+          <li key={r.title} className="text-base">
+            <p className="font-semibold text-chalk">{r.title}</p>
+            <p className="text-muted">{r.text}</p>
+            {r.law && <p className="tabular text-sm text-haldi">{r.law}</p>}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 border-t border-chalk/10 pt-3 text-sm text-muted">{safe.womenNote}</p>
     </section>
   );
 }
