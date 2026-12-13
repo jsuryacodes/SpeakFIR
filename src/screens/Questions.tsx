@@ -9,7 +9,7 @@ import { MicButton } from '../components/MicButton.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { VoiceStatus } from '../components/VoiceStatus.tsx';
 import { fill, langById, spoken, ui, words, type LangId } from '../i18n.ts';
-import { canListen, findVoice, speak, stopSpeaking, type Listener } from '../speech.ts';
+import { canListen, chooseVoice, speak, stopSpeaking, useVoices, type Listener } from '../speech.ts';
 import { appendText } from './Story.tsx';
 import { questionTurn } from '../../shared/handsfree.ts';
 import { voiceOf, type HandsFree } from '../useHandsFree.ts';
@@ -117,7 +117,8 @@ function Asking({
   const text = questionText(lang, question);
   // AI questions in Hinglish come in Latin letters, so an English voice reads them best.
   const voice = question.text && lang === 'hinglish' ? 'en' : L.voice;
-  const canSpeak = !!findVoice(voice);
+  const voices = useVoices(voice);
+  const canSpeak = !!voices.current;
 
   useEffect(() => {
     listener.clearError();
@@ -385,6 +386,28 @@ function Asking({
               {sound ? u.on : u.off}
             </span>
           </button>
+          {voices.list.length > 1 && (
+            <label className="inline-flex min-h-12 items-center gap-2 self-start px-1 text-base text-muted">
+              <span {...t}>{u.voice}</span>
+              <select
+                value={voices.picked ? voices.current?.voiceURI : ''}
+                onChange={(e) => {
+                  chooseVoice(voice, e.target.value || null);
+                  if (sound) speak(questionText(lang, question, true), voice);
+                }}
+                className="max-w-[16rem] rounded-full bg-neel-raised px-3 py-1.5 text-chalk"
+              >
+                <option value="">
+                  {u.voiceAuto} ({voices.list[0].name})
+                </option>
+                {voices.list.map((v) => (
+                  <option key={v.voiceURI} value={v.voiceURI}>
+                    {v.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {!canSpeak && (
             <p className="text-base text-muted">This device has no {L.english} voice, so questions are shown but not spoken.</p>
           )}
