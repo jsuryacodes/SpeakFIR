@@ -10,7 +10,7 @@ import type { Listener } from '../speech.ts';
 import { onSilence, parseCommand, spokenRef } from '../../shared/handsfree.ts';
 import { voiceOf, type HandsFree } from '../useHandsFree.ts';
 import { appendText } from './Story.tsx';
-import { Helplines, NextSteps, RightsCard, StatePortal, WomenRights, nextSteps } from '../components/Rights.tsx';
+import { DirectHelp, Helplines, NextSteps, RightsCard, StatePortal, WomenRights, nextSteps } from '../components/Rights.tsx';
 import { concernsWoman } from '../../shared/safe.ts';
 import { FIELDS } from '../../shared/schema.ts';
 import { fill, langById, ui } from '../i18n.ts';
@@ -213,7 +213,8 @@ export function Confirm({
   const u = ui(saved.lang);
   const blocks = letterBlocks(saved.complaint, saved);
   // The women's rights card: for a complaint that involves a woman, and always in discreet mode.
-  const women = !!saved.discreet || concernsWoman([saved.story, ...FIELDS.map((f) => saved.complaint[f])].join('\n'), saved.complaint.offences);
+  const said = [saved.story, ...FIELDS.map((f) => saved.complaint[f])].join('\n');
+  const women = !!saved.discreet || concernsWoman(said, saved.complaint.offences);
   const wantsTranslation = useAI && saved.lang !== 'en' && !saved.translation;
   const [translating, setTranslating] = useState(wantsTranslation);
   const [translateNote, setTranslateNote] = useState<string>();
@@ -411,7 +412,8 @@ export function Confirm({
               />
             </div>
             {women && (
-              <div className="order-1">
+              <div className="order-1 flex flex-col gap-8 lg:gap-5">
+                <DirectHelp cyber={!!cyber} />
                 <WomenRights />
               </div>
             )}

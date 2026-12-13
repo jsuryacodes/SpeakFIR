@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import { analyze } from '../shared/extract.ts';
-import { concernsWoman } from '../shared/safe.ts';
+import { concernsWoman, helpNumbers } from '../shared/safe.ts';
+import { OSC_SEARCH } from '../src/portals.ts';
 import { safe } from '../src/i18n.ts';
 
 describe('when the women’s rights card is shown', () => {
@@ -56,5 +57,20 @@ describe('the women’s rights card never invents a section', () => {
     const home = safe.womenRights.find((r) => /your home/.test(r.text));
     assert.equal(home?.law, '');
     assert.doesNotMatch(home?.text ?? '', /\d/);
+  });
+});
+
+describe('direct help buttons', () => {
+  test('181 for a woman, 112 always, 1930 only for cyber crime', () => {
+    assert.deepEqual(helpNumbers(true, false), ['181', '112']);
+    assert.deepEqual(helpNumbers(true, true), ['181', '112', '1930']);
+    assert.deepEqual(helpNumbers(false, false), ['112']);
+    for (const n of helpNumbers(true, true)) assert.ok(safe.helpLines[n], n);
+  });
+
+  test('the One Stop Centre link is a web search, not a guessed address', () => {
+    const url = new URL(OSC_SEARCH);
+    assert.equal(url.origin + url.pathname, 'https://www.google.com/search');
+    assert.match(url.searchParams.get('q') ?? '', /One Stop Centre Sakhi/);
   });
 });

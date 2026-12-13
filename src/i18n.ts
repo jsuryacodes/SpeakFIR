@@ -1908,5 +1908,10 @@ export const safe = {
     },
   ],
   womenNote: 'This is general information about the law, not legal advice for your case.',
+  helpTitle: 'Get help now',
+  helpCall: 'Call {n}',
+  helpLines: { '112': 'Emergency: police, fire, ambulance', '181': 'Women Helpline, in most states', '1930': 'Cyber crime helpline' } as Record<string, string>,
+  oscLink: 'Find a One Stop Centre (Sakhi)',
+  oscHint: 'One Stop Centres help women facing violence with medical care, police help, legal aid, counselling and a safe place to stay. The link opens a web search for the official government page.',
 };
 
