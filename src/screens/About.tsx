@@ -10,6 +10,7 @@ import { RisingLines } from './Start.tsx';
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
 const REPO = 'https://github.com/jsuryacodes/SpeakFIR';
+const BUILDER_PROJECT = 'https://github.com/jsuryacodes/nohandspilot';
 // Law references stay as printed in the Act, in every language.
 const LAWS = ['BNSS 173(1)', 'BNSS 173(2)', 'BNSS 173(4), 175(3)'];
 const HELPLINES = ['112', '181', '1930'];
@@ -463,12 +464,20 @@ export function About() {
           </section>
         </main>
 
-        <footer className="mx-auto flex max-w-6xl flex-col gap-4 border-t border-chalk/10 px-5 py-8 text-base text-muted sm:flex-row sm:items-center">
-          <p className="max-w-2xl">{u.legal}</p>
-          <a href={REPO} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 shrink-0 items-center gap-2 text-chalk underline underline-offset-4 sm:ms-auto">
-            {a.github}
-            <Icon name="external" size={18} />
-          </a>
+        <footer className="mx-auto max-w-6xl border-t border-chalk/10 px-5 py-8 text-muted">
+          {/* About the builder: one quiet line, English only. */}
+          <p lang="en" dir="ltr" className="max-w-3xl text-sm leading-relaxed">
+            Built by Jaya Surya Penumatcha. Previously won the Builders Track at No Hands: The Wispr Challenge (WeMakeDevs × Wispr Flow, Oct 2026) with{' '}
+            <a href={BUILDER_PROJECT} target="_blank" rel="noopener" className="text-chalk underline underline-offset-4 hover:text-white">
+              NoHandsPilot
+            </a>
+            , a hands-free voice control tool for Mac. SpeakFIR was built new for India Runs on Voice.{' '}
+            <a href={REPO} target="_blank" rel="noopener" lang={L.tag} dir={L.rtl ? 'rtl' : undefined} className="inline-flex items-center gap-1 whitespace-nowrap text-chalk underline underline-offset-4 hover:text-white">
+              {a.github}
+              <Icon name="external" size={14} />
+            </a>
+          </p>
+          <p className="mt-5 max-w-2xl border-t border-chalk/10 pt-5 text-base">{u.legal}</p>
         </footer>
       </div>
     </MotionConfig>
