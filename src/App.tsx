@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { analyze, crossCheck, emergencyCount, progress as measure, type Answer } from '../shared/extract.ts';
 import type { Analysis, Fallback, Trace } from '../shared/schema.ts';
+import type { CyberExtra } from '../shared/cyber.ts';
 import { EmergencyBand } from './components/EmergencyBand.tsx';
 import { Icon, KolamMark } from './components/Icons.tsx';
 import { Screen } from './components/Screen.tsx';
@@ -23,6 +24,7 @@ import { RefusalSheet } from './components/RefusalSheet.tsx';
 import { HandsFreeBar } from './components/HandsFreeBar.tsx';
 import { useHandsFree } from './useHandsFree.ts';
 import { UnderTheHood, type AiRun } from './components/UnderTheHood.tsx';
+import { robust } from './i18n-robust.ts';
 
 const ORDER: ScreenId[] = ['start', 'story', 'questions', 'review', 'confirm', 'complaints'];
 
@@ -87,6 +89,9 @@ export default function App() {
   const [edits, setEdits] = useState<Edits>(boot.draft?.edits ?? {});
   // The edits as they were before the last change on the review screen, for its Undo.
   const [editsBefore, setEditsBefore] = useState<Edits | null>(null);
+  // Details added to the cyber complaint on the review screen (transaction ID, bank, UPI ID). They are saved with the complaint.
+  const [cyberExtra, setCyberExtra] = useState<CyberExtra>({});
+  const said = useMemo(() => answers.filter((a) => !a.skipped && a.text.trim()).map((a) => a.text), [answers]);
   const [list, setList] = useState<Saved[]>(boot.list);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -198,7 +203,8 @@ export default function App() {
       const res = await fetch('/api/analyze', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ story: text, lang, answers: given, final }),
+        // Speech can run past the server's 20,000-character limit; the AI reads the first part, the reader reads all.
+        body: JSON.stringify({ story: text.slice(0, 20_000), lang, answers: given, final }),
         signal: AbortSignal.timeout(60_000),
       });
       const data = (await res.json()) as Analysis & { notice?: string };
@@ -210,6 +216,12 @@ export default function App() {
       return done;
     } catch (e) {
       setAiRun({ status: 'fallback', reason: reason ?? (e instanceof Error && e.name === 'TimeoutError' ? 'timeout' : 'error'), ms: performance.now() - t0 });
+      setRemote(null);
+      // Not a failure of AI mode: the story is not about an incident. Say so kindly, and keep AI mode for the next try.
+      if (reason === 'off-topic') {
+        setNotice(robust[lang].offTopic);
+        return false;
+      }
       setAiDown(true);
       setRemote(null);
       setNotice(e instanceof Error && e.message.startsWith('AI mode') ? e.message : AI_DOWN);
@@ -341,7 +353,7 @@ export default function App() {
   /** Gives the complaint its reference number and saves it on this device. Confirming it again updates it. */
   const confirmComplaint = () => {
     if (!story.trim()) return;
-    const { list: next, ref } = saveComplaint(list, { lang, complaint, story, ...(discreet ? { discreet: true } : {}) }, savedAs.current);
+    const { list: next, ref } = saveComplaint(list, { lang, complaint, story, answers: said, cyber: cyberExtra, ...(discreet ? { discreet: true } : {}) }, savedAs.current);
     const commit = () =>
       flushSync(() => {
         savedAs.current = ref;
@@ -363,6 +375,7 @@ export default function App() {
     setStory('');
     setAnswers([]);
     setEdits({});
+    setCyberExtra({});
     setRemote(null);
     setNotice(undefined);
     setAiDown(false);
@@ -590,6 +603,8 @@ export default function App() {
                 onConfirm={confirmComplaint}
                 onTyping={setTyping}
                 hf={hf}
+                cyberExtra={cyberExtra}
+                onCyberExtra={setCyberExtra}
               />
             </Screen>
           )}
@@ -603,13 +618,15 @@ export default function App() {
                 listener={listener}
                 hf={hf}
                 useAI={!!provider && aiOn && online}
-                onUpdate={(patch) =>
+                onUpdate={(patch) => {
+                  // Details added to the cyber complaint here go back with the person if they return to the review.
+                  if (patch.cyber && opened.ref === savedAs.current) setCyberExtra(patch.cyber);
                   setList((prev) => {
                     const next = prev.map((s) => (s.ref === opened.ref ? { ...s, ...patch } : s));
                     storeSaved(next);
                     return next;
-                  })
-                }
+                  });
+                }}
                 onNew={startNew}
               />
             </Screen>

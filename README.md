@@ -111,6 +111,13 @@ When the model declines a request for safety reasons, the Anthropic path asks th
    - Links to state police websites (marked "verify before use") and the helplines 112, 181 and 1930.
    - Everything is saved in "My complaints" on this device.
 6. **Police refused my FIR?** On the complaint screen, or from a small link on the start screen without a complaint: say or type the police station, the date and time of the visit, the officer's name and what they said. SpeakFIR writes a formal email to the Superintendent of Police / DCP under BNSS 173(4), with the incident in the person's own words. **Open in email app** (the To field is left for the district SP's address), **Copy email** or **Download PDF**. It works offline; in AI mode only the reported words of the police are tidied into English.
+7. **Cyber crime fast lane.** When the story is about a cyber crime (UPI, OTP, link or fake-call fraud, a hacked account, sextortion, online harassment), a "Cyber crime detected" card appears on the review screen and on the complaint screen. In hands-free mode SpeakFIR says so first and asks, "Shall I prepare your cyber complaint?"; one "yes" or "haan", or a tap, opens it.
+   - **Call 1930 now** leads, because a report in the first hours gives the best chance to freeze the money.
+   - The **cyber complaint** lists the details in the order the National Cyber Crime Reporting Portal asks for them: incident category, date and time, platform, description, suspect details (phone numbers, UPI IDs, links, account numbers, social handles), the transaction (amount, date and time, transaction ID, bank or wallet) and evidence.
+   - Phone numbers, UPI IDs, links, transaction IDs and amounts are read from the person's own words by the offline reader, in basic and AI mode alike. Anything not found is marked "Missing"; SpeakFIR asks for the transaction ID, the bank and the UPI ID by voice, or they can be typed.
+   - In AI mode the description uses the AI's formal wording only when the cross-check found nothing in it that the person did not say; otherwise it stays in their own words.
+   - **Copy** for each field, **Copy all**, **Open cybercrime.gov.in** (in a new tab) and **Download PDF**.
+   - The person signs in and submits on the official portal. SpeakFIR cannot file it for them, and says so.
 
 ### Hands-free ("Auto", on by default)
 

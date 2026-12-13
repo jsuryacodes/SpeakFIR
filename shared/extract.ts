@@ -340,6 +340,8 @@ const PERSON_EN: Record<string, string> = {
   aadmiyon: 'men', admiyon: 'men', auraton: 'women', bandon: 'men', 'लोगों': 'people', 'लड़कों': 'young men', 'आदमियों': 'men',
   'औरतों': 'women', 'व्यक्तियों': 'people', 'बदमाशों': 'men',
 };
+/** "aadmi" and "आदमी" are one man or several: one of them is singular in English. */
+const SINGULAR: Record<string, string> = { men: 'man', 'young men': 'young man', people: 'person', women: 'woman', girls: 'girl', boys: 'boy', persons: 'person' };
 const ENGLISH_COUNT: Record<number, string> = { 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten' };
 const SOMEONE = w('someone|somebody|some(?:one)? unknown|an unknown person|kisi ne|koi (?:aadmi|aaya|aake)|किसी ने|कोई');
 const COUNT = w(`(${NUM}|a|an|one|some|several|a few|a group of|a gang of|kuch|kai)\\s+(?:unknown |young |masked |strange |other )?(${PEOPLE})`);
@@ -443,6 +445,8 @@ const SAFE_NOW = w("i'?m safe|i am safe|safe now|safe hoon|safe hun|safe hu|sura
 const ONGOING = w('still|abhi bhi|ab bhi|following|threatening|chasing|danger|khatra|dhamka|अब भी|अभी भी|पीछा|धमका|खतरा', 'iu');
 
 const PHONE = /(?<!\d)(?:\+?91[\s-]?)?([6-9]\d{4})[\s-]?(\d{5})(?!\d)/;
+const OWN_NUMBER = /\b(?:my|mera|meri|mere)\b[^.!?।]{0,20}$|(?:मेरा|मेरी|मेरे)[^.!?।]{0,20}$/iu;
+const OTHERS_NUMBER = /\b(?:from|his|her|their|callers?|fraudsters?|scammers?|unknown|uska|uski|unka|unki)\b[^.!?।]{0,25}$/iu;
 
 function readPeople(text: string) {
   // People who saw it or were with the complainant are witnesses, not accused.
@@ -469,7 +473,8 @@ function readPeople(text: string) {
     const raw = count[1].toLowerCase();
     const num = /^(a|an|one|ek|एक)$/.test(raw) ? 1 : raw in NUMBER_WORDS ? NUMBER_WORDS[raw] : Number(raw);
     const n = ENGLISH_COUNT[num] ?? cap(count[1]);
-    const noun = PERSON_EN[count[2].toLowerCase()] ?? count[2].toLowerCase();
+    const plural = PERSON_EN[count[2].toLowerCase()] ?? count[2].toLowerCase();
+    const noun = num === 1 ? (SINGULAR[plural] ?? plural) : plural;
     parts.push(`${n} ${noun}${name && !known ? `, one named ${name}` : ''}.`);
   }
   if (known) {
@@ -604,7 +609,11 @@ export function analyze(story: string, answers: Answer[] = [], now = new Date(),
   fromStory('witnesses', seen);
   c.evidence = readEvidence(story);
   fromStory('evidence', spansOf(story, ...EVIDENCE.map(([re]) => re)));
-  const phone = PHONE.exec(story);
+  // A number introduced as someone else's ("a call from 98765 43210", "his number is …", "… se call aaya") is not the complainant's.
+  const phone = [...story.matchAll(new RegExp(PHONE.source, 'g'))].find((m) => {
+    const before = story.slice(Math.max(0, m.index - 40), m.index);
+    return OWN_NUMBER.test(before) || !(OTHERS_NUMBER.test(before) || /^\s*(?:se|से)(?![\p{L}\p{M}])/iu.test(story.slice(m.index + m[0].length)));
+  });
   if (phone) {
     c.contact = `+91 ${phone[1]} ${phone[2]}`;
     fromStory('contact', [[phone.index, phone.index + phone[0].length]]);

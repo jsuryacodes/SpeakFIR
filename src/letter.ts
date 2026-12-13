@@ -1,3 +1,4 @@
+import { ASK_KEYS, type CyberExtra } from '../shared/cyber.ts';
 import { langById } from '../shared/langs.ts';
 import { readComplaint, type Complaint } from '../shared/schema.ts';
 import type { LangId } from './i18n.ts';
@@ -15,6 +16,10 @@ export interface Saved {
   state?: string;
   /** Made in discreet mode: it lives in memory only and is never written to this device. */
   discreet?: boolean;
+  /** The person's answers to the follow-up questions, in their own words: the cyber complaint reads IDs and numbers from them. */
+  answers?: string[];
+  /** Details added for the cyber complaint: transaction ID, bank, UPI ID. */
+  cyber?: CyberExtra;
 }
 
 export interface Block {
@@ -41,6 +46,8 @@ export function parseSaved(json: string | null): Saved[] {
     const s = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
     const complaint = readComplaint(s.complaint);
     const { ref, createdAt } = s;
+    const given = (s.cyber && typeof s.cyber === 'object' ? s.cyber : {}) as Record<string, unknown>;
+    const cyber = Object.fromEntries(ASK_KEYS.flatMap((k) => (typeof given[k] === 'string' ? [[k, given[k]]] : []))) as CyberExtra;
     if (typeof ref !== 'string' || !ref || seen.has(ref) || !complaint) return [];
     if (typeof createdAt !== 'string' || Number.isNaN(Date.parse(createdAt))) return [];
     seen.add(ref);
@@ -60,6 +67,8 @@ export function parseSaved(json: string | null): Saved[] {
         ...(translation?.length ? { translation } : {}),
         ...(strings(s.done) ? { done: strings(s.done) } : {}),
         ...(typeof s.state === 'string' ? { state: s.state } : {}),
+        ...(strings(s.answers)?.length ? { answers: strings(s.answers) } : {}),
+        ...(Object.keys(cyber).length ? { cyber } : {}),
       },
     ];
   });
@@ -79,7 +88,7 @@ export function newReference(now = new Date()) {
  * Saves a confirmed complaint. Confirming the same complaint again, after going back to fix something,
  * updates the saved one instead of adding a copy with a second reference number.
  */
-export function saveComplaint(list: Saved[], data: Pick<Saved, 'lang' | 'complaint' | 'story' | 'discreet'>, savedAs: string | null, now = new Date()) {
+export function saveComplaint(list: Saved[], data: Pick<Saved, 'lang' | 'complaint' | 'story' | 'discreet' | 'answers' | 'cyber'>, savedAs: string | null, now = new Date()) {
   const old = savedAs ? list.find((s) => s.ref === savedAs) : undefined;
   if (!old) {
     const record: Saved = { ref: newReference(now), createdAt: now.toISOString(), ...data };
@@ -88,7 +97,7 @@ export function saveComplaint(list: Saved[], data: Pick<Saved, 'lang' | 'complai
   const same = old.lang === data.lang && JSON.stringify(old.complaint) === JSON.stringify(data.complaint);
   // A changed complaint needs a fresh translation, and its next steps may differ.
   const { translation: _t, done: _d, ...kept } = old;
-  const record: Saved = same ? { ...old, story: data.story } : { ...kept, ...data };
+  const record: Saved = same ? { ...old, ...data } : { ...kept, ...data };
   return { list: list.map((s) => (s.ref === old.ref ? record : s)), ref: old.ref };
 }
 
