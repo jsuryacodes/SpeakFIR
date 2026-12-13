@@ -1,6 +1,6 @@
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { FUNNEL } from '../data.ts';
-import { Frame, useReveal } from './Frame.tsx';
+import { Frame, VIEW } from './Frame.tsx';
 
 type Kind = 'fir' | 'reported' | 'never';
 const FILL: Record<Kind, string> = { fir: 'var(--color-chalk)', reported: 'var(--color-haldi)', never: 'var(--color-sindoor)' };
@@ -11,13 +11,15 @@ const R = 3.8;
 
 /** One dot, or half of one for a fractional count (7.5). */
 function Dot({ i, kind, half }: { i: number; kind: Kind; half?: 'left' | 'right' }) {
-  const reveal = useReveal();
   const cx = (i % 10) * 10 + 5;
   const cy = Math.floor(i / 10) * 10 + 5;
   const props = {
     fill: FILL[kind],
     fillOpacity: DIM[kind],
-    ...reveal({ fill: 'var(--color-chalk)', fillOpacity: 1 }, { fill: FILL[kind], fillOpacity: DIM[kind] }, { delay: START[kind] + i * 0.012, duration: 0.35 }),
+    variants: {
+      hidden: { fill: 'var(--color-chalk)', fillOpacity: 1 },
+      show: { fill: FILL[kind], fillOpacity: DIM[kind], transition: { delay: START[kind] + i * 0.012, duration: 0.35 } },
+    },
   };
   if (!half) return <motion.circle cx={cx} cy={cy} r={R} {...props} />;
   const sweep = half === 'left' ? 0 : 1;
@@ -44,9 +46,8 @@ function Grid({ reported, fir }: { reported: number; fir: number }) {
 }
 
 function Key({ kind, children, delay }: { kind: Kind; children: string; delay: number }) {
-  const reveal = useReveal();
   return (
-    <motion.li className="flex items-center gap-3 text-base" {...reveal({ opacity: 0 }, { opacity: 1 }, { delay })}>
+    <motion.li className="flex items-center gap-3 text-base" variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { delay } } }}>
       <svg viewBox="0 0 10 10" width={14} height={14} aria-hidden="true" className="shrink-0">
         <circle cx={5} cy={5} r={5} fill={FILL[kind]} fillOpacity={DIM[kind]} />
       </svg>
@@ -57,6 +58,8 @@ function Key({ kind, children, delay }: { kind: Kind; children: string; delay: n
 
 /** Chart 3, the centre of the page: 100 dots for 100 crimes, and what became of them (CHRI 2015, Delhi). */
 export function DotFunnel() {
+  // One trigger per grid, so all 100 dots and the key play as one sequence. With reduced motion: final state at once.
+  const play = useReducedMotion() ? {} : { initial: 'hidden', whileInView: 'show', viewport: VIEW };
   const [all, harassment] = FUNNEL.rows;
   const label =
     `Of 100 crimes in Delhi, ${all.reported} were reported and about ${all.fir} became an FIR (estimate). ` +
@@ -74,7 +77,7 @@ export function DotFunnel() {
     >
       <div className="grid gap-10 sm:grid-cols-2">
         {FUNNEL.rows.map((r) => (
-          <div key={r.name} className="flex flex-col gap-4">
+          <motion.div key={r.name} className="flex flex-col gap-4" {...play}>
             <p className="display text-lg">{r.name}: 100 crimes</p>
             <Grid reported={r.reported} fir={r.fir} />
             <ul className="flex flex-col gap-1.5">
@@ -82,7 +85,7 @@ export function DotFunnel() {
               <Key kind="reported" delay={START.reported + 0.6}>{`Reported, but no FIR (${r.reported} reported in all)`}</Key>
               <Key kind="never" delay={START.never + 0.6}>Never reported</Key>
             </ul>
-          </div>
+          </motion.div>
         ))}
       </div>
     </Frame>
