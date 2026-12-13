@@ -2,7 +2,11 @@ import { ui, words, type Lang } from './i18n.ts';
 import type { ListenError } from './speech.ts';
 
 /** What to say about the microphone: every way it can fail has a kind way forward. `local`: in the person's language. */
-export function voiceText(error: ListenError | null, listening: boolean, lang: Lang) {
+export const KEYBOARD_TIP =
+  'Voice typing is having trouble here. Tap the box below and use the microphone key on your phone’s keyboard instead.';
+
+/** `failures`: failures in a row; from two on, `tip` points to the box and the keyboard's own microphone. */
+export function voiceText(error: ListenError | null, listening: boolean, lang: Lang, failures = 0) {
   const w = words(lang.id);
   let text = '';
   let local = false;
@@ -34,6 +38,6 @@ export function voiceText(error: ListenError | null, listening: boolean, lang: L
         local = true;
       }
   }
-  return { text, local };
+  return { text, local, tip: error && failures >= 2 ? KEYBOARD_TIP : '' };
 }
 

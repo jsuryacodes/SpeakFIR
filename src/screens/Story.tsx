@@ -81,8 +81,8 @@ export function Story({
 
   useEffect(() => () => listener.stop(), [listener.stop]);
   useEffect(() => {
-    if (listener.error && listener.error !== 'no-speech') field.current?.focus();
-  }, [listener.error]);
+    if (listener.error && (listener.error !== 'no-speech' || listener.failures >= 2)) field.current?.focus();
+  }, [listener.error, listener.failures]);
 
   const toggle = () =>
     listener.listening ? listener.stop() : listener.start((t) => onStory((prev) => appendText(prev, t)));

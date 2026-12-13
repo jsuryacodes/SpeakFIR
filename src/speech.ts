@@ -32,8 +32,24 @@ const Ctor: RecognitionCtor | undefined =
     : ((window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition);
 
 export const canListen = !!Ctor;
-// Chrome on Android repeats earlier words in continuous mode, so there we listen phrase by phrase and restart.
-const phraseByPhrase = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
+// Chrome on Android cannot share the microphone between recognition and a level meter, so there is no meter there.
+const android = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
+
+/** Locales to try in order: the language's own, then Indian English, then US English. */
+export const withFallback = (locales: string[]) => [...new Set([...locales, 'en-IN', 'en-US'])];
+
+/**
+ * What a finished phrase adds. Chrome on Android, restarting phrase by phrase, often hands back the last phrase again
+ * or the last phrase with more words on the end: the repeat is dropped, the extra words kept. Only within `window` ms.
+ */
+export function newWords(prev: { text: string; at: number } | null, text: string, now: number, window = 2500) {
+  if (!prev || now - prev.at > window) return text;
+  const a = prev.text.toLowerCase();
+  const b = text.toLowerCase();
+  if (a === b) return '';
+  if (b.startsWith(a + ' ')) return text.slice(prev.text.length).trim();
+  return text;
+}
 
 /** Whether the browser says it is connected. Without a connection only on-device voice typing and basic mode work. */
 export function useOnline() {
@@ -112,6 +128,9 @@ export function useListener(locales: string[]) {
   const [interim, setInterim] = useState('');
   const [error, setError] = useState<ListenError | null>(null);
   const [onDevice, setOnDevice] = useState(false);
+  // Failures in a row; after two the screens offer the box and the keyboard's own microphone.
+  const [failures, setFailures] = useState(0);
+  const last = useRef<{ text: string; at: number } | null>(null);
   const rec = useRef<Recognition | null>(null);
   const meter = useRef<Meter | null>(null);
   const sink = useRef<(text: string) => void>(() => {});
@@ -124,6 +143,7 @@ export function useListener(locales: string[]) {
   // The phrase still being spoken, so stopping on a pause keeps it.
   const live = useRef('');
   const key = locales.join(',');
+  const tries = withFallback(locales);
 
   useEffect(() => {
     let alive = true;
@@ -150,6 +170,8 @@ export function useListener(locales: string[]) {
     setListening(false);
     setInterim('');
     setError(end && err === 'no-speech' ? null : err);
+    if (err) setFailures((n) => n + 1);
+    else if (heard.current) setFailures(0);
     end?.(heard.current);
   }, []);
 
@@ -173,9 +195,10 @@ export function useListener(locales: string[]) {
     if (restarts.current.length > 6) return halt('other');
 
     const r = new Ctor!();
-    r.lang = locales[localeAt.current] ?? locales[0];
+    r.lang = tries[localeAt.current] ?? tries[0];
     r.interimResults = true;
-    r.continuous = !phraseByPhrase;
+    // One phrase per session, restarted on end: continuous mode ends at once or repeats words on Android.
+    r.continuous = false;
     r.maxAlternatives = 1;
     if (onDevice && localeAt.current === 0) r.processLocally = true;
     let done = 0;
@@ -186,7 +209,10 @@ export function useListener(locales: string[]) {
         if (!res.isFinal) live += res[0].transcript;
         else if (i >= done) {
           done = i + 1;
-          const text = res[0].transcript.trim();
+          const said = res[0].transcript.trim();
+          const now = Date.now();
+          const text = newWords(last.current, said, now);
+          if (said) last.current = { text: said, at: now };
           if (text) {
             heard.current = true;
             sink.current(text);
@@ -204,7 +230,8 @@ export function useListener(locales: string[]) {
       if (e.error === 'no-speech') return halt(heard.current ? null : 'no-speech');
       if (e.error === 'network') return halt('network');
       if (e.error === 'language-not-supported') {
-        if (localeAt.current < locales.length - 1) localeAt.current++;
+        // onend follows and restarts with the next locale.
+        if (localeAt.current < tries.length - 1) localeAt.current++;
         else halt('language');
         return;
       }
@@ -228,10 +255,12 @@ export function useListener(locales: string[]) {
     } catch {
       halt('other');
     }
-  }, [locales, onDevice, arm, halt]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, onDevice, arm, halt]);
 
+  // Not async: Android Chrome only lets recognition start inside the tap itself, so nothing is awaited before run().
   const start = useCallback(
-    async (onText: (text: string) => void, options: ListenOptions = {}) => {
+    (onText: (text: string) => void, options: ListenOptions = {}) => {
       if (!Ctor) return options.onEnd?.(false);
       if (wanted.current) halt(null);
       stopSpeaking();
@@ -242,24 +271,20 @@ export function useListener(locales: string[]) {
       // Browser voice typing goes through an online speech service: offline, say so at once instead of failing later.
       if (!navigator.onLine && !onDevice) return halt('network');
       localeAt.current = 0;
+      last.current = null;
       setError(null);
       setListening(true);
-      try {
-        // Opening the meter also asks for microphone permission.
-        meter.current = await openMeter();
-      } catch (e) {
-        const name = (e as DOMException)?.name;
-        if (name === 'NotAllowedError' || name === 'SecurityError') return halt('denied');
-        if (name === 'NotFoundError') return halt('no-mic');
-        meter.current = null;
-      }
-      if (!wanted.current) {
-        meter.current?.close();
-        meter.current = null;
-        return;
-      }
+      // Recognition asks for the microphone itself; a refusal arrives as 'not-allowed'.
       run();
       arm();
+      if (android) return;
+      // The level meter is decoration: opened after recognition has started, and skipped if it fails.
+      openMeter()
+        .then((m) => {
+          if (wanted.current && !meter.current) meter.current = m;
+          else m.close();
+        })
+        .catch(() => {});
     },
     [run, arm, halt, onDevice],
   );
@@ -271,7 +296,7 @@ export function useListener(locales: string[]) {
 
   const clearError = useCallback(() => setError(null), []);
 
-  return { listening, interim, error, onDevice, start, stop, levels, clearError };
+  return { listening, interim, error, failures, onDevice, start, stop, levels, clearError };
 }
 
 export type Listener = ReturnType<typeof useListener>;
