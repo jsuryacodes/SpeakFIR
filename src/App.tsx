@@ -185,7 +185,11 @@ export default function App() {
 
   // Keep the unfinished complaint on this device, so a reload or a closed tab loses nothing.
   useEffect(() => {
-    if (story.trim()) localStorage.setItem(DRAFT_KEY, JSON.stringify({ story, answers, edits }));
+    try {
+      if (story.trim()) localStorage.setItem(DRAFT_KEY, JSON.stringify({ story, answers, edits }));
+    } catch {
+      // Storage full or blocked (private browsing): the draft lives only in this tab, but the app keeps working.
+    }
   }, [story, answers, edits]);
 
   // The phone's back button moves back through the flow instead of leaving the app.
