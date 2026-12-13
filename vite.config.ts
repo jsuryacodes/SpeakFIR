@@ -8,7 +8,26 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      injectRegister: false,
+      // An external register script: the Content-Security-Policy blocks inline scripts.
+      injectRegister: 'script-defer',
+      registerType: 'autoUpdate',
+      workbox: {
+        // The whole build, every font included, so the app opens and works in basic mode with no connection.
+        globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2,webmanifest}'],
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
+        cleanupOutdatedCaches: true,
+        // The AI is reached live; offline, the last answer to a GET stands in and the app falls back to basic mode.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/api/'),
+            method: 'GET',
+            handler: 'NetworkFirst',
+            options: { cacheName: 'api', networkTimeoutSeconds: 5 },
+          },
+        ],
+      },
       manifest: {
         name: 'SpeakFIR: speak your complaint',
         short_name: 'SpeakFIR',

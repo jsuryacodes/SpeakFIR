@@ -35,6 +35,21 @@ export const canListen = !!Ctor;
 // Chrome on Android repeats earlier words in continuous mode, so there we listen phrase by phrase and restart.
 const phraseByPhrase = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 
+/** Whether the browser says it is connected. Without a connection only on-device voice typing and basic mode work. */
+export function useOnline() {
+  const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine);
+  useEffect(() => {
+    const on = () => setOnline(navigator.onLine);
+    addEventListener('online', on);
+    addEventListener('offline', on);
+    return () => {
+      removeEventListener('online', on);
+      removeEventListener('offline', on);
+    };
+  }, []);
+  return online;
+}
+
 export type ListenError = 'denied' | 'no-speech' | 'no-mic' | 'network' | 'language' | 'other';
 
 /**

@@ -7,7 +7,7 @@ import { EmergencyBand } from './components/EmergencyBand.tsx';
 import { Icon, KolamMark } from './components/Icons.tsx';
 import { Screen } from './components/Screen.tsx';
 import { guessLang, langById, ui, words, type LangId } from './i18n.ts';
-import { canListen, useListener } from './speech.ts';
+import { canListen, useListener, useOnline } from './speech.ts';
 import { Questions, questionText } from './screens/Questions.tsx';
 import { Review } from './screens/Review.tsx';
 import { Complaints } from './screens/Complaints.tsx';
@@ -84,7 +84,8 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string>();
   const [aiDown, setAiDown] = useState(false);
-  const useAI = !!provider && aiOn && !aiDown;
+  const online = useOnline();
+  const useAI = !!provider && aiOn && !aiDown && online;
 
   const local = useMemo(() => analyze(story, answers), [story, answers]);
   const analysis = useMemo<Analysis>(() => {
@@ -178,7 +179,7 @@ export default function App() {
       .then((r) => r.json())
       .then((h) => setProvider(h.provider ?? null))
       .catch(() => setProvider(null));
-  }, []);
+  }, [online]);
 
   useEffect(() => localStorage.setItem('speakfir:lang', lang), [lang]);
 
@@ -410,7 +411,7 @@ export default function App() {
                 onCeremonyEnd={() => setSealing(null)}
                 listener={listener}
                 hf={hf}
-                useAI={!!provider && aiOn}
+                useAI={!!provider && aiOn && online}
                 onUpdate={(patch) =>
                   setList((prev) => {
                     const next = prev.map((s) => (s.ref === opened.ref ? { ...s, ...patch } : s));
