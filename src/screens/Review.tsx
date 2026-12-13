@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { applyVoiceEdit } from '../../shared/edit.ts';
-import type { Answer } from '../../shared/extract.ts';
+import { emergencyCount, type Answer } from '../../shared/extract.ts';
 import type { Complaint, Field, Trace } from '../../shared/schema.ts';
 import { GrowField } from '../components/GrowField.tsx';
 import { Icon } from '../components/Icons.tsx';
@@ -76,6 +76,7 @@ export function Review({
   onEdit,
   onUndo,
   onConfirm,
+  onTyping,
   hf,
 }: {
   hf: HandsFree;
@@ -93,12 +94,20 @@ export function Review({
   /** Puts back the edits as they were before the last change, so a guessed detail returns to pencil. */
   onUndo: () => void;
   onConfirm: () => void;
+  /** Danger phrases an edit being typed adds to the section, so the 112 card comes forward while typing. */
+  onTyping: (dangerPhrases: number) => void;
 }) {
   const L = langById(lang);
   const u = ui(lang);
   const [reading, setReading] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<Partial<Record<Field, string>>>({});
+  useEffect(() => {
+    const added = (f: string, v = '') => Math.max(0, emergencyCount(v) - emergencyCount(complaint[f as Field]));
+    onTyping(editing ? Object.entries(draft).reduce((n, [f, v]) => n + added(f, v), 0) : 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft, editing, onTyping]);
+  useEffect(() => () => onTyping(0), [onTyping]);
   const [voiceFor_, setVoiceFor] = useState<string | null>(null);
   const [undo, setUndo] = useState<{ section: string; confirmed?: boolean } | null>(null);
   // The section last spoken to, so a recognition error can be shown where the person was looking.

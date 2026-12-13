@@ -65,6 +65,24 @@ export interface Analysis {
   unverifiedOffences?: string[];
 }
 
+const isField = (v: unknown): v is Field => typeof v === 'string' && (FIELDS as readonly string[]).includes(v);
+const text = (v: unknown) => (typeof v === 'string' ? v : '');
+
+/** Rebuilds a complaint from stored data, so a damaged or older entry can never break a screen. */
+export function readComplaint(v: unknown): Complaint | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const o = v as Record<string, unknown>;
+  const c = emptyComplaint();
+  for (const f of FIELDS) c[f] = text(o[f]);
+  c.offences = (Array.isArray(o.offences) ? o.offences : []).flatMap((x) => {
+    const e = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
+    const offence = { id: text(e.id), section: text(e.section), title: text(e.title), reason: text(e.reason) };
+    return offence.id && offence.title ? [offence] : [];
+  });
+  c.uncertain = (Array.isArray(o.uncertain) ? o.uncertain : []).filter(isField);
+  return c;
+}
+
 export const emptyComplaint = (): Complaint => ({
   name: '',
   contact: '',

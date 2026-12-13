@@ -1,5 +1,7 @@
-import type { Complaint } from '../shared/schema.ts';
+import { langById } from '../shared/langs.ts';
+import { readComplaint, type Complaint } from '../shared/schema.ts';
 import type { LangId } from './i18n.ts';
+import { store } from './store.ts';
 
 /** One saved complaint, kept only in this browser's storage. */
 export interface Saved {
@@ -21,20 +23,71 @@ export interface Block {
 
 const KEY = 'speakfir:complaints';
 
-export const loadSaved = (): Saved[] => {
+const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : undefined);
+
+/** Saved complaints from storage. Damaged entries are dropped, so one bad entry cannot break the app. */
+export function parseSaved(json: string | null): Saved[] {
+  let list: unknown;
   try {
-    const list = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-    return Array.isArray(list) ? list : [];
+    list = JSON.parse(json ?? '[]');
   } catch {
     return [];
   }
-};
-export const storeSaved = (list: Saved[]) => localStorage.setItem(KEY, JSON.stringify(list));
+  if (!Array.isArray(list)) return [];
+  const seen = new Set<string>();
+  return list.flatMap((v): Saved[] => {
+    const s = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+    const complaint = readComplaint(s.complaint);
+    const { ref, createdAt } = s;
+    if (typeof ref !== 'string' || !ref || seen.has(ref) || !complaint) return [];
+    if (typeof createdAt !== 'string' || Number.isNaN(Date.parse(createdAt))) return [];
+    seen.add(ref);
+    const translation = Array.isArray(s.translation)
+      ? s.translation.flatMap((b) => {
+          const o = (b && typeof b === 'object' ? b : {}) as Record<string, unknown>;
+          return typeof o.id === 'string' && typeof o.label === 'string' && typeof o.text === 'string' ? [{ id: o.id, label: o.label, text: o.text }] : [];
+        })
+      : undefined;
+    return [
+      {
+        ref,
+        createdAt,
+        lang: langById(String(s.lang)).id,
+        complaint,
+        story: typeof s.story === 'string' ? s.story : '',
+        ...(translation?.length ? { translation } : {}),
+        ...(strings(s.done) ? { done: strings(s.done) } : {}),
+        ...(typeof s.state === 'string' ? { state: s.state } : {}),
+      },
+    ];
+  });
+}
+
+export const loadSaved = () => parseSaved(store.get(KEY));
+/** False when the browser would not keep the list (storage full or blocked). */
+export const storeSaved = (list: Saved[]) => store.set(KEY, JSON.stringify(list));
 
 /** SFIR-2026-482915: six digits, easy to read out at a police station in any language. */
 export function newReference(now = new Date()) {
   const digits = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b % 10).join('');
   return `SFIR-${now.getFullYear()}-${digits}`;
+}
+
+/**
+ * Saves a confirmed complaint. Confirming the same complaint again, after going back to fix something,
+ * updates the saved one instead of adding a copy with a second reference number.
+ */
+export function saveComplaint(list: Saved[], data: Pick<Saved, 'lang' | 'complaint' | 'story'>, savedAs: string | null, now = new Date()) {
+  const old = savedAs ? list.find((s) => s.ref === savedAs) : undefined;
+  if (!old) {
+    const record: Saved = { ref: newReference(now), createdAt: now.toISOString(), ...data };
+    return { list: [record, ...list], ref: record.ref };
+  }
+  const same = old.lang === data.lang && JSON.stringify(old.complaint) === JSON.stringify(data.complaint);
+  // A changed complaint needs a fresh translation, and its next steps may differ.
+  const { translation: _t, done: _d, ...kept } = old;
+  const record: Saved = same ? { ...old, story: data.story } : { ...kept, ...data };
+  return { list: list.map((s) => (s.ref === old.ref ? record : s)), ref: old.ref };
 }
 
 export const timestamp = (iso: string) =>

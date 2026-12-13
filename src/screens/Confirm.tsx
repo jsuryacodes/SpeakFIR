@@ -112,6 +112,7 @@ const T = { ground: 0.15, kolam: 0.45, seal: 1.6, words: 1.95, end: 2.35 };
 
 export function Confirm({
   saved,
+  notice,
   useAI,
   onUpdate,
   onNew,
@@ -123,6 +124,8 @@ export function Confirm({
   listener: Listener;
   hf: HandsFree;
   saved: Saved;
+  /** Shown when this browser would not keep the complaint. */
+  notice?: string;
   useAI: boolean;
   onUpdate: (patch: Partial<Saved>) => void;
   onNew: () => void;
@@ -312,6 +315,7 @@ export function Confirm({
               <motion.p className="max-w-lg text-muted" {...rise(1)}>
                 Prepared on {timestamp(saved.createdAt)}. It is not an FIR yet: take it to any police station and ask them to register the FIR.
               </motion.p>
+              {notice && <p className="max-w-lg rounded-[var(--radius-field)] bg-neel-raised p-4 text-left">{notice}</p>}
               <motion.div className="flex flex-wrap justify-center gap-3 lg:justify-start" {...rise(2)}>
                 <button
                   type="button"

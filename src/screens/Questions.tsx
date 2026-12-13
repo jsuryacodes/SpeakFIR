@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
+import { emergencyCount } from '../../shared/extract.ts';
 import type { Complaint, Question } from '../../shared/schema.ts';
 import { GrowField } from '../components/GrowField.tsx';
 import { Icon } from '../components/Icons.tsx';
@@ -10,6 +11,7 @@ import { Sheet } from '../components/Sheet.tsx';
 import { VoiceStatus } from '../components/VoiceStatus.tsx';
 import { fill, langById, spoken, ui, words, type LangId } from '../i18n.ts';
 import { canListen, chooseVoice, speak, stopSpeaking, useVoices, type Listener } from '../speech.ts';
+import { store } from '../store.ts';
 import { appendText } from './Story.tsx';
 import { questionTurn } from '../../shared/handsfree.ts';
 import { voiceOf, type HandsFree } from '../useHandsFree.ts';
@@ -89,6 +91,7 @@ function Asking({
   progress,
   listener,
   onAnswer,
+  onTyping,
   busy,
   notice,
   hf,
@@ -103,6 +106,8 @@ function Asking({
   progress: { total: number; done: number; flags: boolean[]; current: number };
   listener: Listener;
   onAnswer: (text: string, skipped?: boolean) => void;
+  /** Danger phrases in the answer being typed, so the 112 card comes forward before it is sent. */
+  onTyping: (dangerPhrases: number) => void;
   busy: boolean;
   notice?: string;
 }) {
@@ -111,7 +116,7 @@ function Asking({
   const u = ui(lang);
   const t = { lang: L.tag, dir: L.rtl ? ('rtl' as const) : undefined };
   const [answer, setAnswer] = useState('');
-  const [sound, setSound] = useState(() => localStorage.getItem('speakfir:sound') !== 'off');
+  const [sound, setSound] = useState(() => store.get('speakfir:sound') !== 'off');
   const [open, setOpen] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
   const text = questionText(lang, question);
@@ -169,6 +174,9 @@ function Asking({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [question.field, question.text, question.options?.join()]);
 
+  useEffect(() => onTyping(emergencyCount(answer)), [answer, onTyping]);
+  useEffect(() => () => onTyping(0), [onTyping]);
+
   // The loop below outlives renders, so it calls the latest callbacks.
   const latest = useRef({ onAnswer, onBack });
   latest.current = { onAnswer, onBack };
@@ -221,7 +229,7 @@ function Asking({
   const toggleSound = () => {
     const next = !sound;
     setSound(next);
-    localStorage.setItem('speakfir:sound', next ? 'on' : 'off');
+    store.set('speakfir:sound', next ? 'on' : 'off');
     if (!next) stopSpeaking();
   };
   const toggleMic = () =>
