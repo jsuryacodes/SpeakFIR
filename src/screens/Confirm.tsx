@@ -13,8 +13,8 @@ import { appendText } from './Story.tsx';
 import { DirectHelp, Helplines, NextSteps, RightsCard, StatePortal, WomenRights, nextSteps } from '../components/Rights.tsx';
 import { concernsWoman } from '../../shared/safe.ts';
 import { FIELDS } from '../../shared/schema.ts';
-import { fill, langById, ui } from '../i18n.ts';
-import { letterBlocks, timestamp, type Saved } from '../letter.ts';
+import { fill, langById, safe, ui } from '../i18n.ts';
+import { letterBlocks, shareText, timestamp, type Saved } from '../letter.ts';
 import { renderSVG } from 'uqr';
 import { encodeSeal, fingerprint, fingerprintCode, sealOf, shortHash } from '../../shared/seal.ts';
 
@@ -83,6 +83,63 @@ function OfficerView({ open, onClose, refNo, hash, qr, lang }: { open: boolean; 
         </button>
       </div>
     </dialog>
+  );
+}
+
+/**
+ * "Share with someone I trust": asks first, then hands a short summary and the complaint's text to the phone's share
+ * sheet (or copies it where there is none). Nothing leaves the device until the person picks where it goes.
+ */
+function ShareTrusted({ saved, hash }: { saved: Saved; hash?: string }) {
+  const [step, setStep] = useState<'idle' | 'ask' | 'shared' | 'copied' | 'failed'>('idle');
+  const text = () => shareText(saved, hash && shortHash(hash));
+  const copy = () =>
+    navigator.clipboard.writeText(text()).then(
+      () => setStep('copied'),
+      () => setStep('failed'),
+    );
+  const share = () =>
+    navigator.share({ title: safe.shareTitle, text: text() }).then(
+      () => setStep('shared'),
+      // Closing the share sheet is not an error: the consent panel simply stays open.
+      (e: unknown) => (e instanceof Error && e.name === 'AbortError' ? undefined : copy()),
+    );
+  const canShare = typeof navigator.share === 'function';
+  const pill = 'inline-flex min-h-12 items-center gap-2 rounded-full px-5 font-semibold';
+  return (
+    <div className="flex max-w-lg flex-col items-center gap-2 lg:items-start">
+      <button
+        type="button"
+        aria-expanded={step === 'ask'}
+        onClick={() => setStep(step === 'ask' ? 'idle' : 'ask')}
+        className="glass-pill inline-flex min-h-14 items-center gap-2 rounded-full px-5 text-lg font-medium text-chalk hover:bg-neel-hover"
+      >
+        <Icon name="external" className="shrink-0" />
+        {safe.shareButton}
+      </button>
+      {step === 'ask' && (
+        <div role="group" aria-label={safe.shareConsentTitle} className="glass rounded-[var(--radius-field)] p-4 text-left">
+          <p className="font-semibold text-chalk">{safe.shareConsentTitle}</p>
+          <p className="mt-1 text-base text-muted">{safe.shareConsent}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {canShare && (
+              <button type="button" onClick={() => void share()} className={`${pill} bg-chalk text-neel hover:bg-white`}>
+                {safe.shareNow}
+              </button>
+            )}
+            <button type="button" onClick={() => void copy()} className={`${pill} ${canShare ? 'glass-pill text-chalk hover:bg-neel-hover' : 'bg-chalk text-neel hover:bg-white'}`}>
+              {safe.shareCopy}
+            </button>
+            <button type="button" onClick={() => setStep('idle')} className="min-h-12 rounded-full px-3 text-muted underline underline-offset-4 hover:text-chalk">
+              {ui('en').cancel}
+            </button>
+          </div>
+        </div>
+      )}
+      <p role="status" className="text-sm text-muted">
+        {step === 'shared' ? safe.shareShared : step === 'copied' ? safe.shareCopied : step === 'failed' ? safe.shareFailed : ''}
+      </p>
+    </div>
   );
 }
 
@@ -390,6 +447,9 @@ export function Confirm({
                 <p lang={L.tag} dir={L.rtl ? 'rtl' : undefined} className="text-sm text-muted">
                   {u.spRight}
                 </p>
+              </motion.div>
+              <motion.div {...rise(5)}>
+                <ShareTrusted saved={saved} hash={seal?.hash} />
               </motion.div>
             </div>
           </div>
