@@ -224,6 +224,8 @@ export function UnderTheHood(p: {
       <Section title="SHA-256 fingerprint">
         {hash ? <p className="font-mono text-xs break-all">{hash.hex}</p> : <Empty>Appears once the complaint is confirmed.</Empty>}
       </Section>
+
+      <a href="/benchmark" className="mt-1 inline-block text-sm text-haldi underline underline-offset-4">Benchmark: how accurate is the reader?</a>
     </aside>
   );
 }
