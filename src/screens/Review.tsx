@@ -122,7 +122,7 @@ export function Review({
   const spansIn = (source: Trace['source']) => pickedTraces.filter((t) => t.source === source).flatMap((t) => t.spans);
   const pickedStatus = pickedSection && statusOf(trace, pickedSection);
   const w = words(lang);
-  const voiceError = listener.error ? (listener.error === 'no-speech' ? w.cantHear : 'Voice typing stopped. Please try again, or tap the pencil to type.') : '';
+  const voiceError = listener.error ? (listener.error === 'no-speech' ? w.cantHear : listener.error === 'network' ? u.offlineVoice : 'Voice typing stopped. Please try again, or tap the pencil to type.') : '';
   useEffect(() => {
     if (voiceError) setAnnounce(voiceError);
   }, [voiceError]);
@@ -284,6 +284,12 @@ export function Review({
   // Opening the editor puts the cursor in its field; closing it (Save, Cancel or Escape) returns focus to that
   // section's edit button, so keyboard and screen-reader users never lose their place.
   const closedFrom = useRef<string | null>(null);
+  // Offline, a voice change opens that section's editor instead, so the keyboard (and its own microphone) can do it.
+  useEffect(() => {
+    const s = listener.error === 'network' && SECTIONS.find((x) => x.id === spokeTo);
+    if (s) openEditor(s);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listener.error]);
   useEffect(() => {
     if (editing) {
       document.querySelector<HTMLElement>(`[data-section="${editing}"] form :is(input, textarea)`)?.focus();

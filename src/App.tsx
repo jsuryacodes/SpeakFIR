@@ -296,8 +296,8 @@ export default function App() {
           SpeakFIR
         </span>
         {/* The mode is a quiet note, so the wordmark leads. */}
-        <span lang={L.tag} className="glass-pill hidden rounded-full px-2.5 py-0.5 text-sm whitespace-nowrap text-muted min-[420px]:inline">
-          {useAI ? u.aiMode : u.basicMode}
+        <span lang={L.tag} className={`glass-pill hidden rounded-full px-2.5 py-0.5 text-sm whitespace-nowrap min-[420px]:inline ${online ? 'text-muted' : 'text-haldi'}`}>
+          {online ? (useAI ? u.aiMode : u.basicMode) : u.offline}
         </span>
         {screen !== 'complaints' && (
           <button
@@ -311,6 +311,12 @@ export default function App() {
           </button>
         )}
       </header>
+      {/* On a narrow phone the header has no room: being offline gets its own line under it. */}
+      {!online && (
+        <p lang={L.tag} className="relative pb-2 text-center text-sm text-haldi min-[420px]:hidden">
+          {u.offline}
+        </p>
+      )}
       </div>
       {hf.mode !== 'off' && screen !== 'start' && screen !== 'complaints' && (
         <HandsFreeBar hf={hf} listener={listener} lang={lang} hint={screen === 'questions' ? u.hfCommands : undefined} />

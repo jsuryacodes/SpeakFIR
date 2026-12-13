@@ -1,5 +1,5 @@
 import type { Lang } from '../i18n.ts';
-import { words } from '../i18n.ts';
+import { ui, words } from '../i18n.ts';
 import type { Listener } from '../speech.ts';
 import { QuietKolam } from './ClosingKolam.tsx';
 
@@ -21,7 +21,8 @@ export function VoiceStatus({ listener, lang }: { listener: Listener; lang: Lang
       text = 'No microphone was found on this device. You can type below.';
       break;
     case 'network':
-      text = 'Voice typing needs an internet connection right now. You can type below.';
+      text = ui(lang.id).offlineVoice;
+      local = true;
       break;
     case 'language':
       text = `Voice typing isn’t available for ${lang.english} in this browser. You can type below, or choose another language.`;

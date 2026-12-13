@@ -239,6 +239,8 @@ export function useListener(locales: string[]) {
       opts.current = options;
       wanted.current = true;
       heard.current = false;
+      // Browser voice typing goes through an online speech service: offline, say so at once instead of failing later.
+      if (!navigator.onLine && !onDevice) return halt('network');
       localeAt.current = 0;
       setError(null);
       setListening(true);
@@ -259,7 +261,7 @@ export function useListener(locales: string[]) {
       run();
       arm();
     },
-    [run, arm, halt],
+    [run, arm, halt, onDevice],
   );
 
   const stop = useCallback(() => halt(null), [halt]);

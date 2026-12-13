@@ -124,6 +124,10 @@ function Asking({
     listener.clearError();
     return () => listener.stop();
   }, [listener.stop, listener.clearError]);
+  // When voice typing cannot run (offline, blocked), the answer box takes over.
+  useEffect(() => {
+    if (listener.error && listener.error !== 'no-speech') field.current?.focus();
+  }, [listener.error]);
   // A new question takes focus, so screen readers announce it, and is scrolled into view only if it is off-screen.
   const heading = useRef<HTMLHeadingElement>(null);
   const firstQuestion = useRef(true);
