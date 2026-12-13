@@ -63,10 +63,10 @@ export default function App() {
   const [edits, setEdits] = useState<Edits>(boot.draft?.edits ?? {});
   // The edits as they were before the last change on the review screen, for its Undo.
   const [editsBefore, setEditsBefore] = useState<Edits | null>(null);
-  const [list, setList] = useState<Saved[]>(boot.list);
   // Details added to the cyber complaint on the review screen (transaction ID, bank, UPI ID). They are saved with the complaint.
   const [cyberExtra, setCyberExtra] = useState<CyberExtra>({});
   const said = useMemo(() => answers.filter((a) => !a.skipped && a.text.trim()).map((a) => a.text), [answers]);
+  const [list, setList] = useState<Saved[]>(boot.list);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(scrollY > 4);
@@ -341,6 +341,7 @@ export default function App() {
     setStory('');
     setAnswers([]);
     setEdits({});
+    setCyberExtra({});
     setRemote(null);
     setNotice(undefined);
     setAiDown(false);
@@ -349,7 +350,6 @@ export default function App() {
     setTyping(0);
     setAiRun(null);
     setVoiceMs(0);
-    setCyberExtra({});
     flow.current = newFlowId();
     savedAs.current = null;
     hf.setMode('off');
@@ -535,6 +535,8 @@ export default function App() {
                 onConfirm={confirmComplaint}
                 onTyping={setTyping}
                 hf={hf}
+                cyberExtra={cyberExtra}
+                onCyberExtra={setCyberExtra}
               />
             </Screen>
           )}
@@ -543,8 +545,6 @@ export default function App() {
               <Confirm
                 saved={opened}
                 notice={unsavedRef === opened.ref ? NOT_STORED : undefined}
-                cyberExtra={cyberExtra}
-                onCyberExtra={setCyberExtra}
                 ceremony={sealing === opened.ref}
                 onCeremonyEnd={() => setSealing(null)}
                 listener={listener}

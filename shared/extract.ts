@@ -445,10 +445,10 @@ const SAFE_NOW = w("i'?m safe|i am safe|safe now|safe hoon|safe hun|safe hu|sura
 const ONGOING = w('still|abhi bhi|ab bhi|following|threatening|chasing|danger|khatra|dhamka|अब भी|अभी भी|पीछा|धमका|खतरा', 'iu');
 
 const PHONE = /(?<!\d)(?:\+?91[\s-]?)?([6-9]\d{4})[\s-]?(\d{5})(?!\d)/;
-
-function readPeople(text: string) {
 const OWN_NUMBER = /\b(?:my|mera|meri|mere)\b[^.!?।]{0,20}$|(?:मेरा|मेरी|मेरे)[^.!?।]{0,20}$/iu;
 const OTHERS_NUMBER = /\b(?:from|his|her|their|callers?|fraudsters?|scammers?|unknown|uska|uski|unka|unki)\b[^.!?।]{0,25}$/iu;
+
+function readPeople(text: string) {
   // People who saw it or were with the complainant are witnesses, not accused.
   const about = clauses(text)
     .filter((c) => {
